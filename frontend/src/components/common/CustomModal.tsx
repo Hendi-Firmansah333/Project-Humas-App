@@ -90,18 +90,18 @@ export default function CustomModal({
       >
         {/* Header */}
         {(title || subtitle) && (
-          <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-slate-100 bg-slate-50/80 shrink-0">
+          <div className="flex items-start justify-between px-5 sm:px-7 py-4 sm:py-5 border-b border-slate-100 bg-white shrink-0">
             <div className="pr-3">
-              {title && <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">{title}</h3>}
-              {subtitle && <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">{subtitle}</p>}
+              {title && <h3 className="text-base sm:text-[19px] font-extrabold text-[#003D58] leading-snug tracking-tight">{title}</h3>}
+              {subtitle && <p className="text-xs text-slate-500 mt-1 leading-relaxed">{subtitle}</p>}
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition-colors cursor-pointer shrink-0"
+              className="w-9 h-9 rounded-xl bg-slate-50 text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer shrink-0 flex items-center justify-center"
               aria-label="Tutup modal"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4 stroke-[2.2]" />
             </button>
           </div>
         )}

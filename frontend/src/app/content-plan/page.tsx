@@ -859,10 +859,7 @@ export default function ContentPlanPage() {
       render: (item) => (
         <div className="flex items-center gap-2 whitespace-nowrap">
           <UserAvatar src={item.picAvatar} name={item.picName} size="sm" />
-          <div>
-            <p className="font-medium text-slate-700 text-xs">{item.picName}</p>
-            <p className="text-[10px] text-slate-600">{item.picRole || 'Tim Humas'}</p>
-          </div>
+          <p className="font-medium text-slate-700 text-xs">{item.picName}</p>
         </div>
       ),
     },
@@ -1228,8 +1225,7 @@ export default function ContentPlanPage() {
                       {selectedItem.title}
                     </h4>
                     <p className="text-xs text-slate-500 mt-0.5 truncate">
-                      PIC Kreator: <span className="font-semibold text-slate-700">{selectedItem.picName}</span>{' '}
-                      <span className="text-slate-400">· {selectedItem.picRole || 'Anggota Humas'}</span>
+                      PIC Kreator: <span className="font-semibold text-slate-700">{selectedItem.picName}</span>
                     </p>
                   </div>
                 </div>
@@ -1752,7 +1748,7 @@ export default function ContentPlanPage() {
               onChange={(val) => setFormData({ ...formData, picId: Number(val) })}
               options={picOptions.map((u) => ({
                 value: String(u.id),
-                label: `${u.fullName} (${u.roleLabel || 'Anggota Tim Humas'})`,
+                label: u.fullName,
               }))}
               placeholder="Pilih PIC Kreator"
               icon={false}
@@ -1890,7 +1886,7 @@ export default function ContentPlanPage() {
               onChange={(val) => setFormData({ ...formData, picId: Number(val) })}
               options={picOptions.map((u) => ({
                 value: String(u.id),
-                label: `${u.fullName} (${u.roleLabel || 'Anggota Tim Humas'})`,
+                label: u.fullName,
               }))}
               placeholder="Pilih PIC Kreator"
               icon={false}

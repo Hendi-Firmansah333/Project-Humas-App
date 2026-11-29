@@ -235,7 +235,7 @@ export default function FilterDropdown({
     <div
       ref={containerRef}
       onKeyDown={handleKeyDown}
-      className={`relative inline-block text-left select-none ${className}`}
+      className={`relative min-w-0 inline-block text-left select-none ${className}`}
     >
       {/* Trigger Button */}
       <button
@@ -248,7 +248,7 @@ export default function FilterDropdown({
         onClick={() => {
           if (!disabled) setIsOpen((prev) => !prev);
         }}
-        className={`w-full inline-flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-semibold transition-all shadow-[0_1px_2px_rgba(0,0,0,0.04)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#003D58]/30 focus-visible:border-[#003D58] ${
+        className={`w-full min-w-0 h-[40px] inline-flex items-center justify-between gap-2 px-3.5 rounded-xl text-xs sm:text-[12.5px] font-semibold transition-all shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#003D58]/30 focus-visible:border-[#003D58] ${
           disabled
             ? 'bg-slate-50 border border-slate-200 text-slate-500 cursor-not-allowed'
             : isFiltered

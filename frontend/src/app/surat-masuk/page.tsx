@@ -688,264 +688,283 @@ export default function IncomingLettersPage() {
           setIsEditOpen(false);
         }}
         title={isEditOpen ? 'Edit Surat Masuk' : 'Input Surat Masuk Baru'}
-        subtitle="Kelola pencatatan surat masuk dan rencana tindak lanjut kegiatan."
+        subtitle="Kelola pencatatan berkas surat masuk, agenda acara, dan titik lokasi presensi GPS peliputan."
         maxWidth="6xl"
       >
-        <form noValidate onSubmit={isEditOpen ? handleEditSubmit : handleCreateSubmit} className="space-y-4 text-[12px]">
+        <form noValidate onSubmit={isEditOpen ? handleEditSubmit : handleCreateSubmit} className="space-y-5 text-[12px]">
           {showValidationErrorBanner && (
-            <div className="bg-[rgba(254,242,242,0.9)] border border-[rgba(254,202,202,0.8)] text-[#B91C1C] rounded-[10px] p-3 text-[12px] font-[600] leading-tight shadow-xs flex items-center gap-2">
+            <div className="bg-[rgba(254,242,242,0.9)] border border-[rgba(254,202,202,0.8)] text-[#B91C1C] rounded-xl p-3 text-[12px] font-semibold leading-tight shadow-2xs flex items-center gap-2">
               <RotateCcw className="w-4 h-4 shrink-0 text-red-500" />
               <span>Gagal menyimpan: Beberapa kolom wajib bertanda bintang (*) belum diisi. Silakan lengkapi data terlebih dahulu.</span>
             </div>
           )}
 
-          {/* ── BAGIAN 1: INFORMASI SURAT MASUK ── */}
-          <div className="bg-slate-50/70 border border-slate-200/80 rounded-xl p-3.5 space-y-3">
-            <div className="flex items-center gap-1.5 text-slate-700 font-bold text-[11px] uppercase tracking-wider border-b border-slate-200/60 pb-1.5">
-              <FileText className="w-3.5 h-3.5 text-[#003D58]" />
-              <span>Informasi Berkas Surat</span>
-            </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+            {/* ── LEFT COLUMN: INFORMASI SURAT + LAMPIRAN BERKAS ── */}
+            <div className="flex flex-col gap-5 min-w-0">
+              {/* Card 1: Informasi & Jadwal Surat */}
+              <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl p-5 space-y-3.5 min-w-0">
+                <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-[#003D58]">
+                  Informasi &amp; Jadwal Surat Masuk
+                </h4>
 
-            {/* Row 1: Nomor Surat & Tujuan Surat */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[12px] font-[600] leading-[16px] text-[#334155] mb-1">
-                  Nomor Surat <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="Cth: 001/DINAS-DKP/VIII/2026"
-                  value={letterForm.letterNumber}
-                  onChange={(e) => updateFormField('letterNumber', e.target.value)}
-                  className={`w-full h-[36px] ${
-                    formErrors.letterNumber
-                      ? 'bg-[rgba(254,242,242,0.2)] border border-[#F87171] focus:ring-1 focus:ring-red-400'
-                      : 'bg-white border border-[#E2E8F0] focus:border-[#35C6D4] focus:ring-1 focus:ring-[#35C6D4]/30'
-                  } rounded-[8px] px-3 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all`}
-                />
-                {formErrors.letterNumber && (
-                  <div className="text-[11px] text-[#EF4444] mt-1 flex items-center gap-1 font-[500]">
-                    <RotateCcw className="w-3 h-3 text-[#EF4444] shrink-0" />
-                    <span>{formErrors.letterNumber}</span>
+                {/* Row 1: Nomor Surat & Tujuan Surat */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-[12px] font-bold leading-[16px] text-slate-800 mb-1.5">
+                      Nomor Surat <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Cth: 001/DINAS-DKP/VIII/2026"
+                      value={letterForm.letterNumber}
+                      onChange={(e) => updateFormField('letterNumber', e.target.value)}
+                      className={`w-full h-[40px] ${
+                        formErrors.letterNumber
+                          ? 'bg-[rgba(254,242,242,0.4)] border border-[#F87171] focus:ring-1 focus:ring-red-400'
+                          : 'bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25'
+                      } rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all`}
+                    />
+                    {formErrors.letterNumber && (
+                      <div className="text-[11px] text-[#EF4444] mt-1 flex items-center gap-1 font-medium">
+                        <RotateCcw className="w-3 h-3 text-[#EF4444] shrink-0" />
+                        <span>{formErrors.letterNumber}</span>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-              <div>
-                <label className="block text-[12px] font-[600] leading-[16px] text-[#334155] mb-1">
-                  Tujuan Surat <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={letterForm.destination}
-                  onChange={(e) => updateFormField('destination', e.target.value)}
-                  placeholder="Kepala Bagian Humas Polinela"
-                  className={`w-full h-[36px] ${
-                    formErrors.destination
-                      ? 'bg-[rgba(254,242,242,0.2)] border border-[#F87171] focus:ring-1 focus:ring-red-400'
-                      : 'bg-white border border-[#E2E8F0] focus:border-[#35C6D4] focus:ring-1 focus:ring-[#35C6D4]/30'
-                  } rounded-[8px] px-3 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all`}
-                />
-                {formErrors.destination && (
-                  <div className="text-[11px] text-[#EF4444] mt-1 flex items-center gap-1 font-[500]">
-                    <RotateCcw className="w-3 h-3 text-[#EF4444] shrink-0" />
-                    <span>{formErrors.destination}</span>
+                  <div>
+                    <label className="block text-[12px] font-bold leading-[16px] text-slate-800 mb-1.5">
+                      Tujuan Surat <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={letterForm.destination}
+                      onChange={(e) => updateFormField('destination', e.target.value)}
+                      placeholder="Kepala Bagian Humas Polinela"
+                      className={`w-full h-[40px] ${
+                        formErrors.destination
+                          ? 'bg-[rgba(254,242,242,0.4)] border border-[#F87171] focus:ring-1 focus:ring-red-400'
+                          : 'bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25'
+                      } rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all`}
+                    />
+                    {formErrors.destination && (
+                      <div className="text-[11px] text-[#EF4444] mt-1 flex items-center gap-1 font-medium">
+                        <RotateCcw className="w-3 h-3 text-[#EF4444] shrink-0" />
+                        <span>{formErrors.destination}</span>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            </div>
-
-            {/* Row 2: Tanggal Surat & Tanggal Diterima */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <CustomDatePicker
-                label="Tanggal Surat"
-                required
-                value={letterForm.letterDate}
-                error={formErrors.letterDate}
-                placeholder="Pilih tanggal surat..."
-                onChange={(val) => updateFormField('letterDate', val)}
-              />
-              <CustomDatePicker
-                label="Tanggal Diterima"
-                required
-                value={letterForm.receivedDate}
-                error={formErrors.receivedDate}
-                placeholder="Pilih tanggal diterima..."
-                onChange={(val) => updateFormField('receivedDate', val)}
-              />
-            </div>
-
-            {/* Row 3: Pengirim & Instansi */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[12px] font-[600] leading-[16px] text-[#334155] mb-1">
-                  Pengirim Surat <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="Cth: Kepala Dinas Kelautan"
-                  value={letterForm.sender}
-                  onChange={(e) => updateFormField('sender', e.target.value)}
-                  className={`w-full h-[36px] ${
-                    formErrors.sender
-                      ? 'bg-[rgba(254,242,242,0.2)] border border-[#F87171] focus:ring-1 focus:ring-red-400'
-                      : 'bg-white border border-[#E2E8F0] focus:border-[#35C6D4] focus:ring-1 focus:ring-[#35C6D4]/30'
-                  } rounded-[8px] px-3 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all`}
-                />
-                {formErrors.sender && (
-                  <div className="text-[11px] text-[#EF4444] mt-1 flex items-center gap-1 font-[500]">
-                    <RotateCcw className="w-3 h-3 text-[#EF4444] shrink-0" />
-                    <span>{formErrors.sender}</span>
-                  </div>
-                )}
-              </div>
-              <div>
-                <label className="block text-[12px] font-[600] leading-[16px] text-[#334155] mb-1">
-                  Instansi / Lembaga <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="Cth: Dinas Kelautan Provinsi Lampung"
-                  value={letterForm.institution}
-                  onChange={(e) => updateFormField('institution', e.target.value)}
-                  className={`w-full h-[36px] ${
-                    formErrors.institution
-                      ? 'bg-[rgba(254,242,242,0.2)] border border-[#F87171] focus:ring-1 focus:ring-red-400'
-                      : 'bg-white border border-[#E2E8F0] focus:border-[#35C6D4] focus:ring-1 focus:ring-[#35C6D4]/30'
-                  } rounded-[8px] px-3 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all`}
-                />
-                {formErrors.institution && (
-                  <div className="text-[11px] text-[#EF4444] mt-1 flex items-center gap-1 font-[500]">
-                    <RotateCcw className="w-3 h-3 text-[#EF4444] shrink-0" />
-                    <span>{formErrors.institution}</span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Row 4: Perihal Surat */}
-            <div>
-              <label className="block text-[12px] font-[600] leading-[16px] text-[#334155] mb-1">
-                Perihal Surat <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                placeholder="Cth: Permohonan Peliputan Seminar Nasional Perikanan"
-                value={letterForm.subject}
-                onChange={(e) => updateFormField('subject', e.target.value)}
-                className={`w-full h-[36px] ${
-                  formErrors.subject
-                    ? 'bg-[rgba(254,242,242,0.2)] border border-[#F87171] focus:ring-1 focus:ring-red-400'
-                    : 'bg-white border border-[#E2E8F0] focus:border-[#35C6D4] focus:ring-1 focus:ring-[#35C6D4]/30'
-                } rounded-[8px] px-3 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all`}
-              />
-              {formErrors.subject && (
-                <div className="text-[11px] text-[#EF4444] mt-1 flex items-center gap-1 font-[500]">
-                  <RotateCcw className="w-3 h-3 text-[#EF4444] shrink-0" />
-                  <span>{formErrors.subject}</span>
                 </div>
-              )}
-            </div>
 
-            {/* Row 5: Upload Berkas Surat */}
-            <div>
-              <label className="block text-[12px] font-[600] leading-[16px] text-[#334155] mb-1">
-                Berkas / Dokumen Surat
-                <span className="ml-1 text-[10px] font-normal text-slate-400">(PDF, JPG, PNG — maks. 5 MB)</span>
-              </label>
+                {/* Row 2: Tanggal Surat & Tanggal Diterima */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <CustomDatePicker
+                    label="Tanggal Surat"
+                    required
+                    value={letterForm.letterDate}
+                    error={formErrors.letterDate}
+                    placeholder="Pilih tanggal surat..."
+                    onChange={(val) => updateFormField('letterDate', val)}
+                  />
+                  <CustomDatePicker
+                    label="Tanggal Diterima"
+                    required
+                    value={letterForm.receivedDate}
+                    error={formErrors.receivedDate}
+                    placeholder="Pilih tanggal diterima..."
+                    onChange={(val) => updateFormField('receivedDate', val)}
+                  />
+                </div>
 
-              {uploadedFile ? (
-                /* Preview card setelah file dipilih */
-                <div className="space-y-2">
-                  <div className="flex items-center gap-3 p-3 rounded-xl border border-blue-200 bg-blue-50">
-                    <div className="w-9 h-9 rounded-lg bg-blue-100 flex items-center justify-center shrink-0">
-                      {uploadedFile.base64.startsWith('data:image') ? (
-                        <img
-                          src={uploadedFile.base64}
-                          alt="preview"
-                          className="w-9 h-9 rounded-lg object-cover"
-                        />
-                      ) : (
-                        <FileText className="w-4 h-4 text-[#003D58]" />
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-blue-900 truncate">{uploadedFile.name}</p>
-                      <p className="text-[10px] text-blue-600 mt-0.5">File siap diunggah</p>
-                    </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {/* Tombol Lihat Preview di Tab Baru */}
-                      <a
-                        href={getFileViewUrl(uploadedFile.base64)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold text-[#003D58] bg-white border border-blue-200 hover:bg-blue-50 shadow-2xs transition-colors cursor-pointer"
-                        title="Buka berkas di tab baru"
-                      >
-                        <ExternalLink className="w-3 h-3" />
-                        Buka di Tab Baru
-                      </a>
-                      {/* Tombol Hapus */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setUploadedFile(null);
-                          updateFormField('fileUrl', '');
-                        }}
-                        className="text-slate-400 hover:text-red-500 transition-colors cursor-pointer p-1"
-                        title="Hapus file"
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                      </button>
-                    </div>
+                {/* Row 3: Pengirim & Instansi */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-[12px] font-bold leading-[16px] text-slate-800 mb-1.5">
+                      Pengirim Surat <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Cth: Kepala Dinas Kelautan"
+                      value={letterForm.sender}
+                      onChange={(e) => updateFormField('sender', e.target.value)}
+                      className={`w-full h-[40px] ${
+                        formErrors.sender
+                          ? 'bg-[rgba(254,242,242,0.4)] border border-[#F87171] focus:ring-1 focus:ring-red-400'
+                          : 'bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25'
+                      } rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all`}
+                    />
+                    {formErrors.sender && (
+                      <div className="text-[11px] text-[#EF4444] mt-1 flex items-center gap-1 font-medium">
+                        <RotateCcw className="w-3 h-3 text-[#EF4444] shrink-0" />
+                        <span>{formErrors.sender}</span>
+                      </div>
+                    )}
                   </div>
+                  <div>
+                    <label className="block text-[12px] font-bold leading-[16px] text-slate-800 mb-1.5">
+                      Instansi / Lembaga <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Cth: Dinas Kelautan Provinsi Lampung"
+                      value={letterForm.institution}
+                      onChange={(e) => updateFormField('institution', e.target.value)}
+                      className={`w-full h-[40px] ${
+                        formErrors.institution
+                          ? 'bg-[rgba(254,242,242,0.4)] border border-[#F87171] focus:ring-1 focus:ring-red-400'
+                          : 'bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25'
+                      } rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all`}
+                    />
+                    {formErrors.institution && (
+                      <div className="text-[11px] text-[#EF4444] mt-1 flex items-center gap-1 font-medium">
+                        <RotateCcw className="w-3 h-3 text-[#EF4444] shrink-0" />
+                        <span>{formErrors.institution}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
 
-                  {/* Inline image preview (hanya untuk gambar) */}
-                  {uploadedFile.base64.startsWith('data:image') && (
-                    <div className="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 max-h-48">
-                      <img
-                        src={uploadedFile.base64}
-                        alt={uploadedFile.name}
-                        className="w-full max-h-48 object-contain"
-                      />
+                {/* Row 4: Perihal Surat */}
+                <div>
+                  <label className="block text-[12px] font-bold leading-[16px] text-slate-800 mb-1.5">
+                    Perihal Surat <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Cth: Permohonan Peliputan Seminar Nasional Perikanan..."
+                    value={letterForm.subject}
+                    onChange={(e) => updateFormField('subject', e.target.value)}
+                    className={`w-full h-[40px] ${
+                      formErrors.subject
+                        ? 'bg-[rgba(254,242,242,0.4)] border border-[#F87171] focus:ring-1 focus:ring-red-400'
+                        : 'bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25'
+                    } rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all`}
+                  />
+                  {formErrors.subject && (
+                    <div className="text-[11px] text-[#EF4444] mt-1 flex items-center gap-1 font-medium">
+                      <RotateCcw className="w-3 h-3 text-[#EF4444] shrink-0" />
+                      <span>{formErrors.subject}</span>
                     </div>
                   )}
                 </div>
-              ) : (
-                /* Drop Zone via native <label> + <input type="file"> */
-                <label
-                  htmlFor="surat-file-input"
-                  ref={dropZoneRef}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setIsDraggingFile(false);
-                    const file = e.dataTransfer.files?.[0];
-                    if (!file) return;
-                    if (file.size > 5 * 1024 * 1024) { toast.error('Ukuran file maksimal 5 MB.'); return; }
-                    const reader = new FileReader();
-                    reader.onload = () => {
-                      const base64 = reader.result as string;
-                      setUploadedFile({ name: file.name, base64 });
-                      updateFormField('fileUrl', base64);
-                    };
-                    reader.readAsDataURL(file);
-                  }}
-                  onDragOver={(e) => { e.preventDefault(); setIsDraggingFile(true); }}
-                  onDragLeave={() => setIsDraggingFile(false)}
-                  className={`w-full rounded-xl border-2 border-dashed cursor-pointer transition-colors p-5 flex flex-col items-center justify-center gap-2 text-center select-none ${
-                    isDraggingFile
-                      ? 'border-[#35C6D4] bg-[#E0F7F9]'
-                      : 'border-slate-200 bg-slate-50 hover:border-[#35C6D4] hover:bg-[#E0F7F9]/40'
-                  }`}
-                >
+
+                {/* Row 5: Tanggal Acara, Jam Mulai & Jam Selesai */}
+                <div className="grid grid-cols-1 sm:grid-cols-[1.35fr_0.9fr_0.9fr] gap-3">
+                  <CustomDatePicker
+                    label="Tanggal Acara"
+                    required
+                    value={letterForm.eventDate}
+                    error={formErrors.eventDate}
+                    placeholder="Pilih tanggal..."
+                    onChange={(val) => updateFormField('eventDate', val)}
+                  />
+                  <CustomTimePicker
+                    label="Mulai (WIB)"
+                    required
+                    value={letterForm.startTime}
+                    error={formErrors.startTime}
+                    placeholder="08:00"
+                    onChange={(val) => updateFormField('startTime', val)}
+                  />
+                  <CustomTimePicker
+                    label="Selesai (WIB)"
+                    value={letterForm.endTime}
+                    error={formErrors.endTime}
+                    placeholder="12:00"
+                    onChange={(val) => updateFormField('endTime', val)}
+                  />
+                </div>
+
+                {/* Row 6: Catatan Tambahan */}
+                <div>
+                  <label className="block text-[12px] font-bold leading-[16px] text-slate-800 mb-1.5">
+                    Deskripsi / Catatan Tambahan
+                  </label>
                   <input
-                    id="surat-file-input"
-                    type="file"
-                    accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
-                    className="sr-only hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
+                    type="text"
+                    placeholder="Catatan khusus peliputan (cth: Bawa tripod, dresscode batik)..."
+                    value={letterForm.notes}
+                    onChange={(e) => updateFormField('notes', e.target.value)}
+                    className="w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all"
+                  />
+                </div>
+              </div>
+
+              {/* Card 2: Berkas / Dokumen Surat */}
+              <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl p-5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-[#003D58]">
+                    Berkas / Dokumen Surat
+                  </h4>
+                  <span className="text-[10.5px] font-medium text-slate-400">PDF, JPG, PNG — maks. 5 MB</span>
+                </div>
+
+                {uploadedFile ? (
+                  <div className="space-y-2.5">
+                    <div className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white">
+                      <div className="w-9 h-9 rounded-lg bg-[#E6F1F5] flex items-center justify-center shrink-0">
+                        {uploadedFile.base64.startsWith('data:image') ? (
+                          <img
+                            src={uploadedFile.base64}
+                            alt="preview"
+                            className="w-9 h-9 rounded-lg object-cover"
+                          />
+                        ) : (
+                          <FileText className="w-4 h-4 text-[#003D58]" />
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-semibold text-slate-800 truncate">{uploadedFile.name}</p>
+                        <p className="text-[10px] text-[#0F766E] font-medium mt-0.5">Berkas siap disimpan</p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <a
+                          href={getFileViewUrl(uploadedFile.base64)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-semibold text-[#003D58] bg-[#E6F1F5] hover:bg-[#D5E8EF] transition-colors cursor-pointer"
+                          title="Buka berkas di tab baru"
+                        >
+                          <ExternalLink className="w-3 h-3" />
+                          Lihat
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUploadedFile(null);
+                            updateFormField('fileUrl', '');
+                          }}
+                          className="text-slate-400 hover:text-red-500 transition-colors cursor-pointer p-1"
+                          title="Hapus file"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    {uploadedFile.base64.startsWith('data:image') && (
+                      <div className="rounded-xl overflow-hidden border border-slate-200 bg-white max-h-40">
+                        <img
+                          src={uploadedFile.base64}
+                          alt={uploadedFile.name}
+                          className="w-full max-h-40 object-contain"
+                        />
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <label
+                    htmlFor="surat-file-input"
+                    ref={dropZoneRef}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setIsDraggingFile(false);
+                      const file = e.dataTransfer.files?.[0];
                       if (!file) return;
-                      if (file.size > 5 * 1024 * 1024) { toast.error('Ukuran file maksimal 5 MB.'); return; }
+                      if (file.size > 5 * 1024 * 1024) {
+                        toast.error('Ukuran file maksimal 5 MB.');
+                        return;
+                      }
                       const reader = new FileReader();
                       reader.onload = () => {
                         const base64 = reader.result as string;
@@ -954,108 +973,98 @@ export default function IncomingLettersPage() {
                       };
                       reader.readAsDataURL(file);
                     }}
-                  />
-                  <div className="w-9 h-9 rounded-full bg-[#E0F7F9] flex items-center justify-center pointer-events-none">
-                    <FileText className="w-4 h-4 text-[#007985]" />
-                  </div>
-                  <div className="pointer-events-none">
-                    <p className="text-[12px] font-semibold text-slate-700">
-                      {isDraggingFile ? 'Lepas file di sini' : 'Seret & lepas file, atau klik untuk pilih'}
-                    </p>
-                    <p className="text-[10px] text-slate-400 mt-0.5">PDF, JPG, PNG, DOC — maks. 5 MB</p>
-                  </div>
-                </label>
-              )}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setIsDraggingFile(true);
+                    }}
+                    onDragLeave={() => setIsDraggingFile(false)}
+                    className={`w-full rounded-xl border border-dashed cursor-pointer transition-colors py-4 px-4 flex items-center justify-center gap-3 text-left select-none ${
+                      isDraggingFile
+                        ? 'border-[#003D58] bg-[#E6F1F5]/60'
+                        : 'border-slate-200 bg-white/80 hover:border-[#003D58]/40 hover:bg-white'
+                    }`}
+                  >
+                    <input
+                      id="surat-file-input"
+                      type="file"
+                      accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
+                      className="sr-only hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        if (file.size > 5 * 1024 * 1024) {
+                          toast.error('Ukuran file maksimal 5 MB.');
+                          return;
+                        }
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          const base64 = reader.result as string;
+                          setUploadedFile({ name: file.name, base64 });
+                          updateFormField('fileUrl', base64);
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                    />
+                    <div className="w-9 h-9 rounded-full bg-[#E6F1F5] flex items-center justify-center shrink-0 pointer-events-none">
+                      <FileText className="w-4 h-4 text-[#003D58]" />
+                    </div>
+                    <div className="pointer-events-none">
+                      <p className="text-[12px] font-semibold text-slate-700">
+                        {isDraggingFile ? 'Lepas file surat di sini' : 'Klik atau seret berkas surat ke sini'}
+                      </p>
+                      <p className="text-[10.5px] text-slate-400">Opsional — lampirkan scan PDF atau foto surat masuk</p>
+                    </div>
+                  </label>
+                )}
+              </div>
             </div>
-          </div>
 
-          {/* ── BAGIAN 2: JADWAL & LOKASI KEGIATAN ── */}
-          <div className="bg-slate-50/70 border border-slate-200/80 rounded-xl p-3.5 space-y-3">
-            <div className="flex items-center gap-1.5 text-slate-700 font-bold text-[11px] uppercase tracking-wider border-b border-slate-200/60 pb-1.5">
-              <Calendar className="w-3.5 h-3.5 text-[#003D58]" />
-              <span>Agenda Waktu & Lokasi Kegiatan</span>
-            </div>
-
-            {/* Tanggal Pelaksanaan, Jam Mulai & Jam Selesai */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <CustomDatePicker
-                label="Tanggal Acara"
+            {/* ── RIGHT COLUMN: LOKASI & RADIUS PRESENSI GPS ── */}
+            <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl p-5 flex flex-col min-w-0">
+              <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-[#003D58] mb-3.5">
+                Lokasi &amp; Radius Presensi GPS
+              </h4>
+              <StreetSearchInput
+                label="Cari Jalan & Lokasi Kegiatan"
                 required
-                value={letterForm.eventDate}
-                error={formErrors.eventDate}
-                placeholder="Pilih tanggal..."
-                onChange={(val) => updateFormField('eventDate', val)}
-              />
-              <CustomTimePicker
-                label="Jam Mulai"
-                required
-                value={letterForm.startTime}
-                error={formErrors.startTime}
-                placeholder="Contoh: 08:30"
-                onChange={(val) => updateFormField('startTime', val)}
-              />
-              <CustomTimePicker
-                label="Jam Selesai"
-                value={letterForm.endTime}
-                error={formErrors.endTime}
-                placeholder="Contoh: 12:00"
-                onChange={(val) => updateFormField('endTime', val)}
-              />
-            </div>
-
-            {/* PENCARIAN JALAN & LOKASI KEGIATAN */}
-            <StreetSearchInput
-              label="Cari Jalan & Lokasi Kegiatan"
-              required
-              value={letterForm.eventLocation}
-              error={formErrors.eventLocation}
-              placeholder="Ketik nama jalan, gedung, atau instansi (cth: Jl. Soekarno Hatta, GSG Polinela)..."
-              latitude={letterForm.latitude}
-              longitude={letterForm.longitude}
-              radius={letterForm.radius}
-              onRadiusChange={(rad) => updateFormField('radius', rad)}
-              onChange={(loc, coords) => {
-                updateFormField('eventLocation', loc);
-                if (coords) {
-                  setLetterForm((prev) => ({
-                    ...prev,
-                    latitude: coords.lat,
-                    longitude: coords.lng,
-                  }));
-                }
-              }}
-            />
-
-            {/* Keterangan Tambahan */}
-            <div>
-              <label className="block text-[12px] font-[600] leading-[16px] text-[#334155] mb-1">Keterangan / Catatan Tambahan</label>
-              <input
-                type="text"
-                placeholder="Catatan tambahan untuk tim peliputan (cth: Bawa tripod, dresscode batik)..."
-                value={letterForm.notes}
-                onChange={(e) => updateFormField('notes', e.target.value)}
-                className="w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#35C6D4] focus:ring-1 focus:ring-[#35C6D4]/30 rounded-[8px] px-3 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all"
+                value={letterForm.eventLocation}
+                error={formErrors.eventLocation}
+                placeholder="Ketik nama gedung, ruang, atau alamat lokasi..."
+                latitude={letterForm.latitude}
+                longitude={letterForm.longitude}
+                radius={letterForm.radius}
+                onRadiusChange={(rad) => updateFormField('radius', rad)}
+                onChange={(loc, coords) => {
+                  updateFormField('eventLocation', loc);
+                  if (coords) {
+                    setLetterForm((prev) => ({
+                      ...prev,
+                      latitude: coords.lat,
+                      longitude: coords.lng,
+                    }));
+                  }
+                }}
+                className="flex-1"
               />
             </div>
           </div>
 
           {/* Modal Footer */}
-          <div className="flex justify-end items-center gap-2.5 pt-3 border-t border-slate-100">
+          <div className="flex justify-end items-center gap-3 pt-4 border-t border-slate-100">
             <button
               type="button"
               onClick={() => {
                 setIsCreateOpen(false);
                 setIsEditOpen(false);
               }}
-              className="h-[36px] px-4 bg-white border border-[#CBD5E1] hover:bg-slate-50 text-[#475569] rounded-full text-[12px] font-[600] cursor-pointer shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-colors"
+              className="h-[40px] px-6 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-full text-[12.5px] font-semibold cursor-pointer transition-colors"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="h-[36px] px-5 bg-[#003D58] hover:bg-[#002F44] active:bg-[#00263A] text-white rounded-full text-[12px] font-[600] cursor-pointer shadow-xs shadow-[#003D58]/25 transition-all flex items-center gap-1.5"
+              className="h-[40px] px-6 bg-[#003D58] hover:bg-[#002F44] active:bg-[#00263A] text-white rounded-full text-[12.5px] font-semibold cursor-pointer shadow-xs shadow-[#003D58]/25 transition-all flex items-center gap-1.5"
             >
-              <CheckCircle2 className="w-4 h-4" />
               <span>{isEditOpen ? 'Simpan Perubahan' : 'Simpan Surat Masuk'}</span>
             </button>
           </div>
@@ -1070,162 +1079,158 @@ export default function IncomingLettersPage() {
         subtitle={selectedLetter ? `Referensi Surat: ${selectedLetter.letterNumber}` : ''}
         maxWidth="6xl"
       >
-        <form onSubmit={handleActivityFromLetterSubmit} className="space-y-4 text-[12px]">
-          {/* Card 1: Informasi Sumber Rujukan Surat */}
-          {selectedLetter && (
-            <div className="bg-slate-50/80 border border-slate-200/90 rounded-xl p-3.5 space-y-2.5">
-              <div className="flex items-center gap-1.5 text-slate-700 font-bold text-[11px] uppercase tracking-wider border-b border-slate-200/60 pb-1.5">
-                <FileText className="w-3.5 h-3.5 text-[#003D58] shrink-0" />
-                <span>Informasi Rujukan Surat Masuk</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                <div className="bg-white/80 border border-slate-200/80 rounded-lg p-2.5 flex items-center gap-2 min-w-0">
-                  <FileText className="w-4 h-4 text-slate-400 shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <span className="text-[10px] text-slate-400 uppercase font-semibold block leading-tight">No. Surat</span>
-                    <span className="font-bold text-slate-800 truncate block mt-0.5">{selectedLetter.letterNumber}</span>
+        <form onSubmit={handleActivityFromLetterSubmit} className="space-y-5 text-[12px]">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+            {/* LEFT COLUMN: Informasi Rujukan Surat + Rencana Agenda */}
+            <div className="flex flex-col gap-5">
+              {selectedLetter && (
+                <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl p-5 space-y-3">
+                  <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-[#003D58]">
+                    Informasi Rujukan Surat Masuk
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                    <div className="bg-white border border-slate-200/80 rounded-xl p-2.5 flex items-center gap-2 min-w-0">
+                      <FileText className="w-4 h-4 text-slate-400 shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <span className="text-[10px] text-slate-400 uppercase font-semibold block leading-tight">No. Surat</span>
+                        <span className="font-bold text-slate-800 truncate block mt-0.5">{selectedLetter.letterNumber}</span>
+                      </div>
+                    </div>
+                    <div className="bg-white border border-slate-200/80 rounded-xl p-2.5 flex items-center gap-2 min-w-0">
+                      <Building className="w-4 h-4 text-slate-400 shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <span className="text-[10px] text-slate-400 uppercase font-semibold block leading-tight">Pengirim / Instansi</span>
+                        <span className="font-bold text-slate-800 truncate block mt-0.5">{selectedLetter.sender || selectedLetter.institution}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="bg-white border border-slate-200/80 rounded-xl p-2.5 flex items-start gap-2.5 min-w-0">
+                    <FileText className="w-4 h-4 text-[#003D58] shrink-0 mt-0.5" />
+                    <div className="min-w-0 flex-1">
+                      <span className="text-[10px] text-slate-400 uppercase font-semibold block leading-tight mb-0.5">Perihal Surat</span>
+                      <p className="font-medium text-slate-700 text-xs leading-relaxed break-words">
+                        {selectedLetter.subject}
+                      </p>
+                    </div>
                   </div>
                 </div>
-                <div className="bg-white/80 border border-slate-200/80 rounded-lg p-2.5 flex items-center gap-2 min-w-0">
-                  <Building className="w-4 h-4 text-slate-400 shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <span className="text-[10px] text-slate-400 uppercase font-semibold block leading-tight">Pengirim / Instansi</span>
-                    <span className="font-bold text-slate-800 truncate block mt-0.5">{selectedLetter.sender || selectedLetter.institution}</span>
-                  </div>
+              )}
+
+              <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl p-5 space-y-4">
+                <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-[#003D58]">
+                  Informasi &amp; Jadwal Kegiatan
+                </h4>
+
+                <div>
+                  <label className="block text-[12px] font-bold leading-[16px] text-slate-800 mb-1.5">
+                    Judul Kegiatan Peliputan <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={activityForm.title}
+                    onChange={(e) => setActivityForm({ ...activityForm, title: e.target.value })}
+                    className="w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all"
+                  />
                 </div>
-                <div className="bg-white/80 border border-slate-200/80 rounded-lg p-2.5 flex items-center gap-2 min-w-0">
-                  <MapPin className="w-4 h-4 text-[#003D58] shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <span className="text-[10px] text-[#003D58] uppercase font-semibold block leading-tight">Lokasi Acara</span>
-                    <span className="font-bold text-[#003D58] truncate block mt-0.5 bg-sky-50 px-2 py-0.5 rounded border border-sky-200/70 inline-block max-w-full">
-                      {selectedLetter.eventLocation || 'Lokasi belum ditentukan'}
-                    </span>
-                  </div>
+
+                <div>
+                  <label className="block text-[12px] font-bold leading-[16px] text-slate-800 mb-1.5">
+                    Personel PIC Lapangan <span className="text-slate-400 font-normal">(Opsional)</span>
+                  </label>
+                  <FilterDropdown
+                    value={activityForm.picId ? String(activityForm.picId) : ''}
+                    onChange={(val) => setActivityForm({ ...activityForm, picId: val ? Number(val) : 0 })}
+                    options={users
+                      .filter((u) => u.role === 'USER' && u.status === 'AKTIF')
+                      .map((u) => ({
+                        value: String(u.id),
+                        label: u.fullName,
+                      }))}
+                    placeholder="Otomatis Ditentukan Sistem / Disposisi Kepala Humas"
+                    icon={false}
+                    className="w-full"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-[1.35fr_0.9fr_0.9fr] gap-3">
+                  <CustomDatePicker
+                    label="Tanggal Pelaksanaan"
+                    required
+                    value={activityForm.date}
+                    placeholder="Pilih tanggal..."
+                    onChange={(val) => setActivityForm({ ...activityForm, date: val })}
+                  />
+                  <CustomTimePicker
+                    label="Mulai (WIB)"
+                    required
+                    value={activityForm.startTime}
+                    placeholder="08:30"
+                    onChange={(val) => setActivityForm({ ...activityForm, startTime: val })}
+                  />
+                  <CustomTimePicker
+                    label="Selesai (WIB)"
+                    required
+                    value={activityForm.endTime}
+                    placeholder="12:00"
+                    onChange={(val) => setActivityForm({ ...activityForm, endTime: val })}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[12px] font-bold leading-[16px] text-slate-800 mb-1.5">
+                    Deskripsi / Catatan Tugas <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    rows={4}
+                    required
+                    value={activityForm.description}
+                    onChange={(e) => setActivityForm({ ...activityForm, description: e.target.value })}
+                    placeholder="Tuliskan detail instruksi atau kebutuhan perlengkapan..."
+                    className="w-full min-h-[96px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-xl p-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all resize-none"
+                  />
                 </div>
               </div>
-              {/* Row 2: Perihal Surat Full-Width (Never Overlaps) */}
-              <div className="bg-white/80 border border-slate-200/80 rounded-lg p-2.5 flex items-start gap-2.5 min-w-0">
-                <FileText className="w-4 h-4 text-[#003D58] shrink-0 mt-0.5" />
-                <div className="min-w-0 flex-1">
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block leading-tight mb-0.5">Perihal Surat</span>
-                  <p className="font-medium text-slate-700 text-xs leading-relaxed break-words">
-                    {selectedLetter.subject}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Card 2: Rencana Peliputan */}
-          <div className="bg-slate-50/70 border border-slate-200/80 rounded-xl p-3.5 space-y-3.5">
-            <div className="flex items-center gap-1.5 text-slate-700 font-bold text-[11px] uppercase tracking-wider border-b border-slate-200/60 pb-1.5">
-              <CalendarCheck2 className="w-3.5 h-3.5 text-[#003D58]" />
-              <span>Rencana Agenda Kegiatan Peliputan</span>
             </div>
 
-            <div>
-              <label className="block text-[12px] font-[600] leading-[16px] text-[#334155] mb-1.5">
-                Judul Kegiatan Peliputan <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
+            {/* RIGHT COLUMN: Lokasi & Radius Presensi GPS */}
+            <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl p-5 flex flex-col min-w-0">
+              <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-[#003D58] mb-3.5">
+                Lokasi &amp; Radius Presensi GPS
+              </h4>
+              <StreetSearchInput
+                label="Cari Jalan & Lokasi Kegiatan"
                 required
-                value={activityForm.title}
-                onChange={(e) => setActivityForm({ ...activityForm, title: e.target.value })}
-                className="w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/30 rounded-[8px] px-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <CustomDatePicker
-                label="Tanggal Pelaksanaan"
-                required
-                value={activityForm.date}
-                placeholder="Pilih tanggal..."
-                onChange={(val) => setActivityForm({ ...activityForm, date: val })}
-              />
-              <CustomTimePicker
-                label="Jam Mulai"
-                required
-                value={activityForm.startTime}
-                placeholder="Contoh: 08:30"
-                onChange={(val) => setActivityForm({ ...activityForm, startTime: val })}
-              />
-              <CustomTimePicker
-                label="Jam Selesai"
-                required
-                value={activityForm.endTime}
-                placeholder="Contoh: 12:00"
-                onChange={(val) => setActivityForm({ ...activityForm, endTime: val })}
-              />
-            </div>
-
-            {/* Personel PIC Lapangan (Opsional) */}
-            <div>
-              <label className="block text-[12px] font-[600] leading-[16px] text-[#334155] mb-1.5">
-                Personel PIC Lapangan <span className="text-slate-400 font-normal">(Opsional)</span>
-              </label>
-              <FilterDropdown
-                value={activityForm.picId ? String(activityForm.picId) : ''}
-                onChange={(val) => setActivityForm({ ...activityForm, picId: val ? Number(val) : 0 })}
-                options={users
-                  .filter((u) => u.role === 'USER' && u.status === 'AKTIF')
-                  .map((u) => ({
-                    value: String(u.id),
-                    label: `${u.fullName} (${u.roleLabel || 'Anggota Humas'})`,
-                  }))}
-                placeholder="Otomatis Ditentukan Sistem / Disposisi Kepala Humas"
-                icon={false}
-                className="w-full"
-              />
-            </div>
-
-            {/* Pencarian Jalan & Lokasi Kegiatan (Persis seperti Input Surat) */}
-            <StreetSearchInput
-              label="Cari Jalan & Lokasi Kegiatan"
-              required
-              value={activityForm.location}
-              placeholder="Ketik nama jalan, gedung, atau instansi (cth: Jl. Soekarno Hatta, GSG Polinela)..."
-              latitude={activityForm.latitude}
-              longitude={activityForm.longitude}
-              radius={activityForm.radius}
-              onRadiusChange={(rad) => setActivityForm((prev) => ({ ...prev, radius: rad }))}
-              onChange={(loc, coords) => {
-                setActivityForm((prev) => ({
-                  ...prev,
-                  location: loc,
-                  ...(coords ? { latitude: coords.lat, longitude: coords.lng } : {}),
-                }));
-              }}
-            />
-
-            <div>
-              <label className="block text-[12px] font-[600] leading-[16px] text-[#334155] mb-1.5">
-                Deskripsi &amp; Rencana Pelaksanaan <span className="text-red-500">*</span>
-              </label>
-              <textarea
-                rows={3}
-                required
-                value={activityForm.description}
-                onChange={(e) => setActivityForm({ ...activityForm, description: e.target.value })}
-                className="w-full min-h-[70px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/30 rounded-[8px] p-3 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all resize-none"
+                value={activityForm.location}
+                placeholder="Ketik nama gedung, ruang, atau alamat lokasi..."
+                latitude={activityForm.latitude}
+                longitude={activityForm.longitude}
+                radius={activityForm.radius}
+                onRadiusChange={(rad) => setActivityForm((prev) => ({ ...prev, radius: rad }))}
+                onChange={(loc, coords) => {
+                  setActivityForm((prev) => ({
+                    ...prev,
+                    location: loc,
+                    ...(coords ? { latitude: coords.lat, longitude: coords.lng } : {}),
+                  }));
+                }}
+                className="flex-1"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+          <div className="flex justify-end items-center gap-3 pt-4 border-t border-slate-100">
             <button
               type="button"
               onClick={() => setIsCreateActivityOpen(false)}
-              className="h-[36px] px-4 bg-white border border-[#E2E8F0] text-[#64748B] hover:bg-[#F8FAFC] text-[12px] font-[600] rounded-full transition-colors cursor-pointer"
+              className="h-[40px] px-6 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-[12.5px] font-semibold rounded-full transition-colors cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="h-[36px] px-5 bg-[#003D58] hover:bg-[#002F44] active:bg-[#00263A] text-white text-[12px] font-[600] rounded-full shadow-xs shadow-[#003D58]/25 transition-all cursor-pointer flex items-center gap-1.5"
+              className="h-[40px] px-6 bg-[#003D58] hover:bg-[#002F44] active:bg-[#00263A] text-white text-[12.5px] font-semibold rounded-full shadow-xs shadow-[#003D58]/25 transition-all cursor-pointer flex items-center gap-1.5"
             >
-              <CheckCircle2 className="w-4 h-4" />
               <span>Ajukan Kegiatan ke Kepala Humas</span>
             </button>
           </div>

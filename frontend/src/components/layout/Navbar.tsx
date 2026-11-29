@@ -186,6 +186,13 @@ export default function Navbar({ title = 'TIM HUMAS POLINELA', onOpenMobileMenu 
   const handleSelectResult = (url: string) => {
     setShowSearchResults(false);
     setSearchQuery('');
+    if (url.startsWith('/dashboard/display')) {
+      if (typeof document !== 'undefined' && !document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+      window.dispatchEvent(new CustomEvent('prima:open-tv-display'));
+      return;
+    }
     router.push(url);
   };
 

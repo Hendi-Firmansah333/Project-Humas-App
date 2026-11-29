@@ -9,7 +9,7 @@ import DashboardSkeleton from '@/components/common/DashboardSkeleton';
 import {
   CalendarCheck2, FileText, Users, Clock, AlertCircle,
   TrendingUp, ArrowRight, Camera, Plus,
-  ZoomIn, ZoomOut, LocateFixed, Tv, ExternalLink, RotateCcw,
+  ZoomIn, ZoomOut, LocateFixed, Tv, Maximize2, RotateCcw,
   BarChart3, Loader2, ShieldAlert, Radio, CalendarClock,
 } from 'lucide-react';
 import { dashboardService, locationService, activityService } from '@/services';
@@ -367,18 +367,22 @@ export default function DashboardPage() {
                 {roleBadge}
               </span>
 
-              {/* TV Display Quick Link */}
-              <Link
-                href="/dashboard/display"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white text-[11px] font-semibold backdrop-blur-sm border border-white/20 transition-all shrink-0 font-['Poppins']"
-                title="Buka Mode Layar TV Monitoring"
+              {/* TV Display Quick Link (Langsung Fullscreen Sekali Klik) */}
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof document !== 'undefined' && !document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                  }
+                  window.dispatchEvent(new CustomEvent('prima:open-tv-display'));
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#005073] hover:bg-[#00608A] active:scale-95 text-white text-[11px] font-semibold border border-[#1F6B8C] transition-all shrink-0 font-['Poppins'] cursor-pointer"
+                title="Buka Mode Layar TV Monitoring (Langsung Layar Penuh)"
               >
                 <Tv className="w-3.5 h-3.5" />
                 <span>Mode TV Display</span>
-                <ExternalLink className="w-3 h-3 opacity-80" />
-              </Link>
+                <Maximize2 className="w-3 h-3 opacity-80" />
+              </button>
             </div>
 
             <h1 className="relative z-10 text-xl sm:text-2xl font-bold text-white leading-9 font-['Poppins']">

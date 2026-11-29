@@ -197,10 +197,7 @@ export default function ContentPlanHistoryPage() {
       render: (item) => (
         <div className="flex items-center gap-2 whitespace-nowrap">
           <UserAvatar src={item.picAvatar} name={item.picName} size="sm" />
-          <div>
-            <p className="font-medium text-slate-700 text-xs">{item.picName}</p>
-            <p className="text-[10px] text-slate-400">{item.picRole}</p>
-          </div>
+          <p className="font-medium text-slate-700 text-xs">{item.picName}</p>
         </div>
       ),
     },

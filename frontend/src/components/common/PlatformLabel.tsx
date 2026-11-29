@@ -6,15 +6,17 @@ import { Globe } from 'lucide-react';
 interface PlatformLabelProps {
   platform?: string;
   className?: string;
+  dark?: boolean;
 }
 
-export default function PlatformLabel({ platform, className = '' }: PlatformLabelProps) {
+export default function PlatformLabel({ platform, className = '', dark = false }: PlatformLabelProps) {
   const igGradId = useId();
   const normalized = (platform || '').trim().toUpperCase();
+  const textTone = dark ? 'text-slate-100' : 'text-slate-700';
 
   if (normalized === 'INSTAGRAM' || normalized === 'IG') {
     return (
-      <span className={`inline-flex items-center gap-2 text-xs font-semibold text-slate-700 whitespace-nowrap ${className}`}>
+      <span className={`inline-flex items-center gap-2 text-xs font-semibold ${textTone} whitespace-nowrap ${className}`}>
         <svg viewBox="0 0 24 24" className="w-[18px] h-[18px] shrink-0" aria-hidden="true">
           <defs>
             <linearGradient id={igGradId} x1="0%" y1="100%" x2="100%" y2="0%">
@@ -34,7 +36,7 @@ export default function PlatformLabel({ platform, className = '' }: PlatformLabe
 
   if (normalized === 'YOUTUBE' || normalized === 'YT') {
     return (
-      <span className={`inline-flex items-center gap-2 text-xs font-semibold text-slate-700 whitespace-nowrap ${className}`}>
+      <span className={`inline-flex items-center gap-2 text-xs font-semibold ${textTone} whitespace-nowrap ${className}`}>
         <svg viewBox="0 0 24 24" className="w-[18px] h-[18px] shrink-0" aria-hidden="true">
           <path
             d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"
@@ -49,7 +51,7 @@ export default function PlatformLabel({ platform, className = '' }: PlatformLabe
 
   if (normalized === 'TIKTOK') {
     return (
-      <span className={`inline-flex items-center gap-2 text-xs font-semibold text-slate-700 whitespace-nowrap ${className}`}>
+      <span className={`inline-flex items-center gap-2 text-xs font-semibold ${textTone} whitespace-nowrap ${className}`}>
         <svg viewBox="0 0 24 24" className="w-[18px] h-[18px] shrink-0" aria-hidden="true">
           <path
             d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-2.96v12.4a2.59 2.59 0 0 1-2.59 2.5 2.59 2.59 0 0 1-2.59-2.59 2.59 2.59 0 0 1 2.59-2.59c.28 0 .54.04.79.12V9.8a5.55 5.55 0 0 0-.79-.06A5.55 5.55 0 0 0 4.44 15.3 5.55 5.55 0 0 0 10 20.85a5.55 5.55 0 0 0 5.55-5.55V9.01a7.21 7.21 0 0 0 4.21 1.35V7.4a4.28 4.28 0 0 1-3.16-1.58z"
@@ -63,7 +65,7 @@ export default function PlatformLabel({ platform, className = '' }: PlatformLabe
           />
           <path
             d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-2.96v12.4a2.59 2.59 0 0 1-2.59 2.5 2.59 2.59 0 0 1-2.59-2.59 2.59 2.59 0 0 1 2.59-2.59c.28 0 .54.04.79.12V9.8a5.55 5.55 0 0 0-.79-.06A5.55 5.55 0 0 0 4.44 15.3 5.55 5.55 0 0 0 10 20.85a5.55 5.55 0 0 0 5.55-5.55V9.01a7.21 7.21 0 0 0 4.21 1.35V7.4a4.28 4.28 0 0 1-3.16-1.58z"
-            fill="#0F172A"
+            fill={dark ? '#FFFFFF' : '#0F172A'}
           />
         </svg>
         <span>TikTok</span>

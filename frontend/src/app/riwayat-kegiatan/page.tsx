@@ -267,7 +267,7 @@ export default function ActivityHistoryPage() {
                 <UserIcon className="w-4 h-4 text-[#003D58] shrink-0" />
                 <div>
                   <span className="font-semibold">PIC Bertugas: </span>
-                  <span>{selectedActivity.pic?.fullName ?? '-'} ({selectedActivity.pic?.roleLabel ?? ''})</span>
+                  <span>{selectedActivity.pic?.fullName ?? '-'}</span>
                 </div>
               </div>
             </div>

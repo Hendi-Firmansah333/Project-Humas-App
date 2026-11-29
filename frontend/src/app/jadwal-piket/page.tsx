@@ -524,9 +524,9 @@ export default function SchedulePage() {
                 onChange={(val) => setFormMemberId(Number(val))}
                 options={membersList.map((m) => ({
                   value: String(m.id),
-                  label: `${m.name} (${m.role})`,
+                  label: m.name,
                 }))}
-                placeholder="Pilih Anggota Humas"
+                placeholder="Pilih Personel"
                 icon={false}
                 allowClear={false}
                 className="w-full"

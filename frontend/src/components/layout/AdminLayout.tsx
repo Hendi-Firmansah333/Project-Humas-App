@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter, usePathname } from 'next/navigation';
 import Sidebar from './Sidebar';
 import Navbar from './Navbar';
@@ -9,6 +10,10 @@ import { authService } from '@/services';
 import { getStoredUser, syncUserSession, clearUserSession } from '@/utils/session';
 import { ShieldAlert, ArrowLeft } from 'lucide-react';
 import { Role } from '@/types';
+
+const TvDisplayView = dynamic(() => import('@/components/dashboard/TvDisplayView'), {
+  ssr: false,
+});
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -24,6 +29,20 @@ export default function AdminLayout({ children, title, allowedRoles }: AdminLayo
   const [authChecked, setAuthChecked] = useState(false);
   const [isRoleAllowed, setIsRoleAllowed] = useState(true);
   const [deniedInfo, setDeniedInfo] = useState<{ currentRole?: string; requiredRoles?: string[] }>({});
+  const [tvOverlayOpen, setTvOverlayOpen] = useState(false);
+
+  const handleCloseTvOverlay = useCallback(() => {
+    if (typeof document !== 'undefined' && document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+    setTvOverlayOpen(false);
+  }, []);
+
+  useEffect(() => {
+    const onOpenTv = () => setTvOverlayOpen(true);
+    window.addEventListener('prima:open-tv-display', onOpenTv);
+    return () => window.removeEventListener('prima:open-tv-display', onOpenTv);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -190,6 +209,12 @@ export default function AdminLayout({ children, title, allowedRoles }: AdminLayo
           </div>
         </main>
       </div>
+
+      {tvOverlayOpen && (
+        <div className="fixed inset-0 z-[9999] bg-[#F8FAFC] overflow-hidden">
+          <TvDisplayView onBack={handleCloseTvOverlay} />
+        </div>
+      )}
     </div>
   );
 }

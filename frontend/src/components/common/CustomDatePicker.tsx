@@ -8,7 +8,6 @@ import {
   ChevronRight,
   X,
   ChevronDown,
-  Sparkles,
 } from 'lucide-react';
 
 export interface CustomDatePickerProps {
@@ -272,18 +271,6 @@ export default function CustomDatePicker({
     setIsOpen(false);
   };
 
-  const handleSelectQuick = (offsetDays: number) => {
-    const target = new Date();
-    target.setDate(target.getDate() + offsetDays);
-    const formatted = `${target.getFullYear()}-${padZero(target.getMonth() + 1)}-${padZero(
-      target.getDate()
-    )}`;
-    onChange(formatted);
-    setViewYear(target.getFullYear());
-    setViewMonth(target.getMonth());
-    setIsOpen(false);
-  };
-
   const handleClear = (e: React.MouseEvent) => {
     e.stopPropagation();
     onChange('');
@@ -293,9 +280,9 @@ export default function CustomDatePicker({
   const firstDayIndex = new Date(viewYear, viewMonth, 1).getDay();
 
   return (
-    <div className={`relative ${className}`} ref={containerRef}>
+    <div className={`relative min-w-0 ${className}`} ref={containerRef}>
       {label && (
-        <label className="block text-[12px] font-[600] leading-[16px] text-[#334155] mb-1">
+        <label className="block text-[12px] font-bold leading-[16px] text-slate-800 mb-1.5 truncate">
           {label} {required && <span className="text-red-500">*</span>}
         </label>
       )}
@@ -306,28 +293,26 @@ export default function CustomDatePicker({
         type="button"
         disabled={disabled}
         onClick={() => !disabled && setIsOpen(!isOpen)}
-        className={`w-full h-[38px] px-2.5 rounded-[8px] flex items-center justify-between text-left transition-[border-color,box-shadow,background-color] duration-150 cursor-pointer ${
+        className={`w-full min-w-0 h-[40px] px-3 rounded-xl flex items-center justify-between text-left transition-[border-color,box-shadow,background-color] duration-150 cursor-pointer ${
           error
-            ? 'bg-[#F9E9E9] border border-[#B8484A] text-[#B8484A] focus:ring-1 focus:ring-[#B8484A]/40'
+            ? 'bg-[#FEF2F2] border border-[#F87171] text-[#B91C1C] focus:ring-1 focus:ring-red-400'
             : isOpen
-            ? 'bg-white border border-[#003D58] ring-2 ring-[#003D58]/15 shadow-sm text-[#202938]'
-            : 'bg-white border border-[#E2E8F0] hover:border-[#35C6D4] hover:shadow-2xs text-[#202938]'
-        } shadow-[0_1px_2px_rgba(0,0,0,0.05)] disabled:bg-slate-100 disabled:cursor-not-allowed`}
+            ? 'bg-white border border-[#003D58] ring-2 ring-[#003D58]/15 shadow-2xs text-[#1E293B]'
+            : 'bg-white border border-[#E2E8F0] hover:border-[#003D58]/40 text-[#1E293B]'
+        } shadow-[0_1px_2px_rgba(0,0,0,0.03)] disabled:bg-slate-100 disabled:cursor-not-allowed`}
       >
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="w-5 h-5 rounded-md bg-blue-50 flex items-center justify-center text-[#003D58] shrink-0">
-            <CalendarIcon className="w-3.5 h-3.5" />
-          </div>
+        <div className="flex items-center gap-2 min-w-0 flex-1">
+          <CalendarIcon className="w-4 h-4 text-[#003D58] shrink-0" />
           <span
             className={`text-[12px] truncate ${
-              value ? 'font-bold text-slate-800' : 'text-[#67686D]/60 font-normal'
+              value ? 'font-semibold text-slate-800' : 'text-slate-400 font-normal'
             }`}
           >
             {value ? formatDateIndo(value) : placeholder}
           </span>
         </div>
 
-        <div className="flex items-center gap-1 shrink-0 ml-1">
+        <div className="flex items-center gap-0.5 shrink-0 ml-1">
           {value && !disabled && (
             <span
               role="button"
@@ -336,7 +321,7 @@ export default function CustomDatePicker({
               className="p-0.5 hover:bg-slate-100 text-slate-400 hover:text-slate-600 rounded-md transition-colors"
               title="Hapus tanggal"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-3 h-3" />
             </span>
           )}
           <ChevronDown
@@ -400,37 +385,8 @@ export default function CustomDatePicker({
             </button>
           </div>
 
-          {/* Quick Shortcuts */}
-          <div className="flex items-center gap-1.5 pb-2.5 border-b border-slate-100">
-            <div className="flex items-center gap-1 text-[10px] font-bold text-slate-400 mr-0.5">
-              <Sparkles className="w-3 h-3 text-[#35C6D4]" />
-              <span>Cepat:</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => handleSelectQuick(0)}
-              className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-[#003D58] transition-colors cursor-pointer"
-            >
-              Hari Ini
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSelectQuick(1)}
-              className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
-            >
-              Besok
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSelectQuick(7)}
-              className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
-            >
-              +7 Hari
-            </button>
-          </div>
-
           {/* Weekday Headers */}
-          <div className="grid grid-cols-7 gap-1 text-center my-2">
+          <div className="grid grid-cols-7 gap-1 text-center mb-2">
             {DAY_NAMES.map((d, idx) => (
               <span
                 key={d}

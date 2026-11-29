@@ -1773,8 +1773,8 @@ export default function ReportPage() {
                 {/* Top 3 Podium */}
                 {evaluationData.length >= 3 && (
                   <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl border border-amber-200 p-6">
-                    <h3 className="text-base font-bold text-slate-800 mb-1 flex items-center gap-2">
-                      <Award className="w-5 h-5 text-amber-500" /> Podium Kinerja Terbaik
+                    <h3 className="text-base font-bold text-slate-800 mb-1">
+                      Podium Kinerja Terbaik
                     </h3>
                     <p className="text-xs text-slate-400 mb-6">Berdasarkan formula: 60% Kehadiran + 25% Dokumentasi + 15% Content Plan</p>
                     <div className="flex flex-col sm:flex-row items-end justify-center gap-4">
@@ -1882,8 +1882,8 @@ export default function ReportPage() {
 
                 {/* Full Ranking Table */}
                 <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
-                  <h3 className="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
-                    <Target className="w-4 h-4 text-indigo-600" /> Tabel Evaluasi Kinerja Anggota
+                  <h3 className="text-sm font-bold text-slate-800 mb-4">
+                    Tabel Evaluasi Kinerja Anggota
                   </h3>
                   {evaluationData.length === 0 ? (
                     <div className="text-center py-12 text-slate-400">
