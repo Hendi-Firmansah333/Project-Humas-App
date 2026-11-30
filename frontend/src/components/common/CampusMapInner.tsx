@@ -132,7 +132,7 @@ export default function CampusMapInner({
       <Map
         center={normalizedCenter}
         zoom={zoom}
-        cooperativeGestures={true}
+        cooperativeGestures={false}
         theme="light"
         styles={{
           light: {

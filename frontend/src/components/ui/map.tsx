@@ -346,11 +346,17 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
         map = instance;
 
         // Track load state
-        instance.on("load", () => setIsLoaded(true));
+        instance.on("load", () => {
+          setIsLoaded(true);
+          setIsStyleLoaded(true);
+        });
         instance.on("style.load", () => {
           styleSwapInFlightRef.current = false;
           setIsStyleLoaded(true);
         });
+        if (instance.isStyleLoaded()) {
+          setIsStyleLoaded(true);
+        }
         // Skip viewport changes triggered by internal updates
         instance.on("move", () => {
           if (internalUpdateRef.current) return;

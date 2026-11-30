@@ -117,18 +117,18 @@ export default function EquipmentLoanHistoryPage() {
       key: 'borrowerName',
       header: 'Nama Peminjam',
       render: (item) => (
-        <span className="font-semibold text-slate-800">{item.borrowerName}</span>
+        <span className="font-semibold text-slate-800 truncate max-w-[140px] block" title={item.borrowerName}>{item.borrowerName}</span>
       ),
     },
     {
       key: 'borrowerPhone',
       header: 'Nomor HP',
-      render: (item) => <span className="text-slate-600 text-xs">{item.borrowerPhone}</span>,
+      render: (item) => <span className="text-slate-600 text-xs whitespace-nowrap">{item.borrowerPhone}</span>,
     },
     {
       key: 'equipmentName',
       header: 'Barang Dipinjam',
-      render: (item) => <span className="font-medium text-slate-800 text-xs">{getEquipmentNames(item)}</span>,
+      render: (item) => <span className="font-medium text-slate-800 text-xs truncate max-w-[150px] block" title={getEquipmentNames(item)}>{getEquipmentNames(item)}</span>,
     },
     {
       key: 'borrowDate',
@@ -216,7 +216,7 @@ export default function EquipmentLoanHistoryPage() {
 
         {/* Loan History Table Card */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <DataTable columns={columns} data={paginatedLoans} emptyMessage="Tidak ada riwayat peminjaman." />
+          <DataTable compact columns={columns} data={paginatedLoans} emptyMessage="Tidak ada riwayat peminjaman." />
           <PaginationBar
             currentPage={currentPage}
             totalPages={totalPages || 1}

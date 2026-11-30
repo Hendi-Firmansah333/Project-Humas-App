@@ -10,6 +10,7 @@ import {
   UserAvatar,
   CustomModal,
   LocationPicker,
+  StreetSearchInput,
   CustomDatePicker,
   CustomTimePicker,
   FilterDropdown,
@@ -1050,9 +1051,9 @@ export default function ActivityDetailPage() {
               }}
               options={humasUsers.map((u) => ({
                 value: String(u.id),
-                label: `${u.fullName} (@${u.username})`,
+                label: u.fullName,
               }))}
-              placeholder="Pilih PIC (Tim Humas)"
+              placeholder="Pilih PIC Lapangan"
               icon={false}
               allowClear={false}
               className="w-full"
@@ -1081,7 +1082,7 @@ export default function ActivityDetailPage() {
                         }}
                         className="w-4 h-4 accent-[#003D58] rounded cursor-pointer"
                       />
-                      <span>{u.fullName} (@{u.username})</span>
+                      <span>{u.fullName}</span>
                     </label>
                   );
                 })}
@@ -1106,133 +1107,177 @@ export default function ActivityDetailPage() {
         isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
         title="Edit Data Kegiatan"
-        subtitle="Perbarui informasi judul, kategori, lokasi, jadwal, atau PIC kegiatan."
-        maxWidth="2xl"
+        subtitle="Perbarui informasi jadwal, lokasi presensi GPS, atau penugasan tim kegiatan."
+        maxWidth="6xl"
       >
         <form onSubmit={handleEditSubmit} className="space-y-5 text-[12px]">
-          <div>
-            <label className="block text-[12px] font-[600] leading-[16px] text-[#334155] mb-1.5">Judul Kegiatan *</label>
-            <input
-              type="text"
-              required
-              value={editFormData.title}
-              onChange={(e) => setEditFormData({ ...editFormData, title: e.target.value })}
-              className="w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#0D9488] focus:ring-1 focus:ring-[#0D9488]/25 rounded-[8px] px-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all"
-            />
-          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+            {/* LEFT COLUMN */}
+            <div className="flex flex-col gap-5 min-w-0">
+              <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl p-5 space-y-4 min-w-0">
+                <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-[#003D58]">
+                  Informasi &amp; Jadwal Kegiatan
+                </h4>
 
-          <div>
-            <label className="block text-[12px] font-[600] leading-[16px] text-[#334155] mb-1.5">Kategori Kegiatan *</label>
-            <input
-              type="text"
-              required
-              value={editFormData.category}
-              onChange={(e) => setEditFormData({ ...editFormData, category: e.target.value })}
-              className="w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#0D9488] focus:ring-1 focus:ring-[#0D9488]/25 rounded-[8px] px-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all"
-            />
-          </div>
+                <div>
+                  <label className="block text-[12px] font-bold leading-[16px] text-slate-800 mb-1.5">
+                    Judul Kegiatan <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editFormData.title}
+                    onChange={(e) => setEditFormData({ ...editFormData, title: e.target.value })}
+                    className="w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all"
+                  />
+                </div>
 
-          <CustomDatePicker
-            label="Tanggal Pelaksanaan"
-            required
-            value={editFormData.date}
-            onChange={(val) => setEditFormData({ ...editFormData, date: val })}
-          />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="min-w-0">
+                    <label className="block text-[12px] font-bold leading-[16px] text-slate-800 mb-1.5">
+                      Kategori <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editFormData.category}
+                      onChange={(e) => setEditFormData({ ...editFormData, category: e.target.value })}
+                      className="w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all"
+                    />
+                  </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <CustomTimePicker
-              label="Mulai (WIB)"
-              required
-              value={editFormData.startTime}
-              onChange={(val) => setEditFormData({ ...editFormData, startTime: val })}
-            />
-            <CustomTimePicker
-              label="Selesai (WIB)"
-              value={editFormData.endTime}
-              onChange={(val) => setEditFormData({ ...editFormData, endTime: val })}
-            />
-          </div>
+                  <div className="min-w-0">
+                    <label className="block text-[12px] font-bold leading-[16px] text-slate-800 mb-1.5">
+                      Personel PIC <span className="text-red-500">*</span>
+                    </label>
+                    <FilterDropdown
+                      value={editFormData.picId ? String(editFormData.picId) : ''}
+                      onChange={(val) => {
+                        const pid = Number(val);
+                        setEditFormData({
+                          ...editFormData,
+                          picId: pid,
+                          memberIds: editFormData.memberIds.filter((id) => id !== pid),
+                        });
+                      }}
+                      options={humasUsers.map((u) => ({
+                        value: String(u.id),
+                        label: u.fullName,
+                      }))}
+                      placeholder="Pilih PIC Lapangan"
+                      icon={false}
+                      allowClear={false}
+                      className="w-full"
+                    />
+                  </div>
+                </div>
 
-          {/* Shopee-Style Location & GPS Pinpoint Picker */}
-          <LocationPicker
-            required
-            location={editFormData.location}
-            latitude={editFormData.latitude}
-            longitude={editFormData.longitude}
-            radius={editFormData.radius}
-            onChange={(locData) => setEditFormData({ ...editFormData, ...locData })}
-          />
+                <div className="grid grid-cols-1 sm:grid-cols-[1.35fr_0.9fr_0.9fr] gap-3">
+                  <CustomDatePicker
+                    label="Tanggal Pelaksanaan"
+                    required
+                    value={editFormData.date}
+                    onChange={(val) => setEditFormData({ ...editFormData, date: val })}
+                  />
+                  <CustomTimePicker
+                    label="Mulai (WIB)"
+                    required
+                    value={editFormData.startTime}
+                    onChange={(val) => setEditFormData({ ...editFormData, startTime: val })}
+                  />
+                  <CustomTimePicker
+                    label="Selesai (WIB)"
+                    value={editFormData.endTime}
+                    onChange={(val) => setEditFormData({ ...editFormData, endTime: val })}
+                  />
+                </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-[12px] font-[600] leading-[16px] text-[#334155] mb-1.5">Personel PIC *</label>
-              <FilterDropdown
-                value={editFormData.picId ? String(editFormData.picId) : ''}
-                onChange={(val) => {
-                  const pid = Number(val);
-                  setEditFormData({
-                    ...editFormData,
-                    picId: pid,
-                    memberIds: editFormData.memberIds.filter((id) => id !== pid),
-                  });
-                }}
-                options={humasUsers.map((u) => ({
-                  value: String(u.id),
-                  label: `${u.fullName} (@${u.username})`,
-                }))}
-                placeholder="Pilih PIC (Tim Humas)"
-                icon={false}
-                allowClear={false}
-                className="w-full"
-              />
-            </div>
-            <div>
-              <label className="block font-bold text-slate-700 mb-1.5">Pilih Anggota Kegiatan (Opsional)</label>
-              <div className="max-h-36 overflow-y-auto border border-slate-200 rounded-xl p-3 space-y-2 bg-slate-50/50">
-                {humasUsers
-                  .filter((u) => u.id !== editFormData.picId)
-                  .map((u) => {
-                    const isChecked = editFormData.memberIds.includes(u.id);
-                    return (
-                      <label key={u.id} className="flex items-center gap-2 font-medium cursor-pointer hover:text-slate-900 select-none">
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={(e) => {
-                            if (e.target.checked) {
-                              setEditFormData({ ...editFormData, memberIds: [...editFormData.memberIds, u.id] });
-                            } else {
-                              setEditFormData({ ...editFormData, memberIds: editFormData.memberIds.filter((id) => id !== u.id) });
-                            }
-                          }}
-                          className="w-4 h-4 accent-[#003D58] rounded cursor-pointer"
-                        />
-                        <span>{u.fullName} (@{u.username})</span>
-                      </label>
-                    );
-                  })}
+                <div>
+                  <label className="block text-[12px] font-bold leading-[16px] text-slate-800 mb-1.5">
+                    Deskripsi / Catatan Tugas
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={editFormData.description}
+                    onChange={(e) => setEditFormData({ ...editFormData, description: e.target.value })}
+                    placeholder="Tuliskan detail instruksi atau kebutuhan perlengkapan..."
+                    className="w-full min-h-[96px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-xl p-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all resize-none"
+                  />
+                </div>
+              </div>
+
+              <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl p-5 space-y-3 min-w-0">
+                <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-[#003D58]">
+                  Penugasan Anggota Tim
+                </h4>
+                <div className="max-h-40 overflow-y-auto border border-slate-200 rounded-xl p-3 space-y-2 bg-white">
+                  {humasUsers
+                    .filter((u) => u.id !== editFormData.picId)
+                    .map((u) => {
+                      const isChecked = editFormData.memberIds.includes(u.id);
+                      return (
+                        <label key={u.id} className="flex items-center gap-2.5 font-medium cursor-pointer hover:text-[#003D58] select-none py-0.5">
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setEditFormData({ ...editFormData, memberIds: [...editFormData.memberIds, u.id] });
+                              } else {
+                                setEditFormData({ ...editFormData, memberIds: editFormData.memberIds.filter((id) => id !== u.id) });
+                              }
+                            }}
+                            className="w-4 h-4 accent-[#003D58] rounded cursor-pointer"
+                          />
+                          <span>{u.fullName}</span>
+                        </label>
+                      );
+                    })}
+                </div>
               </div>
             </div>
+
+            {/* RIGHT COLUMN */}
+            <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl p-5 flex flex-col min-w-0">
+              <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-[#003D58] mb-3.5">
+                Lokasi &amp; Radius Presensi GPS
+              </h4>
+              <StreetSearchInput
+                label="Cari Jalan & Lokasi Kegiatan"
+                required
+                value={editFormData.location}
+                placeholder="Ketik nama gedung, ruang, atau alamat lokasi..."
+                latitude={editFormData.latitude}
+                longitude={editFormData.longitude}
+                radius={editFormData.radius}
+                onRadiusChange={(rad) => setEditFormData((prev) => ({ ...prev, radius: rad }))}
+                onChange={(loc, coords) => {
+                  setEditFormData((prev) => ({
+                    ...prev,
+                    location: loc,
+                    ...(coords ? { latitude: coords.lat, longitude: coords.lng } : {}),
+                  }));
+                }}
+                className="flex-1"
+              />
+            </div>
           </div>
 
-          <div>
-            <label className="block font-bold text-slate-700 mb-1.5">Deskripsi / Catatan Tugas</label>
-            <textarea
-              rows={2}
-              value={editFormData.description}
-              onChange={(e) => setEditFormData({ ...editFormData, description: e.target.value })}
-              placeholder="Catatan arahan kegiatan..."
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3.5 text-xs text-slate-800 focus:outline-none focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
-            />
-          </div>
-
-          <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
-            <CustomButton type="button" variant="outline" size="sm" onClick={() => setIsEditModalOpen(false)}>
+          <div className="flex justify-end items-center gap-3 pt-4 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={() => setIsEditModalOpen(false)}
+              className="h-[40px] px-6 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-[12.5px] font-semibold rounded-full transition-colors cursor-pointer"
+            >
               Batal
-            </CustomButton>
-            <CustomButton type="submit" variant="primary" size="sm" disabled={isSubmitting || !editFormData.picId}>
-              Simpan Perubahan
-            </CustomButton>
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting || !editFormData.picId}
+              className="h-[40px] px-6 bg-[#003D58] hover:bg-[#002F44] active:bg-[#00263A] disabled:opacity-50 text-white text-[12.5px] font-semibold rounded-full shadow-xs shadow-[#003D58]/25 transition-all cursor-pointer flex items-center gap-1.5"
+            >
+              <span>Simpan Perubahan</span>
+            </button>
           </div>
         </form>
       </CustomModal>

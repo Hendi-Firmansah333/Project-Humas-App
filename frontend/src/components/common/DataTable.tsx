@@ -14,6 +14,8 @@ interface DataTableProps<T> {
   emptyMessage?: string;
   onRowClick?: (item: T) => void;
   className?: string;
+  /** Padding sel lebih rapat agar tabel lebar muat tanpa digeser */
+  compact?: boolean;
 }
 
 export default function DataTable<T extends Record<string, any>>({
@@ -23,14 +25,17 @@ export default function DataTable<T extends Record<string, any>>({
   emptyMessage = 'Tidak ada data yang tersedia.',
   onRowClick,
   className = '',
+  compact = false,
 }: DataTableProps<T>) {
+  const thPad = compact ? 'py-2.5 px-2.5 xl:px-3' : 'py-3 px-3.5 xl:px-4';
+  const tdPad = compact ? 'py-2.5 px-2.5 xl:px-3' : 'py-3.5 px-3.5 xl:px-4';
   return (
     <div className={`w-full overflow-x-auto ${className}`}>
       <table className="w-full text-left border-collapse">
         <thead>
           <tr className="bg-slate-50 border-y border-slate-100 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
             {columns.map((col) => (
-              <th key={col.key} className={`py-3.5 px-6 whitespace-nowrap ${col.className || ''}`}>
+              <th key={col.key} className={`${thPad} whitespace-nowrap ${col.className || ''}`}>
                 {col.header}
               </th>
             ))}
@@ -60,7 +65,7 @@ export default function DataTable<T extends Record<string, any>>({
                 }`}
               >
                 {columns.map((col) => (
-                  <td key={col.key} className={`py-4 px-6 align-middle ${col.className || ''}`}>
+                  <td key={col.key} className={`${tdPad} align-middle ${col.className || ''}`}>
                     {col.render ? col.render(item, rowIdx) : item[col.key]}
                   </td>
                 ))}

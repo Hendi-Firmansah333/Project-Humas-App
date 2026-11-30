@@ -19,7 +19,6 @@ import {
   Check,
   Lightbulb,
 } from 'lucide-react';
-import type * as GeoJSON from 'geojson';
 import { toast } from 'sonner';
 
 export interface LocationMapInnerProps {
@@ -31,35 +30,6 @@ export interface LocationMapInnerProps {
   hideInternalSearch?: boolean;
   hideBottomGuide?: boolean;
   pinLabel?: string;
-}
-
-// Generate circular GeoJSON polygon for radius visualization
-function createGeoJSONCircle(
-  center: [number, number], // [lng, lat]
-  radiusInMeters: number,
-  points = 64
-): GeoJSON.Feature<GeoJSON.Polygon> {
-  const [lng, lat] = center;
-  const coords: [number, number][] = [];
-  const distanceX = radiusInMeters / (111320 * Math.cos((lat * Math.PI) / 180));
-  const distanceY = radiusInMeters / 110540;
-
-  for (let i = 0; i < points; i++) {
-    const theta = (i / points) * (2 * Math.PI);
-    const x = distanceX * Math.cos(theta);
-    const y = distanceY * Math.sin(theta);
-    coords.push([lng + x, lat + y]);
-  }
-  coords.push(coords[0]); // Close polygon
-
-  return {
-    type: 'Feature',
-    geometry: {
-      type: 'Polygon',
-      coordinates: [coords],
-    },
-    properties: {},
-  };
 }
 
 // Helper component to handle map click events
@@ -116,85 +86,104 @@ function MapFlyTo({
   return null;
 }
 
-// Component to render geofence circle on MapLibre
+const GOOGLE_MAP_STYLES = {
+  light: {
+    version: 8,
+    sources: {
+      'google-maps': {
+        type: 'raster',
+        tiles: [
+          'https://mt0.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&key=AIzaSyAspkC4V1-LjBsDLsWj06GrdkrPhXX2v8g',
+          'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&key=AIzaSyAspkC4V1-LjBsDLsWj06GrdkrPhXX2v8g',
+          'https://mt2.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&key=AIzaSyAspkC4V1-LjBsDLsWj06GrdkrPhXX2v8g',
+          'https://mt3.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&key=AIzaSyAspkC4V1-LjBsDLsWj06GrdkrPhXX2v8g',
+        ],
+        tileSize: 256,
+      },
+    },
+    layers: [
+      {
+        id: 'google-maps-layer',
+        type: 'raster',
+        source: 'google-maps',
+        minzoom: 0,
+        maxzoom: 21,
+      },
+    ],
+  } as any,
+};
+
+// Component to render a meter-accurate geofence circle synced with MapLibre projection
 function RadiusGeofenceLayer({
-  center,
+  longitude,
+  latitude,
   radius,
 }: {
-  center: [number, number];
+  longitude: number;
+  latitude: number;
   radius: number;
 }) {
-  const { map, isLoaded } = useMap();
-  const sourceId = 'geofence-radius-source';
-  const fillLayerId = 'geofence-radius-fill';
-  const lineLayerId = 'geofence-radius-line';
+  const { map } = useMap();
+  const [circle, setCircle] = useState<{ cx: number; cy: number; r: number } | null>(null);
 
   useEffect(() => {
-    if (!map || !isLoaded) return;
-    const [lng, lat] = center;
-    if (!lng || !lat || isNaN(lng) || isNaN(lat) || !radius || radius <= 0) return;
+    if (!map) return;
 
-    const circleGeo = createGeoJSONCircle([lng, lat], radius);
+    const lng = Number(longitude);
+    const lat = Number(latitude);
+    const rad = Number(radius);
 
-    const updateOrAdd = () => {
+    if (!Number.isFinite(lng) || !Number.isFinite(lat) || !Number.isFinite(rad) || rad <= 0) {
+      setCircle(null);
+      return;
+    }
+
+    const updateCircle = () => {
       try {
-        const source = map.getSource(sourceId) as any;
-        if (source) {
-          source.setData(circleGeo);
-        } else {
-          map.addSource(sourceId, {
-            type: 'geojson',
-            data: circleGeo,
-          });
-
-          if (!map.getLayer(fillLayerId)) {
-            map.addLayer({
-              id: fillLayerId,
-              type: 'fill',
-              source: sourceId,
-              paint: {
-                'fill-color': '#35C6D4',
-                'fill-opacity': 0.22,
-              },
-            });
-          }
-
-          if (!map.getLayer(lineLayerId)) {
-            map.addLayer({
-              id: lineLayerId,
-              type: 'line',
-              source: sourceId,
-              paint: {
-                'line-color': '#007985',
-                'line-width': 2.5,
-                'line-dasharray': [2, 2],
-              },
-            });
-          }
+        const centerPx = map.project([lng, lat]);
+        const deltaLng = rad / (111320 * Math.cos((lat * Math.PI) / 180));
+        const edgePx = map.project([lng + deltaLng, lat]);
+        const r = Math.hypot(edgePx.x - centerPx.x, edgePx.y - centerPx.y);
+        if (Number.isFinite(centerPx.x) && Number.isFinite(centerPx.y) && Number.isFinite(r) && r > 0) {
+          setCircle({ cx: centerPx.x, cy: centerPx.y, r });
         }
-      } catch (e) {
-        // Suppress benign layer update errors during style reloads
+      } catch {
+        // Ignore if map is unmounting
       }
     };
 
-    if (map.isStyleLoaded()) {
-      updateOrAdd();
-    } else {
-      map.once('style.load', updateOrAdd);
-    }
+    updateCircle();
+    map.on('move', updateCircle);
+    map.on('zoom', updateCircle);
+    map.on('resize', updateCircle);
+    map.on('load', updateCircle);
 
     return () => {
-      try {
-        if (map) {
-          if (map.getLayer(lineLayerId)) map.removeLayer(lineLayerId);
-          if (map.getLayer(fillLayerId)) map.removeLayer(fillLayerId);
-          if (map.getSource(sourceId)) map.removeSource(sourceId);
-        }
-      } catch (_) {}
+      map.off('move', updateCircle);
+      map.off('zoom', updateCircle);
+      map.off('resize', updateCircle);
+      map.off('load', updateCircle);
     };
-  }, [map, isLoaded, center, radius]);
+  }, [map, longitude, latitude, radius]);
 
-  return null;
+  if (!circle) return null;
+
+  return (
+    <svg
+      className="pointer-events-none absolute inset-0 w-full h-full z-[1] overflow-hidden"
+      aria-hidden="true"
+    >
+      <circle
+        cx={circle.cx}
+        cy={circle.cy}
+        r={circle.r}
+        fill="rgba(53, 198, 212, 0.22)"
+        stroke="#007985"
+        strokeWidth={2.5}
+        strokeDasharray="6 4"
+      />
+    </svg>
+  );
 }
 
 export default function LocationMapInner({
@@ -446,32 +435,7 @@ export default function LocationMapInner({
         center={[longitude, latitude]}
         zoom={16}
         theme="light"
-        styles={{
-          light: {
-            version: 8,
-            sources: {
-              'google-maps': {
-                type: 'raster',
-                tiles: [
-                  'https://mt0.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&key=AIzaSyAspkC4V1-LjBsDLsWj06GrdkrPhXX2v8g',
-                  'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&key=AIzaSyAspkC4V1-LjBsDLsWj06GrdkrPhXX2v8g',
-                  'https://mt2.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&key=AIzaSyAspkC4V1-LjBsDLsWj06GrdkrPhXX2v8g',
-                  'https://mt3.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&key=AIzaSyAspkC4V1-LjBsDLsWj06GrdkrPhXX2v8g',
-                ],
-                tileSize: 256,
-              },
-            },
-            layers: [
-              {
-                id: 'google-maps-layer',
-                type: 'raster',
-                source: 'google-maps',
-                minzoom: 0,
-                maxzoom: 21,
-              },
-            ],
-          } as any,
-        }}
+        styles={GOOGLE_MAP_STYLES}
         className="w-full h-full cursor-crosshair"
       >
         <MapFlyTo center={[longitude, latitude]} zoom={16} />
@@ -481,7 +445,7 @@ export default function LocationMapInner({
             reverseGeocode(lat, lng);
           }}
         />
-        <RadiusGeofenceLayer center={[longitude, latitude]} radius={radius} />
+        <RadiusGeofenceLayer longitude={longitude} latitude={latitude} radius={radius} />
 
         <MapControls
           position="bottom-left"

@@ -11,8 +11,9 @@ RUN npm ci
 
 COPY . .
 
-RUN npx prisma generate
-RUN npm run build
+RUN rm -rf dist tsconfig.build.tsbuildinfo \
+  && npx prisma generate \
+  && npm run build
 
 # --- Runner Stage (Non-Root Least Privilege) ---
 FROM node:20-alpine AS runner
@@ -30,6 +31,7 @@ COPY --chown=node:node --from=builder /app/package*.json ./
 COPY --chown=node:node --from=builder /app/node_modules ./node_modules
 COPY --chown=node:node --from=builder /app/dist ./dist
 COPY --chown=node:node --from=builder /app/prisma ./prisma
+COPY --chown=node:node --from=builder /app/prisma.config.ts ./prisma.config.ts
 
 USER node
 

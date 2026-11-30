@@ -433,7 +433,7 @@ function PersetujuanContent() {
       key: 'subject',
       header: 'Perihal',
       render: (item) => (
-        <span className="text-slate-700 text-xs font-semibold truncate max-w-xs block" title={item.subject}>
+        <span className="text-slate-700 text-xs font-semibold truncate max-w-[220px] block" title={item.subject}>
           {item.subject}
         </span>
       ),
@@ -485,7 +485,7 @@ function PersetujuanContent() {
       key: 'subject',
       header: 'Perihal Surat',
       render: (item) => (
-        <span className="text-slate-700 text-xs font-semibold truncate max-w-xs block" title={item.subject}>
+        <span className="text-slate-700 text-xs font-semibold truncate max-w-[220px] block" title={item.subject}>
           {item.subject}
         </span>
       ),
@@ -968,405 +968,404 @@ function PersetujuanContent() {
         subtitle={selectedLetter ? `Referensi Surat: ${selectedLetter.letterNumber}` : ''}
         maxWidth="6xl"
       >
-        <form onSubmit={handleAssignSubmit} className="space-y-4 text-xs">
-
-          {/* INFORMASI SURAT & LOKASI KEGIATAN — read-only preview */}
-          {selectedLetter && (
-            <div className="bg-slate-50/80 border border-slate-200/90 rounded-xl p-3.5 space-y-2.5">
-              <div className="flex items-center gap-1.5 text-slate-700 font-bold text-[11px] uppercase tracking-wider border-b border-slate-200/60 pb-1.5">
-                <FileText className="w-3.5 h-3.5 text-[#003D58] shrink-0" />
-                <span>Informasi Rujukan Surat Masuk</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                <div className="bg-white/80 border border-slate-200/80 rounded-lg p-2.5 flex items-center gap-2 min-w-0">
-                  <FileText className="w-4 h-4 text-slate-400 shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <span className="text-[10px] text-slate-400 uppercase font-semibold block leading-tight">No. Surat</span>
-                    <span className="font-bold text-slate-800 truncate block mt-0.5">{selectedLetter.letterNumber}</span>
+        <form onSubmit={handleAssignSubmit} className="space-y-5 text-xs">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+            {/* LEFT COLUMN: Informasi Rujukan Surat + Jadwal Kegiatan + Anggota Tim */}
+            <div className="flex flex-col gap-5 min-w-0">
+              {selectedLetter && (
+                <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl p-5 space-y-3 min-w-0">
+                  <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-[#003D58]">
+                    Informasi Rujukan Surat Masuk
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                    <div className="bg-white border border-slate-200/80 rounded-xl p-2.5 flex items-center gap-2 min-w-0">
+                      <FileText className="w-4 h-4 text-slate-400 shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <span className="text-[10px] text-slate-400 uppercase font-semibold block leading-tight">No. Surat</span>
+                        <span className="font-bold text-slate-800 truncate block mt-0.5">{selectedLetter.letterNumber}</span>
+                      </div>
+                    </div>
+                    <div className="bg-white border border-slate-200/80 rounded-xl p-2.5 flex items-center gap-2 min-w-0">
+                      <Building className="w-4 h-4 text-slate-400 shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <span className="text-[10px] text-slate-400 uppercase font-semibold block leading-tight">Pengirim / Instansi</span>
+                        <span className="font-bold text-slate-800 truncate block mt-0.5">{selectedLetter.institution || selectedLetter.sender}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="bg-white border border-slate-200/80 rounded-xl p-2.5 flex items-start gap-2.5 min-w-0">
+                    <FileText className="w-4 h-4 text-[#003D58] shrink-0 mt-0.5" />
+                    <div className="min-w-0 flex-1">
+                      <span className="text-[10px] text-slate-400 uppercase font-semibold block leading-tight mb-0.5">Perihal Surat</span>
+                      <p className="font-medium text-slate-700 text-xs leading-relaxed break-words">
+                        {selectedLetter.subject}
+                      </p>
+                    </div>
                   </div>
                 </div>
-                <div className="bg-white/80 border border-slate-200/80 rounded-lg p-2.5 flex items-center gap-2 min-w-0">
-                  <Building className="w-4 h-4 text-slate-400 shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <span className="text-[10px] text-slate-400 uppercase font-semibold block leading-tight">Pengirim / Instansi</span>
-                    <span className="font-bold text-slate-800 truncate block mt-0.5">{selectedLetter.institution || selectedLetter.sender}</span>
-                  </div>
-                </div>
-                <div className="bg-white/80 border border-slate-200/80 rounded-lg p-2.5 flex items-center gap-2 min-w-0">
-                  <MapPin className="w-4 h-4 text-[#003D58] shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <span className="text-[10px] text-[#003D58] uppercase font-semibold block leading-tight">Lokasi Acara</span>
-                    <span className="font-bold text-blue-900 truncate block mt-0.5 bg-blue-50 px-2 py-0.5 rounded border border-blue-200/70 inline-block max-w-full">
-                      {selectedLetter.eventLocation || 'Lokasi belum ditentukan'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              {/* Row 2: Perihal Surat Full-Width (Never Overlaps) */}
-              <div className="bg-white/80 border border-slate-200/80 rounded-lg p-2.5 flex items-start gap-2.5 min-w-0">
-                <FileText className="w-4 h-4 text-[#003D58] shrink-0 mt-0.5" />
-                <div className="min-w-0 flex-1">
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block leading-tight mb-0.5">Perihal Surat</span>
-                  <p className="font-medium text-slate-700 text-xs leading-relaxed break-words">
-                    {selectedLetter.subject}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
+              )}
 
-          {/* DETAIL PENUGASAN KEGIATAN */}
-          <div className="bg-slate-50/70 border border-slate-200/80 rounded-xl p-3.5 space-y-3.5">
-            <div className="flex items-center gap-1.5 text-slate-700 font-bold text-[11px] uppercase tracking-wider border-b border-slate-200/60 pb-1.5">
-              <CalendarCheck2 className="w-3.5 h-3.5 text-[#003D58]" />
-              <span>Agenda Rencana &amp; Penugasan Kegiatan</span>
-            </div>
+              {/* DETAIL PENUGASAN KEGIATAN */}
+              <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl p-5 space-y-4 min-w-0">
+                <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-[#003D58]">
+                  Informasi &amp; Jadwal Kegiatan
+                </h4>
 
-            {/* Row 1: Judul Kegiatan */}
-            <div>
-              <label className={labelCls}>Judul Kegiatan *</label>
-              <input
-                type="text"
-                required
-                value={assignForm.title}
-                onChange={(e) => setAssignForm({ ...assignForm, title: e.target.value })}
-                placeholder="Contoh: Liputan Kunjungan Kerja Direktur"
-                className={inputCls}
-              />
-            </div>
-
-            {/* Row 2: Kategori & Personel PIC */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className={labelCls}>Kategori *</label>
-                <div className="relative">
+                {/* Row 1: Judul Kegiatan */}
+                <div>
+                  <label className="block text-[12px] font-bold leading-[16px] text-slate-800 mb-1.5">
+                    Judul Kegiatan <span className="text-red-500">*</span>
+                  </label>
                   <input
                     type="text"
                     required
-                    value={assignForm.category}
-                    onChange={(e) => setAssignForm({ ...assignForm, category: e.target.value })}
-                    onFocus={() => setShowAssignCatSuggestions(true)}
-                    onBlur={() => setTimeout(() => setShowAssignCatSuggestions(false), 200)}
-                    placeholder="Ketik kategori kegiatan"
-                    className={inputCls}
+                    value={assignForm.title}
+                    onChange={(e) => setAssignForm({ ...assignForm, title: e.target.value })}
+                    placeholder="Contoh: Liputan Kunjungan Kerja Pimpinan..."
+                    className="w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all"
                   />
-                  {showAssignCatSuggestions && categoriesList.length > 0 && (
-                    <div className="absolute z-50 w-full mt-1 bg-white border border-[#E2E8F0] rounded-[8px] shadow-lg max-h-40 overflow-y-auto">
-                      {categoriesList
-                        .filter((cat) => cat.toLowerCase().includes(assignForm.category.toLowerCase()))
-                        .map((cat) => (
-                          <button
-                            key={cat}
-                            type="button"
-                            onMouseDown={() => {
-                              setAssignForm({ ...assignForm, category: cat });
-                              setShowAssignCatSuggestions(false);
-                            }}
-                            className="w-full text-left px-4 py-2 text-[12px] hover:bg-slate-50 text-slate-700 transition-colors"
-                          >
-                            {cat}
-                          </button>
-                        ))}
+                </div>
+
+                {/* Row 2: Kategori & Personel PIC */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="min-w-0">
+                    <label className="block text-[12px] font-bold leading-[16px] text-slate-800 mb-1.5">
+                      Kategori <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="text"
+                        required
+                        value={assignForm.category}
+                        onChange={(e) => setAssignForm({ ...assignForm, category: e.target.value })}
+                        onFocus={() => setShowAssignCatSuggestions(true)}
+                        onBlur={() => setTimeout(() => setShowAssignCatSuggestions(false), 200)}
+                        placeholder="Pilih / Ketik Kategori"
+                        className="w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all"
+                      />
+                      {showAssignCatSuggestions && categoriesList.length > 0 && (
+                        <div className="absolute z-50 w-full mt-1 bg-white border border-[#E2E8F0] rounded-xl shadow-lg max-h-40 overflow-y-auto">
+                          {categoriesList
+                            .filter((cat) => cat.toLowerCase().includes(assignForm.category.toLowerCase()))
+                            .map((cat) => (
+                              <button
+                                key={cat}
+                                type="button"
+                                onMouseDown={() => {
+                                  setAssignForm({ ...assignForm, category: cat });
+                                  setShowAssignCatSuggestions(false);
+                                }}
+                                className="w-full text-left px-4 py-2 text-[12px] hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer"
+                              >
+                                {cat}
+                              </button>
+                            ))}
+                        </div>
+                      )}
                     </div>
-                  )}
+                  </div>
+
+                  <div className="min-w-0">
+                    <label className="block text-[12px] font-bold leading-[16px] text-slate-800 mb-1.5">
+                      Personel PIC <span className="text-red-500">*</span>
+                    </label>
+                    <FilterDropdown
+                      value={assignForm.picId ? String(assignForm.picId) : ''}
+                      onChange={(val) => {
+                        const pid = Number(val);
+                        setAssignForm({
+                          ...assignForm,
+                          picId: pid,
+                          memberIds: assignForm.memberIds.filter((id) => id !== pid),
+                        });
+                      }}
+                      options={users.map((u) => ({
+                        value: String(u.id),
+                        label: u.fullName,
+                      }))}
+                      placeholder="Pilih PIC Lapangan"
+                      icon={false}
+                      allowClear={false}
+                      className="w-full"
+                    />
+                  </div>
+                </div>
+
+                {/* Row 3: Tanggal Pelaksanaan, Mulai (WIB), Selesai (WIB) */}
+                <div className="grid grid-cols-1 sm:grid-cols-[1.35fr_0.9fr_0.9fr] gap-3">
+                  <CustomDatePicker
+                    label="Tanggal Pelaksanaan"
+                    required
+                    value={assignForm.date}
+                    onChange={(val) => setAssignForm({ ...assignForm, date: val })}
+                  />
+                  <CustomTimePicker
+                    label="Mulai (WIB)"
+                    required
+                    value={assignForm.startTime}
+                    onChange={(val) => setAssignForm({ ...assignForm, startTime: val })}
+                  />
+                  <CustomTimePicker
+                    label="Selesai (WIB)"
+                    value={assignForm.endTime}
+                    onChange={(val) => setAssignForm({ ...assignForm, endTime: val })}
+                  />
+                </div>
+
+                {/* Deskripsi / Catatan Tugas */}
+                <div>
+                  <label className="block text-[12px] font-bold leading-[16px] text-slate-800 mb-1.5">
+                    Deskripsi / Catatan Tugas
+                  </label>
+                  <textarea
+                    rows={3}
+                    placeholder="Tuliskan detail instruksi atau kebutuhan perlengkapan..."
+                    value={assignForm.description}
+                    onChange={(e) => setAssignForm({ ...assignForm, description: e.target.value })}
+                    className="w-full min-h-[84px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-xl p-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all resize-none"
+                  />
                 </div>
               </div>
 
-              <div>
-                <label className={labelCls}>Personel PIC *</label>
-                <FilterDropdown
-                  value={assignForm.picId ? String(assignForm.picId) : ''}
-                  onChange={(val) => {
-                    const pid = Number(val);
-                    setAssignForm({
-                      ...assignForm,
-                      picId: pid,
-                      memberIds: assignForm.memberIds.filter((id) => id !== pid),
-                    });
-                  }}
-                  options={users.map((u) => ({
-                    value: String(u.id),
-                    label: `${u.fullName} ${u.roleLabel ? `(${u.roleLabel})` : '(Tim Humas)'}`,
-                  }))}
-                  placeholder="Pilih PIC Anggota"
-                  icon={false}
-                  allowClear={false}
-                  className="w-full"
-                />
-              </div>
-            </div>
-
-            {/* Row 3: Tanggal Pelaksanaan, Mulai (WIB), Selesai (WIB) in 3 columns */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <CustomDatePicker
-                label="Tanggal Pelaksanaan"
-                required
-                value={assignForm.date}
-                onChange={(val) => setAssignForm({ ...assignForm, date: val })}
-              />
-              <CustomTimePicker
-                label="Mulai (WIB)"
-                required
-                value={assignForm.startTime}
-                onChange={(val) => setAssignForm({ ...assignForm, startTime: val })}
-              />
-              <CustomTimePicker
-                label="Selesai (WIB)"
-                value={assignForm.endTime}
-                onChange={(val) => setAssignForm({ ...assignForm, endTime: val })}
-              />
-            </div>
-
-            {/* Pencarian Jalan & Lokasi Kegiatan (Persis seperti Input Surat) */}
-            <StreetSearchInput
-              label="Cari Jalan & Lokasi Kegiatan"
-              required
-              value={assignForm.location}
-              placeholder="Ketik nama jalan, gedung, atau instansi (cth: Jl. Soekarno Hatta, GSG Polinela)..."
-              latitude={assignForm.latitude}
-              longitude={assignForm.longitude}
-              radius={assignForm.radius}
-              onRadiusChange={(rad) => setAssignForm((prev) => ({ ...prev, radius: rad }))}
-              onChange={(loc, coords) => {
-                setAssignForm((prev) => ({
-                  ...prev,
-                  location: loc,
-                  ...(coords ? { latitude: coords.lat, longitude: coords.lng } : {}),
-                }));
-              }}
-            />
-
-            {/* Deskripsi / Catatan Tugas */}
-            <div>
-              <label className={labelCls}>Deskripsi / Catatan Tugas</label>
-              <textarea
-                rows={3}
-                placeholder="Tuliskan catatan khusus peliputan..."
-                value={assignForm.description}
-                onChange={(e) => setAssignForm({ ...assignForm, description: e.target.value })}
-                className={textareaCls}
-              />
-            </div>
-
-            {/* Anggota Tim Section */}
-            <div className="space-y-2">
-              <label className={labelCls}>Pilih Anggota Tim (Opsional)</label>
-              <div className="max-h-36 overflow-y-auto border border-[#E2E8F0] rounded-[8px] p-3 space-y-2 bg-white text-[12px]">
-                {users
-                  .filter((u) => u.id !== assignForm.picId)
-                  .map((u) => {
-                    const isChecked = assignForm.memberIds.includes(u.id);
-                    return (
-                      <label key={u.id} className="flex items-center gap-2.5 cursor-pointer select-none hover:bg-slate-50 p-1.5 rounded-md transition-colors">
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={(e) => {
-                            if (e.target.checked) {
-                              setAssignForm({ ...assignForm, memberIds: [...assignForm.memberIds, u.id] });
-                            } else {
-                              setAssignForm({ ...assignForm, memberIds: assignForm.memberIds.filter((id) => id !== u.id) });
-                            }
-                          }}
-                          className="w-4 h-4 accent-[#35C6D4] rounded cursor-pointer"
-                        />
-                        <div className="flex items-center gap-2">
+              {/* Anggota Tim Card */}
+              <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl p-5 space-y-3 min-w-0">
+                <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-[#003D58]">
+                  Penugasan Anggota Tim (Opsional)
+                </h4>
+                <div className="max-h-36 overflow-y-auto border border-[#E2E8F0] rounded-xl p-3 space-y-1.5 bg-white text-[12px]">
+                  {users
+                    .filter((u) => u.id !== assignForm.picId)
+                    .map((u) => {
+                      const isChecked = assignForm.memberIds.includes(u.id);
+                      return (
+                        <label key={u.id} className="flex items-center gap-2.5 cursor-pointer select-none hover:bg-slate-50 p-1.5 rounded-md transition-colors">
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setAssignForm({ ...assignForm, memberIds: [...assignForm.memberIds, u.id] });
+                              } else {
+                                setAssignForm({ ...assignForm, memberIds: assignForm.memberIds.filter((id) => id !== u.id) });
+                              }
+                            }}
+                            className="w-4 h-4 accent-[#003D58] rounded cursor-pointer"
+                          />
                           <span className="font-semibold text-slate-800">{u.fullName}</span>
-                          {u.roleLabel && (
-                            <span className="text-[11px] text-slate-400">({u.roleLabel})</span>
-                          )}
-                        </div>
-                      </label>
-                    );
-                  })}
+                        </label>
+                      );
+                    })}
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* PERALATAN YANG DIPERLUKAN */}
-          <div className="border border-blue-200 rounded-xl bg-blue-50/20 p-3.5 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Package className="w-4 h-4 text-[#003D58]" />
-                <p className="font-extrabold text-blue-950 text-[10px] tracking-widest uppercase">
-                  PERALATAN YANG DIPERLUKAN
-                </p>
-              </div>
-              <span className="text-[11px] text-slate-500 font-semibold">
-                {selectedEquipments.filter(e => e.quantity > 0).length} Alat Dipilih
-              </span>
-            </div>
-
-            <p className="text-[11px] text-slate-500">
-              Pilih peralatan dari master inventaris yang dialokasikan untuk kegiatan ini. Ketersediaan dicek otomatis berdasarkan tanggal dan jam pelaksanaan.
-            </p>
-
-            {/* Search Input for Equipment */}
-            {availableEquipment.length > 0 && (
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  placeholder="Cari nama alat, kode (EQ-...), kategori, atau merk..."
-                  value={equipmentSearch}
-                  onChange={(e) => setEquipmentSearch(e.target.value)}
-                  className="w-full pl-8.5 pr-8 py-1.5 text-xs bg-white border border-blue-200/80 rounded-lg focus:outline-none focus:ring-1.5 focus:ring-[#003D58] focus:border-[#003D58] placeholder:text-slate-400 shadow-sm transition-all"
+            {/* RIGHT COLUMN: Lokasi & Radius Presensi GPS + Peralatan */}
+            <div className="flex flex-col gap-5 min-w-0">
+              <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl p-5 flex flex-col min-w-0 flex-1">
+                <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-[#003D58] mb-3.5">
+                  Lokasi &amp; Radius Presensi GPS
+                </h4>
+                <StreetSearchInput
+                  label="Cari Jalan & Lokasi Kegiatan"
+                  required
+                  value={assignForm.location}
+                  placeholder="Ketik nama gedung, ruang, atau alamat lokasi..."
+                  latitude={assignForm.latitude}
+                  longitude={assignForm.longitude}
+                  radius={assignForm.radius}
+                  onRadiusChange={(rad) => setAssignForm((prev) => ({ ...prev, radius: rad }))}
+                  onChange={(loc, coords) => {
+                    setAssignForm((prev) => ({
+                      ...prev,
+                      location: loc,
+                      ...(coords ? { latitude: coords.lat, longitude: coords.lng } : {}),
+                    }));
+                  }}
+                  className="flex-1"
                 />
-                {equipmentSearch && (
-                  <button
-                    type="button"
-                    onClick={() => setEquipmentSearch('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 rounded-full hover:bg-slate-100 transition-colors"
-                    title="Hapus pencarian"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
               </div>
-            )}
 
-            {loadingEquipment ? (
-              <div className="p-4 text-center text-xs text-slate-500 flex items-center justify-center gap-2 bg-white rounded-xl border border-slate-200">
-                <div className="w-4 h-4 border-2 border-[#003D58] border-t-transparent rounded-full animate-spin" />
-                Memeriksa ketersediaan jadwal alat...
-              </div>
-            ) : availableEquipment.length === 0 ? (
-              <div className="p-3 bg-white border border-slate-200 rounded-xl text-xs text-slate-500 italic text-center">
-                Belum ada data inventaris alat di sistem.
-              </div>
-            ) : (() => {
-              const filtered = availableEquipment.filter((eq: any) => {
-                if (!equipmentSearch.trim()) return true;
-                const q = equipmentSearch.toLowerCase();
-                return (
-                  eq.name?.toLowerCase().includes(q) ||
-                  eq.code?.toLowerCase().includes(q) ||
-                  eq.category?.toLowerCase().includes(q) ||
-                  eq.brand?.toLowerCase().includes(q)
-                );
-              });
+              {/* PERALATAN YANG DIPERLUKAN */}
+              <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-2xl p-5 space-y-3 min-w-0">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-[#003D58]">
+                    Peralatan yang Diperlukan
+                  </h4>
+                  <span className="text-[11px] text-[#003D58] bg-[#E6F1F5] px-2.5 py-0.5 rounded-full font-bold">
+                    {selectedEquipments.filter((e) => e.quantity > 0).length} Alat Dipilih
+                  </span>
+                </div>
 
-              if (filtered.length === 0) {
-                return (
-                  <div className="p-4 bg-white border border-dashed border-slate-200 rounded-xl text-center space-y-1.5">
-                    <p className="text-xs text-slate-500 font-medium">
-                      Tidak ada alat yang cocok dengan kata kunci &quot;<span className="text-slate-700 font-semibold">{equipmentSearch}</span>&quot;
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setEquipmentSearch('')}
-                      className="text-[11px] text-[#003D58] hover:text-[#002F44] font-semibold underline"
-                    >
-                      Reset pencarian
-                    </button>
-                  </div>
-                );
-              }
-
-              return (
-                <div className="max-h-60 overflow-y-auto space-y-2 pr-1">
-                  {filtered.map((eq: any) => {
-                    const selected = selectedEquipments.find((s) => s.equipmentId === eq.id);
-                    const isChecked = !!selected && selected.quantity > 0;
-                    const isAvailable = eq.available > 0;
-                    const conflict = eq.conflicts && eq.conflicts.length > 0 ? eq.conflicts[0] : null;
-
-                    return (
-                      <div
-                        key={eq.id}
-                        className={`p-3 rounded-xl border transition-all ${
-                          isChecked
-                            ? 'bg-blue-50/60 border-blue-300 ring-1 ring-[#003D58]/20'
-                            : isAvailable
-                              ? 'bg-white border-slate-200 hover:border-slate-300'
-                              : 'bg-slate-50 border-slate-200 opacity-70'
-                        }`}
+                {availableEquipment.length > 0 && (
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      placeholder="Cari nama alat, kode (EQ-...), kategori..."
+                      value={equipmentSearch}
+                      onChange={(e) => setEquipmentSearch(e.target.value)}
+                      className="w-full h-[38px] pl-9 pr-8 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#003D58] focus:border-[#003D58] placeholder:text-slate-400 transition-all"
+                    />
+                    {equipmentSearch && (
+                      <button
+                        type="button"
+                        onClick={() => setEquipmentSearch('')}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 rounded-full hover:bg-slate-100 transition-colors"
+                        title="Hapus pencarian"
                       >
-                        <div className="flex items-start justify-between gap-3">
-                          <label className="flex items-start gap-2.5 cursor-pointer flex-1 select-none">
-                            <input
-                              type="checkbox"
-                              disabled={!isAvailable && !isChecked}
-                              checked={isChecked}
-                              onChange={(e) => {
-                                if (e.target.checked) {
-                                  setSelectedEquipments([
-                                    ...selectedEquipments.filter((s) => s.equipmentId !== eq.id),
-                                    { equipmentId: eq.id, quantity: 1 },
-                                  ]);
-                                } else {
-                                  setSelectedEquipments(selectedEquipments.filter((s) => s.equipmentId !== eq.id));
-                                }
-                              }}
-                              className="mt-0.5 w-4 h-4 accent-[#003D58] rounded cursor-pointer disabled:cursor-not-allowed"
-                            />
-                            <div>
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-bold text-slate-800 text-xs">{eq.name}</span>
-                                <span className="text-[10px] font-mono text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">
-                                  {eq.code}
-                                </span>
-                                <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-medium">
-                                  {eq.category}
-                                </span>
-                              </div>
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                )}
 
-                              {/* Stock and Conflict Badges */}
-                              <div className="mt-1 flex items-center gap-2 flex-wrap">
-                                {isAvailable ? (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
-                                    <Check className="w-3 h-3 text-emerald-600" /> Tersedia: {eq.available} unit
-                                  </span>
-                                ) : (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">
-                                    <X className="w-3 h-3 text-rose-600" /> 0 Unit - Tidak Tersedia
-                                  </span>
-                                )}
+                {loadingEquipment ? (
+                  <div className="p-4 text-center text-xs text-slate-500 flex items-center justify-center gap-2 bg-white rounded-xl border border-slate-200">
+                    <div className="w-4 h-4 border-2 border-[#003D58] border-t-transparent rounded-full animate-spin" />
+                    Memeriksa ketersediaan jadwal alat...
+                  </div>
+                ) : availableEquipment.length === 0 ? (
+                  <div className="p-3 bg-white border border-slate-200 rounded-xl text-xs text-slate-500 italic text-center">
+                    Belum ada data inventaris alat di sistem.
+                  </div>
+                ) : (() => {
+                  const filtered = availableEquipment.filter((eq: any) => {
+                    if (!equipmentSearch.trim()) return true;
+                    const q = equipmentSearch.toLowerCase();
+                    return (
+                      eq.name?.toLowerCase().includes(q) ||
+                      eq.code?.toLowerCase().includes(q) ||
+                      eq.category?.toLowerCase().includes(q) ||
+                      eq.brand?.toLowerCase().includes(q)
+                    );
+                  });
 
-                                {conflict && (
-                                  <span className="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md flex items-center gap-1">
-                                    <AlertCircle className="w-3 h-3 text-amber-600 shrink-0" />
-                                    Sedang digunakan: <strong>{conflict.activityTitle}</strong> (PIC: {conflict.picName})
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          </label>
-
-                          {/* Quantity Selector */}
-                          {isChecked && (
-                            <div className="flex items-center gap-1.5 bg-white border border-blue-200 rounded-lg p-1 shrink-0">
-                              <span className="text-[10px] text-slate-500 font-semibold px-1">Unit:</span>
-                              <input
-                                type="number"
-                                min={1}
-                                max={eq.available + (selected?.quantity || 0)}
-                                value={selected?.quantity || 1}
-                                onChange={(e) => {
-                                  const q = Math.max(1, Math.min(eq.available + (selected?.quantity || 0), parseInt(e.target.value) || 1));
-                                  setSelectedEquipments([
-                                    ...selectedEquipments.filter((s) => s.equipmentId !== eq.id),
-                                    { equipmentId: eq.id, quantity: q },
-                                  ]);
-                                }}
-                                className="w-12 text-center text-xs font-bold border border-slate-200 rounded py-0.5 focus:outline-none focus:ring-1 focus:ring-[#003D58]"
-                              />
-                            </div>
-                          )}
-                        </div>
+                  if (filtered.length === 0) {
+                    return (
+                      <div className="p-4 bg-white border border-dashed border-slate-200 rounded-xl text-center space-y-1.5">
+                        <p className="text-xs text-slate-500 font-medium">
+                          Tidak ada alat yang cocok dengan kata kunci &quot;<span className="text-slate-700 font-semibold">{equipmentSearch}</span>&quot;
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setEquipmentSearch('')}
+                          className="text-[11px] text-[#003D58] hover:text-[#002F44] font-semibold underline"
+                        >
+                          Reset pencarian
+                        </button>
                       </div>
                     );
-                  })}
-                </div>
-              );
-            })()}
+                  }
+
+                  return (
+                    <div className="max-h-48 overflow-y-auto space-y-2 pr-1">
+                      {filtered.map((eq: any) => {
+                        const selected = selectedEquipments.find((s) => s.equipmentId === eq.id);
+                        const isChecked = !!selected && selected.quantity > 0;
+                        const isAvailable = eq.available > 0;
+                        const conflict = eq.conflicts && eq.conflicts.length > 0 ? eq.conflicts[0] : null;
+
+                        return (
+                          <div
+                            key={eq.id}
+                            className={`p-3 rounded-xl border transition-all ${
+                              isChecked
+                                ? 'bg-blue-50/60 border-blue-300 ring-1 ring-[#003D58]/20'
+                                : isAvailable
+                                  ? 'bg-white border-slate-200 hover:border-slate-300'
+                                  : 'bg-slate-50 border-slate-200 opacity-70'
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <label className="flex items-start gap-2.5 cursor-pointer flex-1 select-none min-w-0">
+                                <input
+                                  type="checkbox"
+                                  disabled={!isAvailable && !isChecked}
+                                  checked={isChecked}
+                                  onChange={(e) => {
+                                    if (e.target.checked) {
+                                      setSelectedEquipments([
+                                        ...selectedEquipments.filter((s) => s.equipmentId !== eq.id),
+                                        { equipmentId: eq.id, quantity: 1 },
+                                      ]);
+                                    } else {
+                                      setSelectedEquipments(selectedEquipments.filter((s) => s.equipmentId !== eq.id));
+                                    }
+                                  }}
+                                  className="mt-0.5 w-4 h-4 accent-[#003D58] rounded cursor-pointer disabled:cursor-not-allowed shrink-0"
+                                />
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <span className="font-bold text-slate-800 text-xs">{eq.name}</span>
+                                    <span className="text-[10px] font-mono text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">
+                                      {eq.code}
+                                    </span>
+                                  </div>
+                                  <div className="mt-1 flex items-center gap-2 flex-wrap">
+                                    {isAvailable ? (
+                                      <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                                        <Check className="w-3 h-3 text-emerald-600" /> Tersedia: {eq.available} unit
+                                      </span>
+                                    ) : (
+                                      <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">
+                                        <X className="w-3 h-3 text-rose-600" /> 0 Unit
+                                      </span>
+                                    )}
+                                    {conflict && (
+                                      <span className="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md flex items-center gap-1">
+                                        <AlertCircle className="w-3 h-3 text-amber-600 shrink-0" />
+                                        Digunakan: <strong>{conflict.activityTitle}</strong>
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              </label>
+
+                              {isChecked && (
+                                <div className="flex items-center gap-1.5 bg-white border border-blue-200 rounded-lg p-1 shrink-0">
+                                  <span className="text-[10px] text-slate-500 font-semibold px-1">Unit:</span>
+                                  <input
+                                    type="number"
+                                    min={1}
+                                    max={eq.available + (selected?.quantity || 0)}
+                                    value={selected?.quantity || 1}
+                                    onChange={(e) => {
+                                      const q = Math.max(1, Math.min(eq.available + (selected?.quantity || 0), parseInt(e.target.value) || 1));
+                                      setSelectedEquipments([
+                                        ...selectedEquipments.filter((s) => s.equipmentId !== eq.id),
+                                        { equipmentId: eq.id, quantity: q },
+                                      ]);
+                                    }}
+                                    className="w-12 text-center text-xs font-bold border border-slate-200 rounded py-0.5 focus:outline-none focus:ring-1 focus:ring-[#003D58]"
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
+              </div>
+            </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
-            <CustomButton variant="outline" type="button" onClick={() => setIsAssignOpen(false)}>Batal</CustomButton>
-            <CustomButton variant="primary" type="submit" disabled={isSubmitting || !assignForm.picId}>
-              Kirim Penugasan
-            </CustomButton>
+          <div className="flex justify-end items-center gap-3 pt-4 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={() => setIsAssignOpen(false)}
+              className="h-[40px] px-6 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-[12.5px] font-semibold rounded-full transition-colors cursor-pointer"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting || !assignForm.picId}
+              className="h-[40px] px-6 bg-[#003D58] hover:bg-[#002F44] active:bg-[#00263A] disabled:opacity-50 text-white text-[12.5px] font-semibold rounded-full shadow-xs shadow-[#003D58]/25 transition-all cursor-pointer flex items-center gap-1.5"
+            >
+              <span>Kirim Penugasan</span>
+            </button>
           </div>
         </form>
       </CustomModal>

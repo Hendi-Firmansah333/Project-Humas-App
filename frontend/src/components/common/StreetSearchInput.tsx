@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { KNOWN_LOCATIONS, PlaceLocation } from '@/utils/campusLocations';
+import { toast } from 'sonner';
 
 export interface StreetSearchInputProps {
   value: string;
@@ -28,7 +29,7 @@ export interface StreetSearchInputProps {
   className?: string;
 }
 
-const RADIUS_PRESETS = [25, 50, 100, 200, 500];
+const RADIUS_PRESETS = [20, 50, 100, 200, 500];
 const GOOGLE_API_KEY = 'AIzaSyAspkC4V1-LjBsDLsWj06GrdkrPhXX2v8g';
 
 const LocationMapInner = dynamic(() => import('./LocationMapInner'), {
@@ -55,11 +56,10 @@ interface PlaceSuggestion {
 const CAMPUS_PRESETS = [
   { label: 'GSG Polinela', name: 'Gedung Serba Guna (GSG Polinela)', address: 'Gedung Serba Guna (GSG) Polinela, Jl. Soekarno Hatta No. 10, Rajabasa, Bandar Lampung', lat: -5.3592, lng: 105.2338 },
   { label: 'Gedung Direktorat', name: 'Gedung Direktorat / Rektorat Polinela', address: 'Gedung Direktorat Kampus Polinela, Jl. Soekarno Hatta No. 10, Rajabasa', lat: -5.3578, lng: 105.2341 },
+  { label: 'Gedung Kuliah', name: 'Gedung Perkuliahan Bersama (GPB Polinela)', address: 'Gedung Perkuliahan Bersama (GPB), Kampus Polinela', lat: -5.3596, lng: 105.2346 },
+  { label: 'Lapangan Utama', name: 'Lapangan Utama & Upacara Polinela', address: 'Lapangan Olahraga & Upacara Utama Kampus Polinela', lat: -5.3589, lng: 105.2330 },
   { label: 'Ruang Humas', name: 'Ruang Humas & Protokoler Polinela', address: 'Ruang Unit Kehumasan & Publikasi, Gedung Direktorat Lt. 1 Polinela', lat: -5.3580, lng: 105.2343 },
-  { label: 'Lab Humas', name: 'Lab Humas & Studio Multimedia Polinela', address: 'Laboratorium Multimedia & Studio Podcast Humas Polinela', lat: -5.3582, lng: 105.2348 },
   { label: 'Gedung JTI', name: 'Gedung Jurusan Teknologi Informasi (JTI)', address: 'Gedung Jurusan Teknologi Informasi & Akuntansi Polinela', lat: -5.3586, lng: 105.2355 },
-  { label: 'Gedung Sakura (FEB)', name: 'Gedung Sakura (Ekonomi & Bisnis / FEB)', address: 'Gedung Sakura, Jurusan Ekonomi dan Bisnis Polinela', lat: -5.3601, lng: 105.2350 },
-  { label: 'Ruang Sidang Utama', name: 'Ruang Sidang Utama Direktorat Polinela', address: 'Ruang Sidang Utama, Gedung Direktorat Lt. 2 Polinela', lat: -5.3577, lng: 105.2342 },
 ];
 
 const SEARCH_CACHE = new Map<string, PlaceSuggestion[]>();
@@ -274,6 +274,7 @@ export default function StreetSearchInput({
 }: StreetSearchInputProps) {
   const [query, setQuery] = useState(value || '');
   const [isSearching, setIsSearching] = useState(false);
+  const [isLocating, setIsLocating] = useState(false);
   const [results, setResults] = useState<PlaceSuggestion[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -580,20 +581,55 @@ export default function StreetSearchInput({
     onChange(resolvedAddress);
   };
 
+  const handleUseCurrentLocation = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      toast.error('Browser Anda tidak mendukung fitur geolokasi.');
+      return;
+    }
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        isUserTypingRef.current = false;
+        setShowDropdown(false);
+        const nextLabel = query.trim() || `Koordinat GPS (${lat}, ${lng})`;
+        setQuery(nextLabel);
+        onChange(nextLabel, { lat, lng });
+        setIsLocating(false);
+        toast.success('Titik lokasi saat ini berhasil diterapkan.');
+      },
+      () => {
+        setIsLocating(false);
+        toast.error('Gagal mengakses lokasi GPS. Pastikan izin lokasi browser aktif.');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
   return (
-    <div className={`space-y-2 ${className}`}>
-      {/* Label & Active Map Indicator */}
-      <div className="flex items-center justify-between">
-        <label className="block text-[12px] font-[600] leading-[16px] text-[#334155]">
+    <div className={`flex flex-col gap-3 ${className}`}>
+      {/* Label & Gunakan Lokasi Saat Ini Pill */}
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <label className="block text-[12px] font-bold leading-[16px] text-slate-800">
           {label} {required && <span className="text-red-500">*</span>}
         </label>
+        <button
+          type="button"
+          onClick={handleUseCurrentLocation}
+          disabled={isLocating}
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E6F1F5] hover:bg-[#D5E8EF] text-[#003D58] text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-60"
+        >
+          {isLocating && <Loader2 className="w-3 h-3 animate-spin" />}
+          <span>{isLocating ? 'Mencari Lokasi...' : 'Gunakan Lokasi Saat Ini'}</span>
+        </button>
       </div>
 
       {/* Main Street Search Input */}
       <div className="relative" ref={dropdownRef}>
         <div className="relative">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-            <Search className="w-4 h-4 text-[#003D58]" />
+          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+            <Search className="w-4 h-4 text-slate-400" />
           </div>
           <input
             type="text"
@@ -605,18 +641,18 @@ export default function StreetSearchInput({
             }}
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
-            className={`w-full h-[38px] pl-9 pr-9 ${error
-                ? 'bg-[#F9E9E9] border border-[#B8484A] text-[#B8484A] focus:ring-1 focus:ring-[#B8484A]/40'
-                : 'bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/30'
-              } rounded-[8px] text-[12px] text-[#202938] placeholder:text-[#67686D]/60 shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all`}
+            className={`w-full h-[40px] pl-10 pr-9 ${error
+              ? 'bg-[#FEF2F2] border border-[#F87171] text-[#B91C1C] focus:ring-1 focus:ring-red-400'
+              : 'bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25'
+              } rounded-xl text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all`}
           />
-          <div className="absolute inset-y-0 right-0 pr-2.5 flex items-center gap-1">
+          <div className="absolute inset-y-0 right-0 pr-3 flex items-center gap-1">
             {isSearching && <Loader2 className="w-3.5 h-3.5 text-[#003D58] animate-spin" />}
             {query && !isSearching && (
               <button
                 type="button"
                 onClick={handleClear}
-                className="text-[#67686D] hover:text-[#202938] p-0.5 rounded cursor-pointer transition-colors"
+                className="text-slate-400 hover:text-slate-700 p-0.5 rounded cursor-pointer transition-colors"
                 title="Hapus pencarian"
               >
                 <X className="w-3.5 h-3.5" />
@@ -646,8 +682,8 @@ export default function StreetSearchInput({
                 >
                   <div
                     className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 transition-colors ${item.isCampus
-                        ? 'bg-blue-50 group-hover:bg-blue-100 text-[#003D58]'
-                        : 'bg-red-50 group-hover:bg-red-100 text-rose-600'
+                      ? 'bg-blue-50 group-hover:bg-blue-100 text-[#003D58]'
+                      : 'bg-red-50 group-hover:bg-red-100 text-rose-600'
                       }`}
                   >
                     {item.isCampus ? (
@@ -707,17 +743,13 @@ export default function StreetSearchInput({
       </div>
 
       {/* Quick Campus Preset Chips */}
-      <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-        <span className="text-[11px] font-semibold text-slate-500 mr-1 flex items-center gap-1">
-          <Building2 className="w-3 h-3 text-[#003D58]" />
-          Rekomendasi Polinela:
-        </span>
-        {CAMPUS_PRESETS.map((p) => (
+      <div className="flex flex-wrap items-center gap-2">
+        {CAMPUS_PRESETS.slice(0, 4).map((p) => (
           <button
             key={p.name}
             type="button"
             onClick={() => handlePresetClick(p)}
-            className="px-2 py-0.5 text-[10.5px] font-medium rounded-md bg-white hover:bg-blue-50 text-slate-700 hover:text-[#003D58] border border-slate-200 hover:border-[#35C6D4] transition-all cursor-pointer shadow-2xs"
+            className="px-3 py-1.5 text-[11px] font-medium rounded-lg bg-white hover:bg-sky-50/70 text-slate-600 hover:text-[#003D58] border border-slate-200 hover:border-[#003D58]/35 transition-all cursor-pointer"
           >
             {p.label || p.name}
           </button>
@@ -725,61 +757,55 @@ export default function StreetSearchInput({
       </div>
 
       {error && (
-        <div className="text-[11px] text-[#B8484A] mt-1 flex items-center gap-1 font-[500]">
+        <div className="text-[11px] text-[#EF4444] -mt-1 flex items-center gap-1 font-medium">
           <span>{error}</span>
         </div>
       )}
 
       {/* Pengaturan Radius Verifikasi / Presensi GPS */}
-      <div className="bg-slate-50/80 border border-slate-200/90 rounded-xl p-3 space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-semibold text-slate-700 flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#003D58] animate-pulse" />
-            Batas Radius Verifikasi Presensi GPS:
+      <div className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11.5px] font-bold text-slate-800">
+            Batas Radius Verifikasi Presensi GPS
           </span>
-          <span className="text-[11px] font-bold text-[#003D58] bg-blue-50 px-2.5 py-0.5 rounded-lg border border-blue-200">
+          <span className="text-[11px] font-bold text-[#003D58] bg-[#E6F1F5] px-3 py-1 rounded-full">
             {parsedRadius} Meter
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[11px] text-slate-500 mr-1">Preset:</span>
-          {RADIUS_PRESETS.map((r) => (
-            <button
-              key={r}
-              type="button"
-              onClick={() => handleRadiusSelect(r)}
-              className={`text-[11px] px-2.5 py-1 rounded-lg font-medium transition-all cursor-pointer ${parsedRadius === r
-                  ? 'bg-[#003D58] text-white shadow-xs font-semibold'
-                  : 'bg-white hover:bg-slate-100 text-slate-600 border border-slate-200'
-                }`}
-            >
-              {r}m
-            </button>
-          ))}
-          <div className="ml-auto flex items-center gap-1 text-[11px] text-slate-500">
-            <input
-              type="number"
-              min="10"
-              max="5000"
-              value={parsedRadius}
-              onChange={(e) => {
-                const val = parseInt(e.target.value) || 0;
-                if (val >= 0) handleRadiusSelect(val);
-              }}
-              className="w-16 h-7 px-2 border border-slate-200 rounded-md text-right text-xs font-semibold bg-white focus:outline-none focus:border-[#003D58]"
-            />
-            <span>m</span>
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {RADIUS_PRESETS.map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => handleRadiusSelect(r)}
+                className={`text-[11px] px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${parsedRadius === r
+                  ? 'bg-[#003D58] text-white shadow-xs'
+                  : 'bg-[#F8FAFC] hover:bg-slate-100 text-slate-600 border border-slate-200'
+                  }`}
+              >
+                {r}m
+              </button>
+            ))}
           </div>
+          <input
+            type="number"
+            min="10"
+            max="5000"
+            value={parsedRadius}
+            onChange={(e) => {
+              const val = parseInt(e.target.value) || 0;
+              if (val >= 0) handleRadiusSelect(val);
+            }}
+            aria-label="Radius dalam meter"
+            className="w-16 h-8 px-2 border border-slate-200 rounded-lg text-center text-xs font-bold text-slate-800 bg-white focus:outline-none focus:border-[#003D58]"
+          />
         </div>
-
-        <p className="text-[10px] text-slate-400">
-          * Lingkaran biru pada peta menunjukkan batas toleransi radius presensi ({parsedRadius}m) untuk tim lapangan.
-        </p>
       </div>
 
       {/* Peta Interaktif */}
-      <div className="relative w-full h-[280px] sm:h-[320px] rounded-xl overflow-hidden border border-slate-200 shadow-xs">
+      <div className="relative w-full flex-1 min-h-[250px] sm:min-h-[270px] rounded-2xl overflow-hidden border border-slate-200 shadow-2xs">
         <LocationMapInner
           latitude={currentLat}
           longitude={currentLng}
@@ -790,6 +816,10 @@ export default function StreetSearchInput({
           pinLabel="Lokasi Kegiatan"
         />
       </div>
+
+      <p className="text-[11px] text-slate-500">
+        Geser atau klik pada peta untuk menyesuaikan titik koordinat lokasi secara presisi.
+      </p>
     </div>
   );
 }

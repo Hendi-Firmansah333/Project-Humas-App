@@ -165,8 +165,8 @@ export default function ContentPlanHistoryPage() {
       key: 'title',
       header: 'Judul Konten & Jenis',
       render: (item) => (
-        <div className="max-w-xs text-left">
-          <p className="font-bold text-slate-800 leading-snug">{item.title}</p>
+        <div className="max-w-[200px] text-left">
+          <p className="font-bold text-slate-800 leading-snug line-clamp-2">{item.title}</p>
           <div className="flex items-center justify-start gap-1.5 mt-1 -ml-2">
             <ContentTypeBadge type={item.contentType} />
           </div>
@@ -197,10 +197,7 @@ export default function ContentPlanHistoryPage() {
       render: (item) => (
         <div className="flex items-center gap-2 whitespace-nowrap">
           <UserAvatar src={item.picAvatar} name={item.picName} size="sm" />
-          <div>
-            <p className="font-medium text-slate-700 text-xs">{item.picName}</p>
-            <p className="text-[10px] text-slate-400">{item.picRole}</p>
-          </div>
+          <p className="font-medium text-slate-700 text-xs truncate max-w-[100px]" title={item.picName}>{item.picName}</p>
         </div>
       ),
     },
@@ -323,7 +320,7 @@ export default function ContentPlanHistoryPage() {
 
         {/* Main Content Table Card */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <DataTable columns={columns} data={paginatedContents} emptyMessage="Tidak ada riwayat content plan." />
+          <DataTable compact columns={columns} data={paginatedContents} emptyMessage="Tidak ada riwayat content plan." />
           <PaginationBar
             currentPage={currentPage}
             totalPages={totalPages || 1}

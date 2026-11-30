@@ -9,7 +9,7 @@ import DashboardSkeleton from '@/components/common/DashboardSkeleton';
 import {
   CalendarCheck2, FileText, Users, Clock, AlertCircle,
   TrendingUp, ArrowRight, Camera, Plus,
-  ZoomIn, ZoomOut, LocateFixed, Tv, ExternalLink, RotateCcw,
+  ZoomIn, ZoomOut, LocateFixed, Tv, Maximize2, RotateCcw, RefreshCw,
   BarChart3, Loader2, ShieldAlert, Radio, CalendarClock,
 } from 'lucide-react';
 import { dashboardService, locationService, activityService } from '@/services';
@@ -85,6 +85,23 @@ export default function DashboardPage() {
   const [recenterTrigger, setRecenterTrigger] = useState<number>(0);
   const [zoomInTrigger, setZoomInTrigger] = useState<number>(0);
   const [zoomOutTrigger, setZoomOutTrigger] = useState<number>(0);
+  const [refreshingLocations, setRefreshingLocations] = useState(false);
+
+  const handleRefreshLocations = async () => {
+    if (refreshingLocations) return;
+    setRefreshingLocations(true);
+    try {
+      const locs = await locationService.getAll();
+      if (Array.isArray(locs)) {
+        setLocations(locs.filter((l: any) => l.user?.role === 'USER'));
+      }
+      toast.success('Live location personel diperbarui.');
+    } catch {
+      toast.error('Gagal memperbarui live location personel.');
+    } finally {
+      setRefreshingLocations(false);
+    }
+  };
 
   // Dynamic greeting based on current system time (Pagi / Siang / Sore / Malam)
   const getGreeting = () => {
@@ -367,18 +384,22 @@ export default function DashboardPage() {
                 {roleBadge}
               </span>
 
-              {/* TV Display Quick Link */}
-              <Link
-                href="/dashboard/display"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white text-[11px] font-semibold backdrop-blur-sm border border-white/20 transition-all shrink-0 font-['Poppins']"
-                title="Buka Mode Layar TV Monitoring"
+              {/* TV Display Quick Link (Langsung Fullscreen Sekali Klik) */}
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof document !== 'undefined' && !document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                  }
+                  window.dispatchEvent(new CustomEvent('prima:open-tv-display'));
+                }}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white text-[11px] font-semibold backdrop-blur-sm border border-white/20 transition-all shrink-0 font-['Poppins'] cursor-pointer"
+                title="Buka Mode Layar TV Monitoring (Langsung Layar Penuh)"
               >
                 <Tv className="w-3.5 h-3.5" />
                 <span>Mode TV Display</span>
-                <ExternalLink className="w-3 h-3 opacity-80" />
-              </Link>
+                <Maximize2 className="w-3 h-3 opacity-80" />
+              </button>
             </div>
 
             <h1 className="relative z-10 text-xl sm:text-2xl font-bold text-white leading-9 font-['Poppins']">
@@ -386,12 +407,12 @@ export default function DashboardPage() {
             </h1>
           </div>
 
-          {/* 2. Peta Monitoring Kampus Polinela */}
+          {/* 2. Peta Monitoring Tim Humas */}
           <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-4.5 shadow-xs flex flex-col gap-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-bold text-[#0F172A] leading-snug font-['Poppins']">
-                  Peta Monitoring Kampus Polinela
+                  Peta Monitoring Tim Humas
                 </h2>
                 <p className="text-[11px] text-[#64748B] mt-0.5 font-['Poppins']">
                   Tracking geolokasi tim liputan, verifikasi radius GPS, dan status operasional di lapangan
@@ -400,6 +421,16 @@ export default function DashboardPage() {
 
               {/* Controls */}
               <div className="flex items-center gap-1.5 self-start sm:self-auto shrink-0">
+                <button
+                  type="button"
+                  onClick={handleRefreshLocations}
+                  disabled={refreshingLocations}
+                  className="h-7 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-1.5 text-[11px] font-semibold transition-colors cursor-pointer shadow-xs disabled:opacity-60"
+                  title="Perbarui Live Location"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${refreshingLocations ? 'animate-spin text-[#003D58]' : ''}`} />
+                  <span className="hidden sm:inline">{refreshingLocations ? 'Memuat...' : 'Refresh'}</span>
+                </button>
                 <button
                   type="button"
                   onClick={handleZoomIn}
@@ -428,6 +459,8 @@ export default function DashboardPage() {
                 recenterTrigger={recenterTrigger}
                 zoomInTrigger={zoomInTrigger}
                 zoomOutTrigger={zoomOutTrigger}
+                onRefresh={handleRefreshLocations}
+                refreshing={refreshingLocations}
                 height="h-[230px] sm:h-[250px]"
               />
             </div>

@@ -821,8 +821,8 @@ export default function ContentPlanPage() {
       key: 'title',
       header: 'Judul Konten & Jenis',
       render: (item) => (
-        <div className="max-w-xs text-left">
-          <p className="font-bold text-slate-800 leading-snug">{item.title}</p>
+        <div className="max-w-[200px] text-left">
+          <p className="font-bold text-slate-800 leading-snug line-clamp-2">{item.title}</p>
           <div className="flex items-center justify-start gap-1.5 mt-1 -ml-2 flex-wrap">
             <ContentTypeBadge type={item.contentType} />
             {item.category && (
@@ -859,10 +859,7 @@ export default function ContentPlanPage() {
       render: (item) => (
         <div className="flex items-center gap-2 whitespace-nowrap">
           <UserAvatar src={item.picAvatar} name={item.picName} size="sm" />
-          <div>
-            <p className="font-medium text-slate-700 text-xs">{item.picName}</p>
-            <p className="text-[10px] text-slate-600">{item.picRole || 'Tim Humas'}</p>
-          </div>
+          <p className="font-medium text-slate-700 text-xs truncate max-w-[100px]" title={item.picName}>{item.picName}</p>
         </div>
       ),
     },
@@ -1088,6 +1085,7 @@ export default function ContentPlanPage() {
         {/* Main Content Table Card */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <DataTable
+            compact
             columns={columns}
             data={paginatedContents}
             emptyMessage={isTimHumas ? 'Belum ada tugas content plan yang diberikan kepada Anda.' : 'Tidak ada content plan aktif.'}
@@ -1228,8 +1226,7 @@ export default function ContentPlanPage() {
                       {selectedItem.title}
                     </h4>
                     <p className="text-xs text-slate-500 mt-0.5 truncate">
-                      PIC Kreator: <span className="font-semibold text-slate-700">{selectedItem.picName}</span>{' '}
-                      <span className="text-slate-400">· {selectedItem.picRole || 'Anggota Humas'}</span>
+                      PIC Kreator: <span className="font-semibold text-slate-700">{selectedItem.picName}</span>
                     </p>
                   </div>
                 </div>
@@ -1752,7 +1749,7 @@ export default function ContentPlanPage() {
               onChange={(val) => setFormData({ ...formData, picId: Number(val) })}
               options={picOptions.map((u) => ({
                 value: String(u.id),
-                label: `${u.fullName} (${u.roleLabel || 'Anggota Tim Humas'})`,
+                label: u.fullName,
               }))}
               placeholder="Pilih PIC Kreator"
               icon={false}
@@ -1890,7 +1887,7 @@ export default function ContentPlanPage() {
               onChange={(val) => setFormData({ ...formData, picId: Number(val) })}
               options={picOptions.map((u) => ({
                 value: String(u.id),
-                label: `${u.fullName} (${u.roleLabel || 'Anggota Tim Humas'})`,
+                label: u.fullName,
               }))}
               placeholder="Pilih PIC Kreator"
               icon={false}

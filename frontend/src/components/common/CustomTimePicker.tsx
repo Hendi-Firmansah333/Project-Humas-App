@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Clock, ChevronDown, X, Sparkles, Check } from 'lucide-react';
+import { Clock, ChevronDown, X } from 'lucide-react';
 
 export interface CustomTimePickerProps {
   value?: string; // HH:mm or HH:mm:ss
@@ -14,20 +14,6 @@ export interface CustomTimePickerProps {
   className?: string;
   disabled?: boolean;
 }
-
-const POPULAR_PRESETS = [
-  '08:00',
-  '08:30',
-  '09:00',
-  '09:30',
-  '10:00',
-  '11:00',
-  '13:00',
-  '13:30',
-  '14:00',
-  '15:00',
-  '16:00',
-];
 
 const WORKING_HOURS = ['07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18'];
 const OTHER_HOURS = ['00', '01', '02', '03', '04', '05', '06', '19', '20', '21', '22', '23'];
@@ -199,14 +185,6 @@ export default function CustomTimePicker({
     onChange(newTime);
   };
 
-  const handlePresetSelect = (timeStr: string) => {
-    const [h, m] = timeStr.split(':');
-    setSelectedHour(h);
-    setSelectedMinute(m);
-    onChange(timeStr);
-    setIsOpen(false);
-  };
-
   // Direct keyboard input handling (e.g. typing "0830" or "14:00")
   const handleDirectInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value;
@@ -243,9 +221,9 @@ export default function CustomTimePicker({
   };
 
   return (
-    <div className={`relative ${className}`} ref={containerRef}>
+    <div className={`relative min-w-0 ${className}`} ref={containerRef}>
       {label && (
-        <label className="block text-[12px] font-[600] leading-[16px] text-[#334155] mb-1">
+        <label className="block text-[12px] font-bold leading-[16px] text-slate-800 mb-1.5 truncate">
           {label} {required && <span className="text-red-500">*</span>}
         </label>
       )}
@@ -254,18 +232,16 @@ export default function CustomTimePicker({
       <div
         ref={triggerRef}
         onClick={() => !disabled && setIsOpen(true)}
-        className={`w-full h-[38px] px-2.5 rounded-[8px] flex items-center justify-between transition-[border-color,box-shadow,background-color] duration-150 cursor-pointer ${
+        className={`w-full min-w-0 h-[40px] px-3 rounded-xl flex items-center justify-between transition-[border-color,box-shadow,background-color] duration-150 cursor-pointer ${
           error
-            ? 'bg-[#F9E9E9] border border-[#B8484A] ring-1 ring-[#B8484A]/30'
+            ? 'bg-[#FEF2F2] border border-[#F87171] ring-1 ring-red-400'
             : isOpen
-            ? 'bg-white border border-[#003D58] ring-2 ring-[#003D58]/15 shadow-sm'
-            : 'bg-white border border-[#E2E8F0] hover:border-[#35C6D4] hover:shadow-2xs'
-        } shadow-[0_1px_2px_rgba(0,0,0,0.05)] disabled:bg-slate-100 disabled:cursor-not-allowed`}
+            ? 'bg-white border border-[#003D58] ring-2 ring-[#003D58]/15 shadow-2xs'
+            : 'bg-white border border-[#E2E8F0] hover:border-[#003D58]/40'
+        } shadow-[0_1px_2px_rgba(0,0,0,0.03)] disabled:bg-slate-100 disabled:cursor-not-allowed`}
       >
         <div className="flex items-center gap-2 flex-1 min-w-0">
-          <div className="w-5 h-5 rounded-md bg-blue-50 flex items-center justify-center text-[#003D58] shrink-0">
-            <Clock className="w-3.5 h-3.5" />
-          </div>
+          <Clock className="w-4 h-4 text-[#003D58] shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -274,16 +250,11 @@ export default function CustomTimePicker({
             value={typedInput}
             onChange={handleDirectInputChange}
             onFocus={() => setIsOpen(true)}
-            className="w-full min-w-[44px] bg-transparent text-[12px] font-bold text-slate-800 placeholder:text-[#67686D]/60 placeholder:font-normal focus:outline-none"
+            className="w-full min-w-0 bg-transparent text-[12px] font-semibold text-slate-800 placeholder:text-slate-400 placeholder:font-normal focus:outline-none"
           />
         </div>
 
-        <div className="flex items-center gap-1 shrink-0 ml-1">
-          {normalizedVal && (
-            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 text-[#003D58] border border-blue-200 uppercase tracking-wider">
-              WIB
-            </span>
-          )}
+        <div className="flex items-center gap-0.5 shrink-0 ml-1">
           {normalizedVal && !disabled && (
             <span
               role="button"
@@ -292,7 +263,7 @@ export default function CustomTimePicker({
               className="p-0.5 hover:bg-slate-100 text-slate-400 hover:text-slate-600 rounded-md transition-colors"
               title="Hapus jam"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-3 h-3" />
             </span>
           )}
           <ChevronDown
@@ -348,35 +319,8 @@ export default function CustomTimePicker({
             </button>
           </div>
 
-          {/* Quick Popular Presets (1-Click Selection) */}
-          <div className="py-2.5 border-b border-slate-100">
-            <div className="flex items-center gap-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-              <Sparkles className="w-3 h-3 text-[#35C6D4]" />
-              <span>Pilihan Jam Cepat:</span>
-            </div>
-            <div className="flex items-center gap-1.5 flex-wrap">
-              {POPULAR_PRESETS.map((timeStr) => {
-                const isSelected = normalizedVal === timeStr;
-                return (
-                  <button
-                    key={timeStr}
-                    type="button"
-                    onClick={() => handlePresetSelect(timeStr)}
-                    className={`text-[11px] font-bold px-2 py-1 rounded-md transition-all cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#003D58] text-white shadow-2xs ring-1 ring-[#003D58]'
-                        : 'bg-slate-50 hover:bg-sky-50 text-slate-700 hover:text-[#003D58] border border-slate-200'
-                    }`}
-                  >
-                    {timeStr}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           {/* Grid Selection for Hour & Minute */}
-          <div className="pt-2.5 space-y-2.5">
+          <div className="pt-3 space-y-2.5">
             {/* Hours Header & Tabs */}
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
