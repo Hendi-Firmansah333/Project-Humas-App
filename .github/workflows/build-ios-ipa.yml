@@ -1,0 +1,70 @@
+name: Build iOS IPA (PRIMA)
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: 'Backend API URL'
+        required: false
+        default: 'https://polihumas-api.vercel.app'
+      mapbox_token:
+        description: 'Mapbox Token (opsional)'
+        required: false
+        default: ''
+
+jobs:
+  build-ios-ipa:
+    name: Build Unsigned iOS IPA
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: mobile
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Decode iOS Firebase config (optional)
+        if: ${{ secrets.IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64 != '' }}
+        run: |
+          echo "${{ secrets.IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64 }}" | base64 --decode > ios/Runner/GoogleService-Info.plist
+
+      - name: Install Flutter dependencies & generate iOS config
+        run: |
+          flutter pub get
+          flutter precache --ios
+          flutter build ios --config-only --release --no-codesign
+
+      - name: Install CocoaPods dependencies
+        working-directory: mobile/ios
+        run: pod install --repo-update
+
+      - name: Build iOS Runner.app (Release, No Codesign)
+        env:
+          API_URL: ${{ inputs.api_url || 'https://polihumas-api.vercel.app' }}
+          MAPBOX_TOKEN: ${{ inputs.mapbox_token || '' }}
+        run: |
+          flutter build ios --release --no-codesign \
+            --dart-define=API_URL="$API_URL" \
+            --dart-define=MAPBOX_TOKEN="$MAPBOX_TOKEN"
+
+      - name: Package Runner.app into PRIMA.ipa
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
+          cd build/ipa
+          zip -r -y PRIMA.ipa Payload
+          ls -lh PRIMA.ipa
+
+      - name: Upload PRIMA.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PRIMA-iOS-IPA
+          path: mobile/build/ipa/PRIMA.ipa
+          retention-days: 30

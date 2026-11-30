@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Poli Humas</string>
+	<string>PRIMA</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -26,6 +26,21 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>PRIMA memerlukan akses kamera untuk mengambil foto selfie presensi kegiatan dan dokumentasi humas.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>PRIMA memerlukan akses galeri foto untuk mengunggah poster konten, bukti dokumentasi, dan foto profil.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>PRIMA memerlukan izin untuk menyimpan media dokumentasi ke galeri perangkat Anda.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>PRIMA memerlukan lokasi GPS Anda untuk memverifikasi radius presensi kegiatan dan memantau posisi tim humas.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>PRIMA memerlukan akses lokasi untuk memperbarui posisi tim humas secara real-time saat bertugas.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>remote-notification</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
