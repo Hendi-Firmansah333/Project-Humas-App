@@ -354,32 +354,27 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                           ),
                         ),
                       ),
-                      GestureDetector(
-                        onTap: () {
-                          HapticFeedback.lightImpact();
-                          if (_query.isNotEmpty) {
+                      if (_query.isNotEmpty)
+                        GestureDetector(
+                          onTap: () {
+                            HapticFeedback.lightImpact();
                             _searchController.clear();
                             setState(() => _query = '');
-                          } else {
-                            _focusNode.requestFocus();
-                          }
-                        },
-                        child: Container(
-                          width: 32,
-                          height: 32,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFE0F7F4),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            _query.isNotEmpty
-                                ? Icons.close_rounded
-                                : Icons.tune_rounded,
-                            size: 16,
-                            color: const Color(0xFF006972),
+                          },
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFFE0F7F4),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.close_rounded,
+                              size: 16,
+                              color: Color(0xFF006972),
+                            ),
                           ),
                         ),
-                      ),
                     ],
                   ),
                 ),

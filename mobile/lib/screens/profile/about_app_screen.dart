@@ -152,6 +152,7 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
                       ],
                     ),
                     child: Stack(
+                      alignment: Alignment.center,
                       children: [
                         // Subtle ambient accents
                         Positioned(
@@ -180,10 +181,13 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
                             ),
                           ),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 26, 20, 24),
-                          child: Column(
-                            children: [
+                        SizedBox(
+                          width: double.infinity,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 26, 20, 24),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
                               // PRIMA Brand Shield + Verified Micro-Badge
                               SizedBox(
                                 width: 84,
@@ -355,6 +359,7 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
                               ),
                             ],
                           ),
+                        ),
                         ),
                       ],
                     ),
