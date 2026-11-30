@@ -53,12 +53,22 @@ interface MemberAssignment {
   userId: number;
 }
 
+const DEFAULT_ACTIVITY_CATEGORIES = [
+  'Dokumentasi',
+  'Publikasi',
+  'Operator',
+  'Liputan',
+  'Desain',
+  'Undangan',
+  'MC',
+];
+
 /* ── Component ── */
 export default function ActivityManagementPage() {
   const router = useRouter();
   const [activities, setActivities] = useState<Activity[]>([]);
   const [users, setUsers] = useState<User[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
+  const [categories, setCategories] = useState<string[]>(DEFAULT_ACTIVITY_CATEGORIES);
   const [loading, setLoading] = useState(true);
   const currentUser = getStoredUser();
 
@@ -112,9 +122,10 @@ export default function ActivityManagementPage() {
   const loadCategories = async () => {
     try {
       const cats = await activityService.getCategories();
-      setCategories(cats || []);
+      const merged = Array.from(new Set([...DEFAULT_ACTIVITY_CATEGORIES, ...(cats || [])]));
+      setCategories(merged);
     } catch {
-      setCategories([]);
+      setCategories(DEFAULT_ACTIVITY_CATEGORIES);
     }
   };
 
@@ -428,11 +439,11 @@ export default function ActivityManagementPage() {
   /* ── Input class helper ── */
   const labelCls = 'block text-[12px] font-bold leading-[16px] text-slate-800 mb-1.5';
   const inputCls =
-    'w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all';
+    'w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all';
   const selectCls =
-    'w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-xl px-3 text-[12px] text-[#1E293B] shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all cursor-pointer';
+    'w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] rounded-xl px-3 text-[12px] text-[#1E293B] shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all cursor-pointer';
   const textareaCls =
-    'w-full min-h-[104px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-xl p-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all resize-none';
+    'w-full min-h-[104px] bg-white border border-[#E2E8F0] focus:border-[#003D58] rounded-xl p-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all resize-none';
 
   /* ── Columns ── */
   const columns: Column<Activity>[] = [
@@ -452,27 +463,6 @@ export default function ActivityManagementPage() {
       render: (item) => (
         <div className="max-w-[200px] min-w-[150px]">
           <p className="font-bold text-slate-800 leading-snug line-clamp-2">{item.title}</p>
-          <div className="flex flex-wrap items-center gap-1.5 mt-1">
-            {item.surat ? (
-              <span
-                className="inline-flex items-center gap-1 rounded-full px-2 py-[3px] bg-[#E6F1F5] text-[#003D58] text-[10.5px] font-semibold leading-none whitespace-nowrap max-w-full"
-                title={`Pengirim: ${item.surat.institution}`}
-              >
-                <FileText className="w-3 h-3 shrink-0" />
-                <span className="truncate">No. {item.surat.letterNumber}</span>
-              </span>
-            ) : item.isManual ? (
-              <span className="inline-flex items-center gap-1 rounded-full px-2 py-[3px] bg-[#C0FFEA]/70 text-[#0F766E] text-[10.5px] font-semibold leading-none whitespace-nowrap">
-                <Zap className="w-3 h-3 shrink-0" />
-                <span>Input Manual</span>
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 rounded-full px-2 py-[3px] bg-slate-100 text-slate-500 text-[10.5px] font-medium leading-none whitespace-nowrap">
-                <History className="w-3 h-3 shrink-0" />
-                <span>Data Lama</span>
-              </span>
-            )}
-          </div>
           {item.description && (
             <p className="text-[11px] text-slate-400 line-clamp-1 mt-1">{item.description}</p>
           )}
@@ -589,7 +579,7 @@ export default function ActivityManagementPage() {
             </div>
             {currentUser?.role === 'SUPER_ADMIN' && (
               <CustomButton variant="primary" icon={Plus} onClick={handleOpenCreate}>
-                Tambah Kegiatan Manual
+                Tambah Kegiatan
               </CustomButton>
             )}
             {currentUser?.role === 'ADMIN' && (
@@ -645,7 +635,7 @@ export default function ActivityManagementPage() {
       <CustomModal
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
-        title="Tambah Kegiatan Manual"
+        title="Tambah Kegiatan"
         subtitle="Form khusus kegiatan internal yang tidak melalui surat masuk (Contoh: Rapat Internal, Syuting, Liputan Rutin)"
         maxWidth="6xl"
       >

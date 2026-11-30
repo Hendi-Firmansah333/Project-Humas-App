@@ -1013,7 +1013,7 @@ export default function ActivityDetailPage() {
             value={rejectNotes}
             onChange={(e) => setRejectNotes(e.target.value)}
             placeholder="Alasan penolakan..."
-            className="w-full min-h-[70px] bg-white border border-[#E2E8F0] focus:border-red-500 focus:ring-1 focus:ring-red-400 rounded-[8px] p-3 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all resize-none"
+            className="w-full min-h-[70px] bg-white border border-[#E2E8F0] focus:border-red-500 rounded-[8px] p-3 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all resize-none"
           />
           <div className="flex justify-end gap-3 pt-2">
             <CustomButton variant="outline" size="sm" onClick={() => setIsRejectModalOpen(false)}>
@@ -1128,7 +1128,7 @@ export default function ActivityDetailPage() {
                     required
                     value={editFormData.title}
                     onChange={(e) => setEditFormData({ ...editFormData, title: e.target.value })}
-                    className="w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all"
+                    className="w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all"
                   />
                 </div>
 
@@ -1142,7 +1142,7 @@ export default function ActivityDetailPage() {
                       required
                       value={editFormData.category}
                       onChange={(e) => setEditFormData({ ...editFormData, category: e.target.value })}
-                      className="w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all"
+                      className="w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all"
                     />
                   </div>
 
@@ -1201,7 +1201,7 @@ export default function ActivityDetailPage() {
                     value={editFormData.description}
                     onChange={(e) => setEditFormData({ ...editFormData, description: e.target.value })}
                     placeholder="Tuliskan detail instruksi atau kebutuhan perlengkapan..."
-                    className="w-full min-h-[96px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-xl p-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all resize-none"
+                    className="w-full min-h-[96px] bg-white border border-[#E2E8F0] focus:border-[#003D58] rounded-xl p-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all resize-none"
                   />
                 </div>
               </div>

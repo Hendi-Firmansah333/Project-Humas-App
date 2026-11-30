@@ -248,14 +248,12 @@ export default function FilterDropdown({
         onClick={() => {
           if (!disabled) setIsOpen((prev) => !prev);
         }}
-        className={`w-full min-w-0 h-[40px] inline-flex items-center justify-between gap-2 px-3.5 rounded-xl text-xs sm:text-[12.5px] font-semibold transition-all shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#003D58]/30 focus-visible:border-[#003D58] ${
+        className={`w-full min-w-0 h-[40px] inline-flex items-center justify-between gap-2 px-3.5 rounded-xl text-xs sm:text-[12.5px] font-semibold transition-colors focus:outline-none ${
           disabled
             ? 'bg-slate-50 border border-slate-200 text-slate-500 cursor-not-allowed'
-            : isFiltered
-              ? 'bg-blue-50/50 border border-[#003D58] text-[#003D58] ring-2 ring-[#003D58]/15 shadow-xs cursor-pointer'
-              : isOpen
-                ? 'bg-white border border-[#35C6D4] text-slate-800 ring-2 ring-[#35C6D4]/20 shadow-xs cursor-pointer'
-                : 'bg-white border border-slate-200 text-slate-700 hover:border-[#35C6D4] hover:shadow-xs cursor-pointer'
+            : isOpen
+              ? 'bg-white border border-[#003D58] text-slate-800 cursor-pointer'
+              : 'bg-white border border-slate-200 text-slate-700 hover:border-slate-300 cursor-pointer'
         }`}
       >
         <div className="flex items-center gap-2 min-w-0">

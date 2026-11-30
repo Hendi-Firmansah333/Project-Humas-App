@@ -295,9 +295,9 @@ export default function CustomDatePicker({
         onClick={() => !disabled && setIsOpen(!isOpen)}
         className={`w-full min-w-0 h-[40px] px-3 rounded-xl flex items-center justify-between text-left transition-[border-color,box-shadow,background-color] duration-150 cursor-pointer ${
           error
-            ? 'bg-[#FEF2F2] border border-[#F87171] text-[#B91C1C] focus:ring-1 focus:ring-red-400'
+            ? 'bg-[#FEF2F2] border border-[#F87171] text-[#B91C1C]'
             : isOpen
-            ? 'bg-white border border-[#003D58] ring-2 ring-[#003D58]/15 shadow-2xs text-[#1E293B]'
+            ? 'bg-white border border-[#003D58] text-[#1E293B]'
             : 'bg-white border border-[#E2E8F0] hover:border-[#003D58]/40 text-[#1E293B]'
         } shadow-[0_1px_2px_rgba(0,0,0,0.03)] disabled:bg-slate-100 disabled:cursor-not-allowed`}
       >

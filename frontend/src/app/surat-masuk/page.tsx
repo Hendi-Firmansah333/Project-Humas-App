@@ -721,8 +721,8 @@ export default function IncomingLettersPage() {
                       onChange={(e) => updateFormField('letterNumber', e.target.value)}
                       className={`w-full h-[40px] ${
                         formErrors.letterNumber
-                          ? 'bg-[rgba(254,242,242,0.4)] border border-[#F87171] focus:ring-1 focus:ring-red-400'
-                          : 'bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25'
+                          ? 'bg-[rgba(254,242,242,0.4)] border border-[#F87171]'
+                          : 'bg-white border border-[#E2E8F0] focus:border-[#003D58]'
                       } rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all`}
                     />
                     {formErrors.letterNumber && (
@@ -743,8 +743,8 @@ export default function IncomingLettersPage() {
                       placeholder="Kepala Bagian Humas Polinela"
                       className={`w-full h-[40px] ${
                         formErrors.destination
-                          ? 'bg-[rgba(254,242,242,0.4)] border border-[#F87171] focus:ring-1 focus:ring-red-400'
-                          : 'bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25'
+                          ? 'bg-[rgba(254,242,242,0.4)] border border-[#F87171]'
+                          : 'bg-white border border-[#E2E8F0] focus:border-[#003D58]'
                       } rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all`}
                     />
                     {formErrors.destination && (
@@ -789,8 +789,8 @@ export default function IncomingLettersPage() {
                       onChange={(e) => updateFormField('sender', e.target.value)}
                       className={`w-full h-[40px] ${
                         formErrors.sender
-                          ? 'bg-[rgba(254,242,242,0.4)] border border-[#F87171] focus:ring-1 focus:ring-red-400'
-                          : 'bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25'
+                          ? 'bg-[rgba(254,242,242,0.4)] border border-[#F87171]'
+                          : 'bg-white border border-[#E2E8F0] focus:border-[#003D58]'
                       } rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all`}
                     />
                     {formErrors.sender && (
@@ -811,8 +811,8 @@ export default function IncomingLettersPage() {
                       onChange={(e) => updateFormField('institution', e.target.value)}
                       className={`w-full h-[40px] ${
                         formErrors.institution
-                          ? 'bg-[rgba(254,242,242,0.4)] border border-[#F87171] focus:ring-1 focus:ring-red-400'
-                          : 'bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25'
+                          ? 'bg-[rgba(254,242,242,0.4)] border border-[#F87171]'
+                          : 'bg-white border border-[#E2E8F0] focus:border-[#003D58]'
                       } rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all`}
                     />
                     {formErrors.institution && (
@@ -836,8 +836,8 @@ export default function IncomingLettersPage() {
                     onChange={(e) => updateFormField('subject', e.target.value)}
                     className={`w-full h-[40px] ${
                       formErrors.subject
-                        ? 'bg-[rgba(254,242,242,0.4)] border border-[#F87171] focus:ring-1 focus:ring-red-400'
-                        : 'bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25'
+                        ? 'bg-[rgba(254,242,242,0.4)] border border-[#F87171]'
+                        : 'bg-white border border-[#E2E8F0] focus:border-[#003D58]'
                     } rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all`}
                   />
                   {formErrors.subject && (
@@ -885,7 +885,7 @@ export default function IncomingLettersPage() {
                     placeholder="Catatan khusus peliputan (cth: Bawa tripod, dresscode batik)..."
                     value={letterForm.notes}
                     onChange={(e) => updateFormField('notes', e.target.value)}
-                    className="w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all"
+                    className="w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all"
                   />
                 </div>
               </div>
@@ -1130,7 +1130,7 @@ export default function IncomingLettersPage() {
                     required
                     value={activityForm.title}
                     onChange={(e) => setActivityForm({ ...activityForm, title: e.target.value })}
-                    className="w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all"
+                    className="w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all"
                   />
                 </div>
 
@@ -1187,7 +1187,7 @@ export default function IncomingLettersPage() {
                     value={activityForm.description}
                     onChange={(e) => setActivityForm({ ...activityForm, description: e.target.value })}
                     placeholder="Tuliskan detail instruksi atau kebutuhan perlengkapan..."
-                    className="w-full min-h-[96px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-xl p-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all resize-none"
+                    className="w-full min-h-[96px] bg-white border border-[#E2E8F0] focus:border-[#003D58] rounded-xl p-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all resize-none"
                   />
                 </div>
               </div>
@@ -1602,7 +1602,7 @@ export default function IncomingLettersPage() {
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder="Cth: Jadwal bertabrakan dengan agenda wisuda, atau berkas kurang lengkap..."
-              className="w-full bg-white border border-slate-200 focus:border-red-400 focus:ring-1 focus:ring-red-400 rounded-lg p-2.5 text-xs text-slate-800 focus:outline-none"
+              className="w-full bg-white border border-slate-200 focus:border-red-400 rounded-lg p-2.5 text-xs text-slate-800 focus:outline-none"
             />
           </div>
           <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">

@@ -234,9 +234,9 @@ export default function CustomTimePicker({
         onClick={() => !disabled && setIsOpen(true)}
         className={`w-full min-w-0 h-[40px] px-3 rounded-xl flex items-center justify-between transition-[border-color,box-shadow,background-color] duration-150 cursor-pointer ${
           error
-            ? 'bg-[#FEF2F2] border border-[#F87171] ring-1 ring-red-400'
+            ? 'bg-[#FEF2F2] border border-[#F87171]'
             : isOpen
-            ? 'bg-white border border-[#003D58] ring-2 ring-[#003D58]/15 shadow-2xs'
+            ? 'bg-white border border-[#003D58]'
             : 'bg-white border border-[#E2E8F0] hover:border-[#003D58]/40'
         } shadow-[0_1px_2px_rgba(0,0,0,0.03)] disabled:bg-slate-100 disabled:cursor-not-allowed`}
       >

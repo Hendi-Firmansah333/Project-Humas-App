@@ -261,7 +261,7 @@ export default function SchedulePage() {
           <label className="block text-[11px] font-bold text-[#90A1B9] uppercase tracking-[0.55px] font-['Poppins'] mb-1.5">
             Cari Jadwal
           </label>
-          <div className="relative flex items-center w-full h-[40px] bg-[#F8FAFC] border border-[#E2E8F0] rounded-[14px] px-3.5 focus-within:bg-white focus-within:border-[#003D58] focus-within:ring-1 focus-within:ring-[#003D58]/20 transition-all">
+          <div className="relative flex items-center w-full h-[40px] bg-[#F8FAFC] border border-[#E2E8F0] rounded-[14px] px-3.5 focus-within:bg-white focus-within:border-[#003D58] transition-all">
             <Search className="w-4 h-4 text-[#90A1B9] shrink-0 mr-2.5" />
             <input
               type="text"
@@ -564,7 +564,7 @@ export default function SchedulePage() {
               value={formLocation}
               onChange={(e) => setFormLocation(e.target.value)}
               placeholder="Contoh: Kantor Humas"
-              className="w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-[8px] px-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all"
+              className="w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#003D58] rounded-[8px] px-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all"
             />
           </div>
 
@@ -575,7 +575,7 @@ export default function SchedulePage() {
               value={formNote}
               onChange={(e) => setFormNote(e.target.value)}
               placeholder="Tuliskan arahan khusus piket..."
-              className="w-full min-h-[96px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-[8px] p-3 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all resize-none"
+              className="w-full min-h-[96px] bg-white border border-[#E2E8F0] focus:border-[#003D58] rounded-[8px] p-3 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all resize-none"
             />
           </div>
 

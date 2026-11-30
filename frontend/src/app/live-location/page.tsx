@@ -245,7 +245,7 @@ export default function LiveLocationPage() {
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-base font-bold text-slate-800">
-                  Peta Monitoring Personel Humas
+                  Peta Monitoring Tim Humas
                 </h3>
                 <span className="bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold px-2.5 py-0.5 rounded-full text-xs inline-flex items-center gap-1.5 shadow-2xs">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -360,11 +360,10 @@ export default function LiveLocationPage() {
               <button
                 key={pill.value}
                 onClick={() => setStatusFilter(pill.value as any)}
-                className={`px-2.5 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-all cursor-pointer flex-1 text-center ${
-                  statusFilter === pill.value
+                className={`px-2.5 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-all cursor-pointer flex-1 text-center ${statusFilter === pill.value
                     ? 'bg-[#003D58] text-white shadow-2xs'
                     : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
-                }`}
+                  }`}
               >
                 {pill.label}
               </button>
@@ -386,11 +385,10 @@ export default function LiveLocationPage() {
                   <div
                     key={loc.id}
                     onClick={() => handleSelectMember(loc)}
-                    className={`p-3 rounded-xl border transition-all cursor-pointer flex flex-col gap-2 ${
-                      isSelected
+                    className={`p-3 rounded-xl border transition-all cursor-pointer flex flex-col gap-2 ${isSelected
                         ? 'bg-sky-50/70 border-[#003D58] shadow-xs ring-1 ring-[#003D58]/30'
                         : 'bg-slate-50/70 border-slate-200/80 hover:bg-slate-100/70 hover:border-slate-300'
-                    }`}
+                      }`}
                   >
                     <div className="flex items-start gap-3">
                       <UserAvatar src={loc.user?.avatar} name={loc.user?.fullName} size="md" />
@@ -398,9 +396,8 @@ export default function LiveLocationPage() {
                         <div className="flex items-center justify-between gap-1">
                           <h5 className="font-bold text-xs text-slate-800 truncate">{loc.user?.fullName}</h5>
                           <span
-                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full inline-flex items-center gap-1 shrink-0 ${
-                              loc.isOnline ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
-                            }`}
+                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full inline-flex items-center gap-1 shrink-0 ${loc.isOnline ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
+                              }`}
                           >
                             <span className={`w-1.5 h-1.5 rounded-full ${loc.isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`} />
                             {loc.isOnline ? 'Online' : 'Offline'}
@@ -464,5 +461,5 @@ export default function LiveLocationPage() {
         </div>
       </div>
     </AdminLayout>
-              );
+  );
 }

@@ -38,8 +38,8 @@ export default function CustomInput({
             Icon ? 'pl-9' : ''
           } ${
             error
-              ? 'bg-[#F9E9E9] border border-[#B8484A] text-[#B8484A] focus:ring-1 focus:ring-[#B8484A]/40'
-              : 'bg-white border border-[#E2E8F0] focus:border-[#35C6D4] focus:ring-1 focus:ring-[#35C6D4]/30'
+              ? 'bg-[#F9E9E9] border border-[#B8484A] text-[#B8484A]'
+              : 'bg-white border border-[#E2E8F0] focus:border-[#003D58]'
           } ${className}`}
           {...props}
         />

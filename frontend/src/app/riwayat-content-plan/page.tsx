@@ -163,17 +163,20 @@ export default function ContentPlanHistoryPage() {
     },
     {
       key: 'title',
-      header: 'Judul Konten & Jenis',
+      header: 'Judul Konten',
       render: (item) => (
-        <div className="max-w-[200px] text-left">
+        <div className="max-w-[180px] text-left">
           <p className="font-bold text-slate-800 leading-snug line-clamp-2">{item.title}</p>
-          <div className="flex items-center justify-start gap-1.5 mt-1 -ml-2">
-            <ContentTypeBadge type={item.contentType} />
-          </div>
-          {item.caption && (
-            <p className="text-[11px] text-slate-400 mt-1 line-clamp-1">{item.caption}</p>
-          )}
         </div>
+      ),
+    },
+    {
+      key: 'contentType',
+      header: 'Jenis Konten',
+      render: (item) => (
+        <span className="inline-block bg-slate-100 text-slate-700 font-semibold px-2 py-1 rounded-lg text-[11px] leading-tight whitespace-nowrap">
+          {item.contentType || '-'}
+        </span>
       ),
     },
     {

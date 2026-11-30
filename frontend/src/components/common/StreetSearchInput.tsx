@@ -642,8 +642,8 @@ export default function StreetSearchInput({
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
             className={`w-full h-[40px] pl-10 pr-9 ${error
-              ? 'bg-[#FEF2F2] border border-[#F87171] text-[#B91C1C] focus:ring-1 focus:ring-red-400'
-              : 'bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25'
+              ? 'bg-[#FEF2F2] border border-[#F87171] text-[#B91C1C]'
+              : 'bg-white border border-[#E2E8F0] focus:border-[#003D58]'
               } rounded-xl text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all`}
           />
           <div className="absolute inset-y-0 right-0 pr-3 flex items-center gap-1">

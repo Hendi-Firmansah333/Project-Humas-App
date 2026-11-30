@@ -148,11 +148,11 @@ function normalizePlatformValue(raw?: string): string {
 
 const labelCls = 'block text-[12px] font-[600] leading-[16px] text-[#334155] mb-1.5';
 const inputCls =
-  'w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-[8px] px-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all';
+  'w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#003D58] rounded-[8px] px-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all';
 const selectCls =
-  'w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-[8px] px-3 text-[12px] text-[#334155] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all';
+  'w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#003D58] rounded-[8px] px-3 text-[12px] text-[#334155] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all';
 const textareaCls =
-  'w-full min-h-[70px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-[8px] p-3 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all resize-none';
+  'w-full min-h-[70px] bg-white border border-[#E2E8F0] focus:border-[#003D58] rounded-[8px] p-3 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all resize-none';
 
 interface SuggestInputProps {
   value: string;
@@ -819,23 +819,20 @@ export default function ContentPlanPage() {
     },
     {
       key: 'title',
-      header: 'Judul Konten & Jenis',
+      header: 'Judul Konten',
       render: (item) => (
-        <div className="max-w-[200px] text-left">
+        <div className="max-w-[180px] text-left">
           <p className="font-bold text-slate-800 leading-snug line-clamp-2">{item.title}</p>
-          <div className="flex items-center justify-start gap-1.5 mt-1 -ml-2 flex-wrap">
-            <ContentTypeBadge type={item.contentType} />
-            {item.category && (
-              <span className="inline-flex items-center gap-1 rounded-full px-2 py-[2.5px] bg-amber-50 text-amber-700 text-[10.5px] font-medium leading-none whitespace-nowrap">
-                <Tag className="w-2.5 h-2.5 shrink-0" />
-                {item.category}
-              </span>
-            )}
-          </div>
-          {item.caption && (
-            <p className="text-[11px] text-slate-600 mt-1 line-clamp-1">{item.caption}</p>
-          )}
         </div>
+      ),
+    },
+    {
+      key: 'contentType',
+      header: 'Jenis Konten',
+      render: (item) => (
+        <span className="inline-block bg-slate-100 text-slate-700 font-semibold px-2 py-1 rounded-lg text-[11px] leading-tight whitespace-nowrap">
+          {item.contentType || item.category || '-'}
+        </span>
       ),
     },
     {
@@ -1386,7 +1383,7 @@ export default function ContentPlanPage() {
                             navigator.clipboard?.writeText(selectedItem.caption || '');
                             toast.success('Caption berhasil disalin');
                           }}
-                          className="text-[11px] font-semibold text-[#003D58] hover:text-[#0F766E] px-2 py-0.5 rounded-md hover:bg-slate-100 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[#003D58]/30 focus:outline-none"
+                          className="text-[11px] font-semibold text-[#003D58] hover:text-[#0F766E] px-2 py-0.5 rounded-md hover:bg-slate-100 transition-colors cursor-pointer focus:outline-none"
                         >
                           Salin Caption
                         </button>
@@ -1651,7 +1648,7 @@ export default function ContentPlanPage() {
               value={revisionText}
               onChange={(e) => setRevisionText(e.target.value)}
               placeholder="Jelaskan secara detail bagian visual, caption, atau jadwal yang harus diperbaiki oleh PIC..."
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 py-2.5 px-3.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#003D58]/20 focus:border-[#003D58] transition-all"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 py-2.5 px-3.5 focus:outline-none focus:bg-white focus:border-[#003D58] transition-all"
             />
           </div>
           <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
@@ -1756,21 +1753,6 @@ export default function ContentPlanPage() {
               allowClear={false}
               className="w-full"
             />
-          </div>
-
-          <div>
-            <label className={labelCls}>Link Bahan Mentahan (Opsional)</label>
-            <input
-              type="text"
-              autoComplete="off"
-              value={formData.rawMaterialUrl}
-              onChange={(e) => setFormData({ ...formData, rawMaterialUrl: e.target.value })}
-              placeholder="Contoh: https://drive.google.com/drive/folders/... (aset foto, video, Canva, poster)"
-              className={inputCls}
-            />
-            <p className="text-[11px] text-slate-500 mt-1">
-              Sertakan link bahan mentahan (Google Drive, Canva, dll.) jika ada arahan edit poster, video, atau aset lainnya.
-            </p>
           </div>
 
           <div>
@@ -1894,21 +1876,6 @@ export default function ContentPlanPage() {
               allowClear={false}
               className="w-full"
             />
-          </div>
-
-          <div>
-            <label className={labelCls}>Link Bahan Mentahan (Opsional)</label>
-            <input
-              type="text"
-              autoComplete="off"
-              value={formData.rawMaterialUrl}
-              onChange={(e) => setFormData({ ...formData, rawMaterialUrl: e.target.value })}
-              placeholder="Contoh: https://drive.google.com/drive/folders/... (aset foto, video, Canva, poster)"
-              className={inputCls}
-            />
-            <p className="text-[11px] text-slate-500 mt-1">
-              Sertakan link bahan mentahan (Google Drive, Canva, dll.) jika ada arahan edit poster, video, atau aset lainnya.
-            </p>
           </div>
 
           <div>

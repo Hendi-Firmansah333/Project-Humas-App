@@ -618,6 +618,13 @@ function PersetujuanContent() {
   ];
 
   const categoriesList = [
+    'Dokumentasi',
+    'Publikasi',
+    'Operator',
+    'Liputan',
+    'Desain',
+    'Undangan',
+    'MC',
     'Liputan Eksternal',
     'Liputan Internal',
     'Press Release',
@@ -630,11 +637,11 @@ function PersetujuanContent() {
 
   const labelCls = 'block text-[12px] font-[600] leading-[16px] text-[#334155] mb-1.5';
   const inputCls =
-    'w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#35C6D4] focus:ring-1 focus:ring-[#35C6D4]/30 rounded-[8px] px-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all';
+    'w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#35C6D4] rounded-[8px] px-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all';
   const selectCls =
-    'w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#35C6D4] focus:ring-1 focus:ring-[#35C6D4]/30 rounded-[8px] px-3 text-[12px] text-[#334155] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all cursor-pointer';
+    'w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#35C6D4] rounded-[8px] px-3 text-[12px] text-[#334155] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all cursor-pointer';
   const textareaCls =
-    'w-full min-h-[70px] bg-white border border-[#E2E8F0] focus:border-[#35C6D4] focus:ring-1 focus:ring-[#35C6D4]/30 rounded-[8px] p-3 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all resize-none';
+    'w-full min-h-[70px] bg-white border border-[#E2E8F0] focus:border-[#35C6D4] rounded-[8px] p-3 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all resize-none';
 
   const getTabHeader = () => {
     switch (activeTab) {
@@ -949,7 +956,7 @@ function PersetujuanContent() {
             placeholder="Alasan penolakan..."
             value={rejectReason}
             onChange={(e) => setRejectReason(e.target.value)}
-            className="w-full border border-slate-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-red-500/20 text-xs"
+            className="w-full border border-slate-200 rounded-xl p-3 focus:outline-none text-xs"
           />
           <div className="flex flex-wrap items-center justify-end gap-2.5">
             <CustomButton variant="outline" size="sm" onClick={() => setIsRejectLetterOpen(false)}>Batal</CustomButton>
@@ -1022,7 +1029,7 @@ function PersetujuanContent() {
                     value={assignForm.title}
                     onChange={(e) => setAssignForm({ ...assignForm, title: e.target.value })}
                     placeholder="Contoh: Liputan Kunjungan Kerja Pimpinan..."
-                    className="w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all"
+                    className="w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all"
                   />
                 </div>
 
@@ -1041,7 +1048,7 @@ function PersetujuanContent() {
                         onFocus={() => setShowAssignCatSuggestions(true)}
                         onBlur={() => setTimeout(() => setShowAssignCatSuggestions(false), 200)}
                         placeholder="Pilih / Ketik Kategori"
-                        className="w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all"
+                        className="w-full h-[40px] bg-white border border-[#E2E8F0] focus:border-[#003D58] rounded-xl px-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all"
                       />
                       {showAssignCatSuggestions && categoriesList.length > 0 && (
                         <div className="absolute z-50 w-full mt-1 bg-white border border-[#E2E8F0] rounded-xl shadow-lg max-h-40 overflow-y-auto">
@@ -1122,7 +1129,7 @@ function PersetujuanContent() {
                     placeholder="Tuliskan detail instruksi atau kebutuhan perlengkapan..."
                     value={assignForm.description}
                     onChange={(e) => setAssignForm({ ...assignForm, description: e.target.value })}
-                    className="w-full min-h-[84px] bg-white border border-[#E2E8F0] focus:border-[#003D58] focus:ring-1 focus:ring-[#003D58]/25 rounded-xl p-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all resize-none"
+                    className="w-full min-h-[84px] bg-white border border-[#E2E8F0] focus:border-[#003D58] rounded-xl p-3.5 text-[12px] text-[#1E293B] placeholder:text-slate-400 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:outline-none transition-all resize-none"
                   />
                 </div>
               </div>
@@ -1204,7 +1211,7 @@ function PersetujuanContent() {
                       placeholder="Cari nama alat, kode (EQ-...), kategori..."
                       value={equipmentSearch}
                       onChange={(e) => setEquipmentSearch(e.target.value)}
-                      className="w-full h-[38px] pl-9 pr-8 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#003D58] focus:border-[#003D58] placeholder:text-slate-400 transition-all"
+                      className="w-full h-[38px] pl-9 pr-8 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-[#003D58] placeholder:text-slate-400 transition-all"
                     />
                     {equipmentSearch && (
                       <button
@@ -1336,7 +1343,7 @@ function PersetujuanContent() {
                                         { equipmentId: eq.id, quantity: q },
                                       ]);
                                     }}
-                                    className="w-12 text-center text-xs font-bold border border-slate-200 rounded py-0.5 focus:outline-none focus:ring-1 focus:ring-[#003D58]"
+                                    className="w-12 text-center text-xs font-bold border border-slate-200 rounded py-0.5 focus:outline-none"
                                   />
                                 </div>
                               )}
@@ -1678,7 +1685,7 @@ function PersetujuanContent() {
             placeholder="Catatan perbaikan..."
             value={revisionNotes}
             onChange={(e) => setRevisionNotes(e.target.value)}
-            className="w-full border border-slate-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-amber-500/20 text-xs"
+            className="w-full border border-slate-200 rounded-xl p-3 focus:outline-none text-xs"
           />
           <div className="flex flex-wrap items-center justify-end gap-2.5">
             <CustomButton variant="outline" size="sm" onClick={() => setIsRevisionOpen(false)}>Batal</CustomButton>
@@ -1850,7 +1857,7 @@ function PersetujuanContent() {
             placeholder="Catatan instruksi revisi..."
             value={contentRevisionNotes}
             onChange={(e) => setContentRevisionNotes(e.target.value)}
-            className="w-full border border-slate-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-amber-500/20 text-xs"
+            className="w-full border border-slate-200 rounded-xl p-3 focus:outline-none text-xs"
           />
           <div className="flex flex-wrap items-center justify-end gap-2.5">
             <CustomButton variant="outline" size="sm" onClick={() => setIsContentRevisionOpen(false)}>Batal</CustomButton>

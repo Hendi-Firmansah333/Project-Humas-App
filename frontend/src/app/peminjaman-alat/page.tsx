@@ -68,9 +68,9 @@ const RETURN_CONDITION_OPTIONS = [
 
 const labelCls = 'block text-[12px] font-[600] leading-[16px] text-[#334155] mb-1.5';
 const inputCls =
-  'w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#0D9488] focus:ring-1 focus:ring-[#0D9488]/25 rounded-[8px] px-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all';
+  'w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#0D9488] rounded-[8px] px-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all';
 const textareaCls =
-  'w-full min-h-[70px] bg-white border border-[#E2E8F0] focus:border-[#0D9488] focus:ring-1 focus:ring-[#0D9488]/25 rounded-[8px] p-3 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all resize-none';
+  'w-full min-h-[70px] bg-white border border-[#E2E8F0] focus:border-[#0D9488] rounded-[8px] p-3 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all resize-none';
 
 interface EquipmentFormProps {
   onSubmit: (e: React.FormEvent) => void;
@@ -229,6 +229,7 @@ export default function PeminjamanAlatPage() {
   const [isEqCreateOpen, setIsEqCreateOpen] = useState(false);
   const [isEqEditOpen, setIsEqEditOpen] = useState(false);
   const [isEqDeleteOpen, setIsEqDeleteOpen] = useState(false);
+  const [isUsageModalOpen, setIsUsageModalOpen] = useState(false);
   const [selectedEquipment, setSelectedEquipment] = useState<EquipmentWithStock | null>(null);
   const [eqForm, setEqForm] = useState({
     name: '', code: '', category: 'Kamera & Audio', brand: '', serialNumber: '',
@@ -516,16 +517,6 @@ export default function PeminjamanAlatPage() {
             <span className="text-[11px] text-slate-500 font-mono bg-slate-100 px-1.5 py-0.5 rounded">{item.code}</span>
             {(item as any).brand && <span className="text-[11px] text-slate-400">{(item as any).brand}</span>}
           </div>
-          {(item as any).activeAllocations && (item as any).activeAllocations.length > 0 && (
-            <div className="mt-1.5 space-y-1">
-              {(item as any).activeAllocations.map((alloc: any, idx: number) => (
-                <div key={idx} className="text-[10px] bg-sky-50 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-md flex items-center gap-1">
-                  <span className="font-bold">Kegiatan:</span>
-                  <span className="truncate max-w-[200px]">{alloc.activityTitle} ({alloc.quantity} unit • PIC: {alloc.picName})</span>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
       ),
     },
@@ -574,12 +565,39 @@ export default function PeminjamanAlatPage() {
     { key: 'storage', header: 'Lokasi Simpan', render: (item) => <span className="text-xs text-slate-500">{item.storage ?? '-'}</span> },
     {
       key: 'action', header: 'Aksi',
-      render: (item) => isAdmin ? (
-        <div className="flex items-center gap-1.5 justify-end">
-          <button onClick={() => handleOpenEditEq(item)} className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 cursor-pointer" title="Edit"><Edit className="w-4 h-4" /></button>
-          <button onClick={() => { setSelectedEquipment(item); setIsEqDeleteOpen(true); }} className="p-1.5 rounded-lg border border-red-200 hover:bg-red-50 text-red-600 cursor-pointer" title="Hapus"><Trash2 className="w-4 h-4" /></button>
-        </div>
-      ) : null,
+      render: (item) => {
+        const usageCount = ((item as any).activeAllocations?.length || 0);
+        return (
+          <div className="flex items-center gap-1.5 justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedEquipment(item);
+                setIsUsageModalOpen(true);
+              }}
+              className={`relative p-1.5 rounded-lg border transition-colors cursor-pointer ${
+                usageCount > 0 || item.borrowed > 0
+                  ? 'border-sky-200 bg-sky-50 hover:bg-sky-100 text-[#003D58]'
+                  : 'border-slate-200 hover:bg-slate-50 text-slate-500'
+              }`}
+              title={usageCount > 0 ? `Sedang dipakai di ${usageCount} kegiatan — klik untuk cek` : 'Cek Penggunaan Alat'}
+            >
+              <Eye className="w-4 h-4" />
+              {usageCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#003D58] text-white text-[9px] font-bold flex items-center justify-center leading-none">
+                  {usageCount}
+                </span>
+              )}
+            </button>
+            {isAdmin && (
+              <>
+                <button onClick={() => handleOpenEditEq(item)} className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 cursor-pointer" title="Edit"><Edit className="w-4 h-4" /></button>
+                <button onClick={() => { setSelectedEquipment(item); setIsEqDeleteOpen(true); }} className="p-1.5 rounded-lg border border-red-200 hover:bg-red-50 text-red-600 cursor-pointer" title="Hapus"><Trash2 className="w-4 h-4" /></button>
+              </>
+            )}
+          </div>
+        );
+      },
       className: 'text-right',
     },
   ];
@@ -955,6 +973,104 @@ export default function PeminjamanAlatPage() {
             </div>
           </div>
         )}
+      </CustomModal>
+
+      {/* ── MODAL: CEK PENGGUNAAN ALAT ─────────────────────────────────────── */}
+      <CustomModal
+        isOpen={isUsageModalOpen}
+        onClose={() => setIsUsageModalOpen(false)}
+        title={`Penggunaan Alat: ${selectedEquipment?.name ?? ''}`}
+        subtitle={selectedEquipment ? `Kode: ${selectedEquipment.code} • Digunakan: ${selectedEquipment.borrowed} / ${selectedEquipment.total} unit` : undefined}
+        maxWidth="md"
+      >
+        {selectedEquipment && (() => {
+          const allocs: any[] = (selectedEquipment as any).activeAllocations || [];
+          const activeLoansForEq = loans.filter(
+            (l) =>
+              String(l.status) !== 'KEMBALI' &&
+              String(l.status) !== 'DIKEMBALIKAN' &&
+              l.items?.some((it) => it.equipmentId === selectedEquipment.id && (it.quantity - (it.returnedQuantity || 0)) > 0)
+          );
+          const hasAny = allocs.length > 0 || activeLoansForEq.length > 0;
+
+          return (
+            <div className="space-y-4 text-xs">
+              {!hasAny ? (
+                <div className="py-8 text-center rounded-xl bg-slate-50 border border-dashed border-slate-200 text-slate-500">
+                  <Package className="w-7 h-7 mx-auto mb-2 text-slate-300" />
+                  <p className="font-semibold text-slate-700">Alat sedang tidak digunakan</p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    Seluruh unit yang tersedia ({selectedEquipment.available} unit) berada di {selectedEquipment.storage || 'gudang inventaris'}.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  {allocs.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        Dipakai di Kegiatan ({allocs.length})
+                      </p>
+                      <div className="space-y-2">
+                        {allocs.map((alloc: any, idx: number) => (
+                          <div
+                            key={idx}
+                            className="p-3 rounded-xl bg-sky-50/70 border border-sky-200/80 flex items-start justify-between gap-3"
+                          >
+                            <div className="min-w-0">
+                              <p className="font-bold text-slate-800 text-xs leading-snug">{alloc.activityTitle}</p>
+                              <p className="text-[11px] text-slate-500 mt-1">
+                                PIC: <span className="font-semibold text-slate-700">{alloc.picName || '-'}</span>
+                              </p>
+                            </div>
+                            <span className="px-2 py-0.5 rounded-full bg-[#003D58] text-white text-[10px] font-bold whitespace-nowrap shrink-0">
+                              {alloc.quantity} unit
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {activeLoansForEq.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        Peminjaman Aktif ({activeLoansForEq.length})
+                      </p>
+                      <div className="space-y-2">
+                        {activeLoansForEq.map((loan) => {
+                          const eqItem = loan.items?.find((it) => it.equipmentId === selectedEquipment.id);
+                          const qty = eqItem ? eqItem.quantity - (eqItem.returnedQuantity || 0) : 0;
+                          return (
+                            <div
+                              key={loan.id}
+                              className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 flex items-start justify-between gap-3"
+                            >
+                              <div className="min-w-0">
+                                <p className="font-bold text-slate-800 text-xs">{loan.borrowerName}</p>
+                                <p className="text-[11px] text-slate-500 mt-0.5">
+                                  Keperluan: {loan.purpose || '-'} • Kembali: {formatDateID(loan.returnDate.split('T')[0])}
+                                </p>
+                              </div>
+                              <span className="px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-bold whitespace-nowrap shrink-0">
+                                {qty} unit
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+
+              <div className="flex justify-end pt-3 border-t border-slate-100">
+                <CustomButton variant="primary" size="sm" onClick={() => setIsUsageModalOpen(false)}>
+                  Tutup
+                </CustomButton>
+              </div>
+            </div>
+          );
+        })()}
       </CustomModal>
 
       {/* ── MODAL: HAPUS CATATAN PEMINJAMAN ─────────────────────────────────── */}

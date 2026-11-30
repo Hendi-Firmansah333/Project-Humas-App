@@ -2051,7 +2051,7 @@ export default function ReportPage() {
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Cari kata kunci..."
-                      className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#003D58]/20 focus:border-[#003D58] transition-all font-medium"
+                      className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-[#003D58] transition-all font-medium"
                     />
                   </div>
                 </div>

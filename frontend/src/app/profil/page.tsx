@@ -302,22 +302,6 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* Quick Stats Grid */}
-          <div className="w-full grid grid-cols-3 gap-2 pt-4 border-t border-slate-100">
-            <div className="p-2.5 rounded-xl bg-slate-50 text-center">
-              <p className="text-sm font-extrabold text-slate-800">{stats.activities}</p>
-              <p className="text-[10px] font-medium text-slate-400 mt-0.5">Liputan</p>
-            </div>
-            <div className="p-2.5 rounded-xl bg-slate-50 text-center">
-              <p className="text-sm font-extrabold text-teal-600">{stats.contentPlans}</p>
-              <p className="text-[10px] font-medium text-slate-400 mt-0.5">Publikasi</p>
-            </div>
-            <div className="p-2.5 rounded-xl bg-slate-50 text-center">
-              <p className="text-sm font-extrabold text-slate-800">{stats.loans}</p>
-              <p className="text-[10px] font-medium text-slate-400 mt-0.5">Peminjaman</p>
-            </div>
-          </div>
-
           {/* Institutional Info */}
           <div className="w-full space-y-2.5 pt-3 border-t border-slate-100 text-left text-xs text-slate-600">
             <div className="flex items-center gap-2.5">
@@ -364,7 +348,7 @@ export default function ProfilePage() {
                     required
                     value={profileData.fullName}
                     onChange={(e) => setProfileData({ ...profileData, fullName: e.target.value })}
-                    className="w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#0D9488] focus:ring-1 focus:ring-[#0D9488]/25 rounded-[8px] px-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all"
+                    className="w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#0D9488] rounded-[8px] px-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all"
                   />
                 </div>
                 <div>
@@ -374,7 +358,7 @@ export default function ProfilePage() {
                     required
                     value={profileData.username}
                     onChange={(e) => setProfileData({ ...profileData, username: e.target.value })}
-                    className="w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#0D9488] focus:ring-1 focus:ring-[#0D9488]/25 rounded-[8px] px-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all"
+                    className="w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#0D9488] rounded-[8px] px-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all"
                   />
                 </div>
               </div>
@@ -387,7 +371,7 @@ export default function ProfilePage() {
                     required
                     value={profileData.email}
                     onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
-                    className="w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#0D9488] focus:ring-1 focus:ring-[#0D9488]/25 rounded-[8px] px-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all"
+                    className="w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#0D9488] rounded-[8px] px-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all"
                   />
                 </div>
                 <div>
@@ -396,7 +380,7 @@ export default function ProfilePage() {
                     type="text"
                     value={profileData.phone}
                     onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
-                    className="w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#0D9488] focus:ring-1 focus:ring-[#0D9488]/25 rounded-[8px] px-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all"
+                    className="w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#0D9488] rounded-[8px] px-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all"
                   />
                 </div>
               </div>
@@ -451,7 +435,7 @@ export default function ProfilePage() {
                     value={passwordForm.currentPassword}
                     onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
                     placeholder="Masukkan kata sandi lama Anda..."
-                    className="w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#0D9488] focus:ring-1 focus:ring-[#0D9488]/25 rounded-[8px] pl-9 pr-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all"
+                    className="w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#0D9488] rounded-[8px] pl-9 pr-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all"
                   />
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
                 </div>
@@ -466,7 +450,7 @@ export default function ProfilePage() {
                       value={passwordForm.newPassword}
                       onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
                       placeholder="Minimal 8 karakter"
-                      className="w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#0D9488] focus:ring-1 focus:ring-[#0D9488]/25 rounded-[8px] pl-9 pr-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all"
+                      className="w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#0D9488] rounded-[8px] pl-9 pr-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all"
                     />
                     <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
                   </div>
@@ -479,7 +463,7 @@ export default function ProfilePage() {
                       value={passwordForm.confirmPassword}
                       onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
                       placeholder="Ulangi kata sandi baru"
-                      className="w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#0D9488] focus:ring-1 focus:ring-[#0D9488]/25 rounded-[8px] pl-9 pr-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all"
+                      className="w-full h-[36px] bg-white border border-[#E2E8F0] focus:border-[#0D9488] rounded-[8px] pl-9 pr-3.5 text-[12px] text-[#334155] placeholder:text-[#CBD5E1] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none transition-all"
                     />
                     <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
                   </div>

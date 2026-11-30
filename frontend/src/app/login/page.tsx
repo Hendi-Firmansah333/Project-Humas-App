@@ -373,10 +373,10 @@ export default function LoginPage() {
                     }
                   }}
                   placeholder="Masukkan username Anda"
-                  className={`block w-full h-[46px] rounded-[14px] border bg-[#FBFDFD] py-3 pl-11 pr-4 text-[14px] text-[#34525A] placeholder:text-[#A6B6B9] shadow-[0px_4px_12px_rgba(22,76,85,0.03)] focus:bg-white focus:ring-1 focus:outline-none transition-all ${
+                  className={`block w-full h-[46px] rounded-[14px] border bg-[#FBFDFD] py-3 pl-11 pr-4 text-[14px] text-[#34525A] placeholder:text-[#A6B6B9] shadow-[0px_4px_12px_rgba(22,76,85,0.03)] focus:bg-white focus:outline-none transition-all ${
                     fieldErrors.username
-                      ? 'border-red-400 focus:border-red-500 focus:ring-red-400/25'
-                      : 'border-[#DCE8E9] focus:border-[#35C6D4] focus:ring-[#35C6D4]/30'
+                      ? 'border-red-400 focus:border-red-500'
+                      : 'border-[#DCE8E9] focus:border-[#35C6D4]'
                   }`}
                   style={{ fontFamily: "'Poppins', sans-serif" }}
                 />
@@ -419,10 +419,10 @@ export default function LoginPage() {
                     }
                   }}
                   placeholder="Masukkan kata sandi"
-                  className={`block w-full h-[46px] rounded-[14px] border bg-[#FBFDFD] py-3 pl-11 pr-11 text-[14px] text-[#34525A] placeholder:text-[#A6B6B9] shadow-[0px_4px_12px_rgba(22,76,85,0.03)] focus:bg-white focus:ring-1 focus:outline-none transition-all ${
+                  className={`block w-full h-[46px] rounded-[14px] border bg-[#FBFDFD] py-3 pl-11 pr-11 text-[14px] text-[#34525A] placeholder:text-[#A6B6B9] shadow-[0px_4px_12px_rgba(22,76,85,0.03)] focus:bg-white focus:outline-none transition-all ${
                     fieldErrors.password
-                      ? 'border-red-400 focus:border-red-500 focus:ring-red-400/25'
-                      : 'border-[#DCE8E9] focus:border-[#35C6D4] focus:ring-[#35C6D4]/30'
+                      ? 'border-red-400 focus:border-red-500'
+                      : 'border-[#DCE8E9] focus:border-[#35C6D4]'
                   }`}
                   style={{ fontFamily: "'Poppins', sans-serif" }}
                 />
@@ -453,7 +453,7 @@ export default function LoginPage() {
                   type="checkbox"
                   checked={remember}
                   onChange={(e) => setRemember(e.target.checked)}
-                  className="w-4 h-4 rounded-[4px] border border-[#003D58] text-[#003D58] focus:ring-[#003D58]/20 cursor-pointer accent-[#003D58]"
+                  className="w-4 h-4 rounded-[4px] border border-[#003D58] text-[#003D58] cursor-pointer accent-[#003D58]"
                 />
                 <span
                   className="font-medium text-[12px] leading-[16px] text-[#668087]"

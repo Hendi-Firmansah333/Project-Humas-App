@@ -90,12 +90,15 @@ export default function DashboardPage() {
   const handleRefreshLocations = async () => {
     if (refreshingLocations) return;
     setRefreshingLocations(true);
+    setMapCenter([...POLINELA_CAMPUS_CENTER]);
+    setMapZoom(16);
+    setRecenterTrigger((c) => c + 1);
     try {
       const locs = await locationService.getAll();
       if (Array.isArray(locs)) {
         setLocations(locs.filter((l: any) => l.user?.role === 'USER'));
       }
-      toast.success('Live location personel diperbarui.');
+      toast.success('Live location personel diperbarui & peta dipusatkan ulang.');
     } catch {
       toast.error('Gagal memperbarui live location personel.');
     } finally {
@@ -389,7 +392,7 @@ export default function DashboardPage() {
                 type="button"
                 onClick={() => {
                   if (typeof document !== 'undefined' && !document.fullscreenElement) {
-                    document.documentElement.requestFullscreen().catch(() => {});
+                    document.documentElement.requestFullscreen().catch(() => { });
                   }
                   window.dispatchEvent(new CustomEvent('prima:open-tv-display'));
                 }}
@@ -655,8 +658,8 @@ export default function DashboardPage() {
                     disabled={agendaLoading}
                     onClick={() => handleAgendaPeriodChange(opt.key as '3m' | '6m' | 'year' | 'all')}
                     className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-all cursor-pointer ${agendaPeriod === opt.key
-                        ? 'bg-white text-[#003D58] shadow-2xs'
-                        : 'text-slate-500 hover:text-slate-800'
+                      ? 'bg-white text-[#003D58] shadow-2xs'
+                      : 'text-slate-500 hover:text-slate-800'
                       }`}
                   >
                     {opt.label}
@@ -788,11 +791,10 @@ export default function DashboardPage() {
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                      (stats.overdueLoans ?? 0) > 0
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${(stats.overdueLoans ?? 0) > 0
                         ? 'bg-rose-50 text-rose-600'
                         : 'bg-sky-50 text-[#003D58]'
-                    }`}
+                      }`}
                   >
                     <Camera className="w-4 h-4" />
                   </div>
@@ -808,11 +810,10 @@ export default function DashboardPage() {
                   </div>
                 </div>
                 <span
-                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
-                    (stats.overdueLoans ?? 0) > 0
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${(stats.overdueLoans ?? 0) > 0
                       ? 'bg-rose-100 text-rose-700'
                       : 'bg-sky-100 text-[#003D58]'
-                  }`}
+                    }`}
                 >
                   {(stats.overdueLoans ?? 0) > 0
                     ? `${stats.overdueLoans} Terlambat`
@@ -892,7 +893,7 @@ export default function DashboardPage() {
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-sm font-bold text-[#0F172A] leading-snug font-['Poppins']">
-                  Trend Operasional (6 Bulan Terakhir)
+                  Grafik Operasional (6 Bulan Terakhir)
                 </h2>
                 <p className="text-[11px] text-[#64748B] mt-0.5 font-['Poppins']">
                   Grafik jumlah kegiatan dan content plan per bulan
