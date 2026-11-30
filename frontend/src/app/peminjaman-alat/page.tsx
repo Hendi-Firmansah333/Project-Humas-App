@@ -521,7 +521,7 @@ export default function PeminjamanAlatPage() {
               {(item as any).activeAllocations.map((alloc: any, idx: number) => (
                 <div key={idx} className="text-[10px] bg-sky-50 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-md flex items-center gap-1">
                   <span className="font-bold">Kegiatan:</span>
-                  <span className="truncate max-w-xs">{alloc.activityTitle} ({alloc.quantity} unit • PIC: {alloc.picName})</span>
+                  <span className="truncate max-w-[200px]">{alloc.activityTitle} ({alloc.quantity} unit • PIC: {alloc.picName})</span>
                 </div>
               ))}
             </div>
@@ -697,7 +697,7 @@ export default function PeminjamanAlatPage() {
                 </CustomButton>
               )}
             </div>
-            <DataTable columns={eqColumns} data={filteredEquipment} emptyMessage="Belum ada data inventaris peralatan." />
+            <DataTable compact columns={eqColumns} data={filteredEquipment} emptyMessage="Belum ada data inventaris peralatan." />
           </div>
         )}
 
@@ -720,7 +720,7 @@ export default function PeminjamanAlatPage() {
                 Catat Peminjaman
               </CustomButton>
             </div>
-            <DataTable columns={loanColumns} data={filteredLoans} emptyMessage="Tidak ada peminjaman aktif saat ini." />
+            <DataTable compact columns={loanColumns} data={filteredLoans} emptyMessage="Tidak ada peminjaman aktif saat ini." />
           </div>
         )}
 

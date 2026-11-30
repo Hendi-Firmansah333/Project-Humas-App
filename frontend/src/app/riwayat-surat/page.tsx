@@ -172,7 +172,7 @@ export default function RiwayatSuratPage() {
       key: 'subject',
       header: 'Perihal Surat',
       render: (item) => (
-        <span className="text-slate-700 text-xs font-medium truncate max-w-[200px] block" title={item.subject}>
+        <span className="text-slate-700 text-xs font-medium truncate max-w-[165px] block" title={item.subject}>
           {item.subject}
         </span>
       ),
@@ -211,7 +211,7 @@ export default function RiwayatSuratPage() {
               <Link
                 key={act.id}
                 href={`/kegiatan/${act.id}`}
-                className="text-[11px] font-semibold text-[#003D58] hover:text-[#002f44] hover:underline flex items-center gap-1 truncate max-w-[180px]"
+                className="text-[11px] font-semibold text-[#003D58] hover:text-[#002f44] hover:underline flex items-center gap-1 truncate max-w-[145px]"
                 title={act.title}
               >
                 <CalendarCheck2 className="w-3 h-3 shrink-0 text-[#35C6D4]" />
@@ -351,6 +351,7 @@ export default function RiwayatSuratPage() {
         {/* Main Table Card */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <DataTable
+            compact
             columns={columns}
             data={paginatedLetters}
             emptyMessage="Belum ada arsip riwayat surat masuk yang tersimpan. Surat yang telah disetujui akan otomatis tampil di sini."

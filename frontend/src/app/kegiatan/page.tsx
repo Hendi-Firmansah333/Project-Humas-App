@@ -450,7 +450,7 @@ export default function ActivityManagementPage() {
       key: 'title',
       header: 'Judul Kegiatan',
       render: (item) => (
-        <div className="max-w-[260px] sm:max-w-xs min-w-[180px]">
+        <div className="max-w-[200px] min-w-[150px]">
           <p className="font-bold text-slate-800 leading-snug line-clamp-2">{item.title}</p>
           <div className="flex flex-wrap items-center gap-1.5 mt-1">
             {item.surat ? (
@@ -483,7 +483,7 @@ export default function ActivityManagementPage() {
       key: 'category',
       header: 'Kategori',
       render: (item) => (
-        <span className="bg-slate-100 text-slate-700 font-semibold px-2.5 py-1 rounded-lg text-xs whitespace-nowrap">
+        <span className="inline-block bg-slate-100 text-slate-700 font-semibold px-2 py-1 rounded-lg text-[11px] leading-tight max-w-[110px]">
           {item.category}
         </span>
       ),
@@ -504,7 +504,7 @@ export default function ActivityManagementPage() {
       key: 'location',
       header: 'Lokasi',
       render: (item) => (
-        <div className="flex items-center gap-1.5 text-xs text-slate-600 max-w-xs">
+        <div className="flex items-center gap-1.5 text-xs text-slate-600 max-w-[150px]" title={item.location}>
           <MapPin className="w-3.5 h-3.5 text-[#003D58] shrink-0" />
           <span className="truncate">{item.location}</span>
         </div>
@@ -518,7 +518,7 @@ export default function ActivityManagementPage() {
           <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-800 font-bold text-xs flex items-center justify-center shrink-0">
             {item.pic.fullName.substring(0, 2).toUpperCase()}
           </div>
-          <span className="font-medium text-slate-700 text-xs">{item.pic.fullName}</span>
+          <span className="font-medium text-slate-700 text-xs truncate max-w-[90px]" title={item.pic.fullName}>{item.pic.fullName}</span>
         </div>
       ),
     },
@@ -626,6 +626,7 @@ export default function ActivityManagementPage() {
         {/* Table */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
           <DataTable
+            compact
             columns={columns}
             data={paginatedActivities}
             emptyMessage="Tidak ada kegiatan yang cocok dengan kriteria pencarian Anda."

@@ -433,7 +433,7 @@ function PersetujuanContent() {
       key: 'subject',
       header: 'Perihal',
       render: (item) => (
-        <span className="text-slate-700 text-xs font-semibold truncate max-w-xs block" title={item.subject}>
+        <span className="text-slate-700 text-xs font-semibold truncate max-w-[220px] block" title={item.subject}>
           {item.subject}
         </span>
       ),
@@ -485,7 +485,7 @@ function PersetujuanContent() {
       key: 'subject',
       header: 'Perihal Surat',
       render: (item) => (
-        <span className="text-slate-700 text-xs font-semibold truncate max-w-xs block" title={item.subject}>
+        <span className="text-slate-700 text-xs font-semibold truncate max-w-[220px] block" title={item.subject}>
           {item.subject}
         </span>
       ),

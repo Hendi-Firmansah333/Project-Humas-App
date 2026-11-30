@@ -114,7 +114,7 @@ export default function ActivityHistoryPage() {
       key: 'title',
       header: 'Nama Kegiatan',
       render: (item) => (
-        <div className="max-w-xs">
+        <div className="max-w-[240px]">
           <p className="font-bold text-slate-800 leading-snug">{item.title}</p>
           <p className="text-[11px] text-slate-400 mt-0.5">{item.category}</p>
         </div>
