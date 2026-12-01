@@ -233,7 +233,7 @@ export const loanService = {
     const res = await api.get('/equipment-loans/availability', { params });
     return res.data;
   },
-  getEquipment: async (params?: { search?: string; includeInactive?: boolean }) => {
+  getEquipment: async (params?: { search?: string; category?: string; condition?: string; usageStatus?: string; includeInactive?: boolean }) => {
     const res = await api.get('/equipment-loans/equipment', { params });
     return res.data;
   },

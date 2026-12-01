@@ -231,18 +231,42 @@ export class EquipmentLoansService {
     });
   }
 
+  private resolveEquipmentUsageStatus(item: { available: number; borrowed: number; broken: number }) {
+    if (item.available > 0 && item.borrowed === 0) return 'TERSEDIA';
+    if (item.borrowed > 0 && item.available > 0) return 'SEBAGIAN_DIGUNAKAN';
+    if (item.borrowed > 0 && item.available === 0) return 'SEDANG_DIGUNAKAN';
+    if (item.broken > 0 && item.available === 0) return 'RUSAK_TIDAK_TERSEDIA';
+    return 'NONAKTIF';
+  }
+
   // ── List all equipment with stock status ─────────────────────────────
-  async findAllEquipment(search?: string, includeInactive = false) {
+  async findAllEquipment(
+    search?: string,
+    includeInactive = false,
+    filters?: { category?: string; condition?: string; usageStatus?: string },
+  ) {
+    const trimmedSearch = search?.trim();
+    const conditionFilter = (() => {
+      const cond = filters?.condition?.trim().toUpperCase();
+      if (!cond) return {};
+      if (cond === 'RUSAK') return { condition: { in: ['RUSAK_RINGAN', 'RUSAK_BERAT'] } };
+      return { condition: cond };
+    })();
+
     const equipmentList = await this.prisma.equipment.findMany({
       where: {
         deletedAt: null,
         ...(includeInactive ? {} : { status: 'AKTIF' }),
-        ...(search
+        ...(filters?.category ? { category: filters.category } : {}),
+        ...conditionFilter,
+        ...(trimmedSearch
           ? {
               OR: [
-                { name: { contains: search, mode: 'insensitive' } },
-                { code: { contains: search, mode: 'insensitive' } },
-                { category: { contains: search, mode: 'insensitive' } },
+                { name: { contains: trimmedSearch, mode: 'insensitive' } },
+                { code: { contains: trimmedSearch, mode: 'insensitive' } },
+                { category: { contains: trimmedSearch, mode: 'insensitive' } },
+                { brand: { contains: trimmedSearch, mode: 'insensitive' } },
+                { serialNumber: { contains: trimmedSearch, mode: 'insensitive' } },
               ],
             }
           : {}),
@@ -250,13 +274,21 @@ export class EquipmentLoansService {
       orderBy: [{ category: 'asc' }, { name: 'asc' }],
     });
 
-    return Promise.all(
+    const enriched = await Promise.all(
       equipmentList.map(async (eq) => {
         const stock = await this.getAvailableStock(eq.id);
         const activeAllocations = await this.getActiveAllocations(eq.id);
-        return { ...eq, ...stock, activeAllocations };
+        const usageStatus = this.resolveEquipmentUsageStatus(stock);
+        return { ...eq, ...stock, usageStatus, activeAllocations };
       }),
     );
+
+    if (filters?.usageStatus) {
+      const targetUsage = filters.usageStatus.trim().toUpperCase();
+      return enriched.filter((item) => item.usageStatus === targetUsage);
+    }
+
+    return enriched;
   }
 
   // ── Find one equipment ──────────────────────────────────────────────
@@ -491,11 +523,15 @@ export class EquipmentLoansService {
       where.userId = options.userId;
     }
 
-    if (options?.search) {
+    const trimmedSearch = options?.search?.trim();
+    if (trimmedSearch) {
       where.OR = [
-        { borrowerName: { contains: options.search, mode: 'insensitive' as const } },
-        { borrowerPhone: { contains: options.search, mode: 'insensitive' as const } },
-        { items: { some: { equipment: { name: { contains: options.search, mode: 'insensitive' as const } } } } },
+        { borrowerName: { contains: trimmedSearch, mode: 'insensitive' as const } },
+        { borrowerPhone: { contains: trimmedSearch, mode: 'insensitive' as const } },
+        { purpose: { contains: trimmedSearch, mode: 'insensitive' as const } },
+        { activity: { title: { contains: trimmedSearch, mode: 'insensitive' as const } } },
+        { items: { some: { equipment: { name: { contains: trimmedSearch, mode: 'insensitive' as const } } } } },
+        { items: { some: { equipment: { code: { contains: trimmedSearch, mode: 'insensitive' as const } } } } },
       ];
     }
 

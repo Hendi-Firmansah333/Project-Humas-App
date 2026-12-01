@@ -54,12 +54,22 @@ export class EquipmentLoansController {
   @Get('equipment')
   @ApiOperation({ summary: 'Daftar inventaris peralatan beserta stok tersedia' })
   @ApiQuery({ name: 'search', required: false })
+  @ApiQuery({ name: 'category', required: false })
+  @ApiQuery({ name: 'condition', required: false })
+  @ApiQuery({ name: 'usageStatus', required: false })
   @ApiQuery({ name: 'includeInactive', required: false })
   findAllEquipment(
     @Query('search') search?: string,
+    @Query('category') category?: string,
+    @Query('condition') condition?: string,
+    @Query('usageStatus') usageStatus?: string,
     @Query('includeInactive') includeInactive?: string,
   ) {
-    return this.equipmentLoansService.findAllEquipment(search, includeInactive === 'true');
+    return this.equipmentLoansService.findAllEquipment(search, includeInactive === 'true', {
+      category,
+      condition,
+      usageStatus,
+    });
   }
 
   @Get('equipment/:id/stock')

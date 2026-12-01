@@ -25,7 +25,37 @@ export class IncomingLettersService {
     private pushService: PushNotificationService,
   ) {}
 
+  private validateLetterDatesAndTimes(params: {
+    letterDate?: Date | string | null;
+    receivedDate?: Date | string | null;
+    startTime?: string | null;
+    endTime?: string | null;
+  }) {
+    if (params.letterDate && params.receivedDate) {
+      const letterDay = new Date(params.letterDate).toISOString().split('T')[0];
+      const receivedDay = new Date(params.receivedDate).toISOString().split('T')[0];
+      if (receivedDay < letterDay) {
+        throw new BadRequestException(
+          'Tanggal diterima tidak boleh lebih awal dari tanggal terbit surat.',
+        );
+      }
+    }
+
+    if (params.startTime && params.endTime && params.endTime <= params.startTime) {
+      throw new BadRequestException(
+        'Jam selesai kegiatan tidak boleh lebih awal atau sama dengan jam mulai.',
+      );
+    }
+  }
+
   async create(userId: number, dto: CreateLetterDto) {
+    this.validateLetterDatesAndTimes({
+      letterDate: dto.letterDate,
+      receivedDate: dto.receivedDate,
+      startTime: dto.startTime,
+      endTime: dto.endTime,
+    });
+
     const letter = await this.prisma.incomingLetter.create({
       data: {
         letterNumber: dto.letterNumber,
@@ -139,7 +169,19 @@ export class IncomingLettersService {
   }
 
   async update(id: number, userId: number, dto: UpdateLetterDto) {
-    await this.findOne(id);
+    const existing = await this.findOne(id);
+
+    const effectiveLetterDate = dto.letterDate ?? existing.letterDate;
+    const effectiveReceivedDate = dto.receivedDate ?? existing.receivedDate;
+    const effectiveStartTime = dto.startTime !== undefined ? dto.startTime : existing.startTime;
+    const effectiveEndTime = dto.endTime !== undefined ? dto.endTime : existing.endTime;
+
+    this.validateLetterDatesAndTimes({
+      letterDate: effectiveLetterDate,
+      receivedDate: effectiveReceivedDate,
+      startTime: effectiveStartTime,
+      endTime: effectiveEndTime,
+    });
 
     const updated = await this.prisma.incomingLetter.update({
       where: { id },
@@ -151,13 +193,16 @@ export class IncomingLettersService {
         institution: dto.institution,
         subject: dto.subject,
         destination: dto.destination,
-        fileUrl: dto.fileUrl,
+        fileUrl: dto.fileUrl === '' ? null : dto.fileUrl,
         notes: dto.notes,
         status: dto.status,
         eventLocation: dto.eventLocation !== undefined ? dto.eventLocation : undefined,
+        latitude: dto.latitude !== undefined ? Number(dto.latitude) : undefined,
+        longitude: dto.longitude !== undefined ? Number(dto.longitude) : undefined,
+        radius: dto.radius !== undefined ? Number(dto.radius) : undefined,
         eventDate: dto.eventDate ? new Date(dto.eventDate) : undefined,
         startTime: dto.startTime !== undefined ? dto.startTime : undefined,
-        endTime: dto.endTime !== undefined ? dto.endTime : undefined,
+        endTime: dto.endTime !== undefined ? (dto.endTime || null) : undefined,
       },
       include: letterInclude,
     });

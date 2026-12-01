@@ -29,6 +29,12 @@ import {
 } from 'lucide-react';
 import { EquipmentLoan, Equipment } from '@/types';
 import { formatDateID } from '@/utils/formatters';
+import {
+  LOAN_PERIOD_OPTIONS,
+  getLoanPeriodBounds,
+  matchesLoanPeriod,
+  matchesLoanSearch,
+} from '@/utils/loan-filters';
 import { toast } from 'sonner';
 import { loanService, activityService } from '@/services';
 import { getStoredUser } from '@/utils/session';
@@ -65,6 +71,28 @@ const RETURN_CONDITION_OPTIONS = [
   { value: 'RUSAK_RINGAN', label: 'Rusak' },
   { value: 'HILANG', label: 'Hilang' },
 ];
+
+const EQUIPMENT_CONDITION_FILTER_OPTIONS = [
+  { value: 'BAIK', label: 'Baik' },
+  { value: 'RUSAK', label: 'Rusak' },
+  { value: 'HILANG', label: 'Hilang' },
+];
+
+const EQUIPMENT_USAGE_FILTER_OPTIONS = [
+  { value: 'TERSEDIA', label: 'Tersedia' },
+  { value: 'SEBAGIAN_DIGUNAKAN', label: 'Sebagian Digunakan' },
+  { value: 'SEDANG_DIGUNAKAN', label: 'Sedang Digunakan' },
+  { value: 'RUSAK_TIDAK_TERSEDIA', label: 'Rusak / Tidak Tersedia' },
+  { value: 'NONAKTIF', label: 'Nonaktif' },
+];
+
+function getEquipmentUsageStatus(item: EquipmentWithStock) {
+  if (item.available > 0 && item.borrowed === 0) return 'TERSEDIA';
+  if (item.borrowed > 0 && item.available > 0) return 'SEBAGIAN_DIGUNAKAN';
+  if (item.borrowed > 0 && item.available === 0) return 'SEDANG_DIGUNAKAN';
+  if (item.broken > 0 && item.available === 0) return 'RUSAK_TIDAK_TERSEDIA';
+  return 'NONAKTIF';
+}
 
 const labelCls = 'block text-[12px] font-[600] leading-[16px] text-[#334155] mb-1.5';
 const inputCls =
@@ -226,6 +254,8 @@ export default function PeminjamanAlatPage() {
   const [equipment, setEquipment] = useState<EquipmentWithStock[]>([]);
   const [eqSearch, setEqSearch] = useState('');
   const [eqCategoryFilter, setEqCategoryFilter] = useState('');
+  const [eqConditionFilter, setEqConditionFilter] = useState('');
+  const [eqUsageFilter, setEqUsageFilter] = useState('');
   const [isEqCreateOpen, setIsEqCreateOpen] = useState(false);
   const [isEqEditOpen, setIsEqEditOpen] = useState(false);
   const [isEqDeleteOpen, setIsEqDeleteOpen] = useState(false);
@@ -240,6 +270,9 @@ export default function PeminjamanAlatPage() {
   const [loans, setLoans] = useState<LoanWithOverdue[]>([]);
   const [loanSearch, setLoanSearch] = useState('');
   const [loanStatusFilter, setLoanStatusFilter] = useState('');
+  const [loanPeriodFilter, setLoanPeriodFilter] = useState('');
+  const [loanStartDate, setLoanStartDate] = useState('');
+  const [loanEndDate, setLoanEndDate] = useState('');
   const [isCreateLoanOpen, setIsCreateLoanOpen] = useState(false);
   const [isReturnOpen, setIsReturnOpen] = useState(false);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
@@ -482,19 +515,45 @@ export default function PeminjamanAlatPage() {
 
   // ─── Derived data ────────────────────────────────────────────────────────────
 
+  const trimmedEqSearch = eqSearch.trim().toLowerCase();
+  const hasEqFilter = Boolean(trimmedEqSearch || eqCategoryFilter || eqConditionFilter || eqUsageFilter);
   const filteredEquipment = equipment.filter((eq) => {
-    const matchSearch = eq.name.toLowerCase().includes(eqSearch.toLowerCase()) || eq.code.toLowerCase().includes(eqSearch.toLowerCase());
+    const matchSearch = !trimmedEqSearch || [
+      eq.name,
+      eq.code,
+      eq.category,
+      (eq as any).brand,
+      (eq as any).serialNumber,
+      eq.storage,
+    ].some((field) => (field ?? '').toLowerCase().includes(trimmedEqSearch));
+
     const matchCat = eqCategoryFilter ? eq.category === eqCategoryFilter : true;
-    return matchSearch && matchCat;
+
+    const cond = (eq.condition ?? 'BAIK').toUpperCase();
+    const matchCondition = !eqConditionFilter
+      ? true
+      : eqConditionFilter === 'RUSAK'
+        ? cond === 'RUSAK_RINGAN' || cond === 'RUSAK_BERAT'
+        : cond === eqConditionFilter;
+
+    const matchUsage = eqUsageFilter
+      ? getEquipmentUsageStatus(eq) === eqUsageFilter
+      : true;
+
+    return matchSearch && matchCat && matchCondition && matchUsage;
   });
 
   // Hanya peminjaman aktif & terlambat yang tampil di modul inventaris.
   // Peminjaman yang telah selesai dikembalikan otomatis berpindah ke Riwayat Peminjaman.
   const activeLoans = loans.filter((l) => l.status !== 'SELESAI');
+  const periodBounds = getLoanPeriodBounds(loanPeriodFilter, loanStartDate, loanEndDate);
+  const hasLoanFilter = Boolean(loanSearch.trim() || loanStatusFilter || loanPeriodFilter || loanStartDate || loanEndDate);
+
   const filteredLoans = activeLoans.filter((l) => {
-    const matchSearch = getEquipmentNames(l).toLowerCase().includes(loanSearch.toLowerCase()) || l.borrowerName.toLowerCase().includes(loanSearch.toLowerCase());
+    const matchSearch = matchesLoanSearch(l, loanSearch);
     const matchStatus = loanStatusFilter ? l.status === loanStatusFilter : true;
-    return matchSearch && matchStatus;
+    const matchPeriod = matchesLoanPeriod(l, periodBounds);
+    return matchSearch && matchStatus && matchPeriod;
   });
 
 
@@ -539,19 +598,16 @@ export default function PeminjamanAlatPage() {
     {
       key: 'status_ketersediaan', header: 'Status Ketersediaan',
       render: (item) => {
-        if (item.available > 0 && item.borrowed === 0) {
-          return <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">TERSEDIA</span>;
-        }
-        if (item.borrowed > 0 && item.available > 0) {
-          return <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">SEBAGIAN DIGUNAKAN</span>;
-        }
-        if (item.borrowed > 0 && item.available === 0) {
-          return <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">SEDANG DIGUNAKAN</span>;
-        }
-        if (item.broken > 0 && item.available === 0) {
-          return <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-800 border border-red-200">RUSAK / TIDAK TERSEDIA</span>;
-        }
-        return <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">NONAKTIF</span>;
+        const usage = getEquipmentUsageStatus(item);
+        const badgeMap: Record<string, { label: string; cls: string }> = {
+          TERSEDIA: { label: 'TERSEDIA', cls: 'bg-emerald-100 text-emerald-800 border border-emerald-200' },
+          SEBAGIAN_DIGUNAKAN: { label: 'SEBAGIAN DIGUNAKAN', cls: 'bg-sky-100 text-sky-800 border border-sky-200' },
+          SEDANG_DIGUNAKAN: { label: 'SEDANG DIGUNAKAN', cls: 'bg-amber-100 text-amber-800 border border-amber-200' },
+          RUSAK_TIDAK_TERSEDIA: { label: 'RUSAK / TIDAK TERSEDIA', cls: 'bg-red-100 text-red-800 border border-red-200' },
+          NONAKTIF: { label: 'NONAKTIF', cls: 'bg-slate-100 text-slate-700' },
+        };
+        const badge = badgeMap[usage] ?? badgeMap.NONAKTIF;
+        return <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${badge.cls}`}>{badge.label}</span>;
       },
     },
     {
@@ -612,7 +668,19 @@ export default function PeminjamanAlatPage() {
         </div>
       ),
     },
-    { key: 'items', header: 'Alat Dipinjam', render: (item) => <span className="text-xs text-slate-700 font-medium">{getEquipmentNames(item)}</span> },
+    {
+      key: 'items', header: 'Alat Dipinjam',
+      render: (item) => (
+        <div className="space-y-0.5">
+          <span className="text-xs text-slate-700 font-medium block">{getEquipmentNames(item)}</span>
+          {(item.activity?.title || item.purpose) && (
+            <span className="text-[11px] text-slate-400 block truncate max-w-[240px]" title={item.activity?.title || item.purpose}>
+              Kegiatan: {item.activity?.title || item.purpose}
+            </span>
+          )}
+        </div>
+      ),
+    },
     {
       key: 'dates', header: 'Tanggal',
       render: (item) => (
@@ -700,45 +768,138 @@ export default function PeminjamanAlatPage() {
         {/* ── TAB: INVENTARIS ─────────────────────────────────────────────── */}
         {activeTab === 'inventaris' && (
           <div>
-            <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <SearchBox value={eqSearch} onChange={setEqSearch} placeholder="Cari nama / kode alat..." className="flex-1 sm:max-w-xs" />
-              <FilterDropdown
-                placeholder="Semua Kategori"
-                value={eqCategoryFilter}
-                onChange={setEqCategoryFilter}
-                options={uniqueCategories.map((c) => ({ label: c, value: c }))}
-                className="sm:w-48"
-              />
+            <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center gap-3">
+              <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 flex-1">
+                <SearchBox value={eqSearch} onChange={setEqSearch} placeholder="Cari nama, kode, atau merek alat..." className="w-full sm:w-60 md:w-64" />
+                <FilterDropdown
+                  placeholder="Semua Kategori"
+                  value={eqCategoryFilter}
+                  onChange={setEqCategoryFilter}
+                  options={uniqueCategories.map((c) => ({ label: c, value: c }))}
+                  className="w-full sm:w-44"
+                />
+                <FilterDropdown
+                  placeholder="Semua Kondisi"
+                  value={eqConditionFilter}
+                  onChange={setEqConditionFilter}
+                  options={EQUIPMENT_CONDITION_FILTER_OPTIONS}
+                  className="w-full sm:w-40"
+                />
+                <FilterDropdown
+                  placeholder="Semua Status"
+                  value={eqUsageFilter}
+                  onChange={setEqUsageFilter}
+                  options={EQUIPMENT_USAGE_FILTER_OPTIONS}
+                  className="w-full sm:w-48"
+                />
+                {hasEqFilter && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEqSearch('');
+                      setEqCategoryFilter('');
+                      setEqConditionFilter('');
+                      setEqUsageFilter('');
+                    }}
+                    className="h-[40px] px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 transition-colors cursor-pointer shrink-0"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
               {isAdmin && (
-                <CustomButton variant="primary" icon={Plus} onClick={handleOpenCreateEq}>
+                <CustomButton variant="primary" icon={Plus} onClick={handleOpenCreateEq} className="shrink-0">
                   Tambah Alat
                 </CustomButton>
               )}
             </div>
-            <DataTable compact columns={eqColumns} data={filteredEquipment} emptyMessage="Belum ada data inventaris peralatan." />
+            <DataTable
+              compact
+              columns={eqColumns}
+              data={filteredEquipment}
+              emptyMessage={hasEqFilter ? 'Tidak ada alat yang sesuai dengan pencarian atau filter.' : 'Belum ada data inventaris peralatan.'}
+            />
           </div>
         )}
 
         {/* ── TAB: PEMINJAMAN AKTIF & TERLAMBAT ───────────────────────────── */}
         {activeTab === 'peminjaman' && (
           <div>
-            <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <SearchBox value={loanSearch} onChange={setLoanSearch} placeholder="Cari peminjam / alat..." className="flex-1 sm:max-w-xs" />
-              <FilterDropdown
-                placeholder="Semua Status"
-                value={loanStatusFilter}
-                onChange={setLoanStatusFilter}
-                options={[
-                  { label: 'Sedang Dipinjam', value: 'SEDANG_DIPINJAM' },
-                  { label: 'Terlambat', value: 'TERLAMBAT' },
-                ]}
-                className="sm:w-48"
-              />
-              <CustomButton variant="primary" icon={Plus} onClick={handleOpenCreateLoan}>
-                Catat Peminjaman
-              </CustomButton>
+            <div className="p-4 sm:p-5 border-b border-slate-100 space-y-3">
+              <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+                <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 flex-1">
+                  <SearchBox value={loanSearch} onChange={setLoanSearch} placeholder="Cari peminjam, kegiatan, atau alat..." className="w-full sm:w-64 md:w-72" />
+                  <FilterDropdown
+                    placeholder="Semua Status"
+                    value={loanStatusFilter}
+                    onChange={setLoanStatusFilter}
+                    options={[
+                      { label: 'Sedang Dipinjam', value: 'SEDANG_DIPINJAM' },
+                      { label: 'Terlambat', value: 'TERLAMBAT' },
+                    ]}
+                    className="w-full sm:w-44"
+                  />
+                  <FilterDropdown
+                    placeholder="Semua Periode"
+                    value={loanPeriodFilter}
+                    onChange={(val) => {
+                      setLoanPeriodFilter(val);
+                      if (val !== 'CUSTOM') {
+                        setLoanStartDate('');
+                        setLoanEndDate('');
+                      }
+                    }}
+                    options={LOAN_PERIOD_OPTIONS}
+                    className="w-full sm:w-44"
+                  />
+                  {hasLoanFilter && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLoanSearch('');
+                        setLoanStatusFilter('');
+                        setLoanPeriodFilter('');
+                        setLoanStartDate('');
+                        setLoanEndDate('');
+                      }}
+                      className="h-[40px] px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 transition-colors cursor-pointer shrink-0"
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
+                <CustomButton variant="primary" icon={Plus} onClick={handleOpenCreateLoan} className="shrink-0">
+                  Catat Peminjaman
+                </CustomButton>
+              </div>
+
+              {loanPeriodFilter === 'CUSTOM' && (
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-3 pt-1">
+                  <CustomDatePicker
+                    label="Dari Tanggal Pinjam"
+                    value={loanStartDate}
+                    maxDate={loanEndDate || undefined}
+                    placeholder="Pilih tanggal mulai..."
+                    onChange={setLoanStartDate}
+                    className="w-full sm:w-56"
+                  />
+                  <CustomDatePicker
+                    label="Sampai Tanggal Pinjam"
+                    value={loanEndDate}
+                    minDate={loanStartDate || undefined}
+                    placeholder="Pilih tanggal akhir..."
+                    onChange={setLoanEndDate}
+                    className="w-full sm:w-56"
+                  />
+                </div>
+              )}
             </div>
-            <DataTable compact columns={loanColumns} data={filteredLoans} emptyMessage="Tidak ada peminjaman aktif saat ini." />
+            <DataTable
+              compact
+              columns={loanColumns}
+              data={filteredLoans}
+              emptyMessage={hasLoanFilter ? 'Tidak ada transaksi peminjaman yang sesuai dengan pencarian atau filter.' : 'Tidak ada peminjaman aktif saat ini.'}
+            />
           </div>
         )}
 

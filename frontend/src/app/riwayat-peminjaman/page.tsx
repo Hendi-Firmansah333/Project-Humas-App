@@ -10,6 +10,7 @@ import {
   FilterDropdown,
   CustomButton,
   CustomModal,
+  CustomDatePicker,
   PaginationBar,
   TableSkeleton,
 } from '@/components/common';
@@ -21,6 +22,12 @@ import {
 } from 'lucide-react';
 import { EquipmentLoan } from '@/types';
 import { formatDateID } from '@/utils/formatters';
+import {
+  LOAN_PERIOD_OPTIONS,
+  getLoanPeriodBounds,
+  matchesLoanPeriod,
+  matchesLoanSearch,
+} from '@/utils/loan-filters';
 import { toast } from 'sonner';
 import { loanService } from '@/services';
 
@@ -28,6 +35,9 @@ export default function EquipmentLoanHistoryPage() {
   const [loans, setLoans] = useState<EquipmentLoan[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [periodFilter, setPeriodFilter] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 8;
 
@@ -60,13 +70,14 @@ export default function EquipmentLoanHistoryPage() {
     return (item as any).equipmentName || '-';
   };
 
+  const periodBounds = getLoanPeriodBounds(periodFilter, startDate, endDate);
+  const hasFilter = Boolean(searchQuery.trim() || periodFilter || startDate || endDate);
+
   const filteredLoans = loans.filter((item) => {
     const matchStatus = item.status === 'SELESAI';
-    const matchSearch =
-      getEquipmentNames(item).toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (item.borrowerName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (item.borrowerPhone ?? '').toLowerCase().includes(searchQuery.toLowerCase());
-    return matchStatus && matchSearch;
+    const matchSearch = matchesLoanSearch(item, searchQuery);
+    const matchPeriod = matchesLoanPeriod(item, periodBounds);
+    return matchStatus && matchSearch && matchPeriod;
   });
 
   const totalPages = Math.ceil(filteredLoans.length / itemsPerPage);
@@ -201,22 +212,85 @@ export default function EquipmentLoanHistoryPage() {
           </div>
 
           {/* Filters */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-slate-100">
-            <SearchBox
-              value={searchQuery}
-              onChange={(val) => {
-                setSearchQuery(val);
-                setCurrentPage(1);
-              }}
-              placeholder="Cari nama peminjam, barang, atau no telepon..."
-              className="w-full sm:w-80 md:w-96"
-            />
+          <div className="space-y-3 pt-4 border-t border-slate-100">
+            <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+              <SearchBox
+                value={searchQuery}
+                onChange={(val) => {
+                  setSearchQuery(val);
+                  setCurrentPage(1);
+                }}
+                placeholder="Cari peminjam, kegiatan, atau alat..."
+                className="w-full sm:w-80 md:w-96"
+              />
+              <FilterDropdown
+                placeholder="Semua Periode"
+                value={periodFilter}
+                onChange={(val) => {
+                  setPeriodFilter(val);
+                  if (val !== 'CUSTOM') {
+                    setStartDate('');
+                    setEndDate('');
+                  }
+                  setCurrentPage(1);
+                }}
+                options={LOAN_PERIOD_OPTIONS}
+                className="w-full sm:w-44"
+              />
+              {hasFilter && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setPeriodFilter('');
+                    setStartDate('');
+                    setEndDate('');
+                    setCurrentPage(1);
+                  }}
+                  className="h-[40px] px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 transition-colors cursor-pointer shrink-0"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+
+            {periodFilter === 'CUSTOM' && (
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-3 pt-1">
+                <CustomDatePicker
+                  label="Dari Tanggal Pinjam"
+                  value={startDate}
+                  maxDate={endDate || undefined}
+                  placeholder="Pilih tanggal mulai..."
+                  onChange={(val) => {
+                    setStartDate(val);
+                    setCurrentPage(1);
+                  }}
+                  className="w-full sm:w-56"
+                />
+                <CustomDatePicker
+                  label="Sampai Tanggal Pinjam"
+                  value={endDate}
+                  minDate={startDate || undefined}
+                  placeholder="Pilih tanggal akhir..."
+                  onChange={(val) => {
+                    setEndDate(val);
+                    setCurrentPage(1);
+                  }}
+                  className="w-full sm:w-56"
+                />
+              </div>
+            )}
           </div>
         </div>
 
         {/* Loan History Table Card */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-          <DataTable compact columns={columns} data={paginatedLoans} emptyMessage="Tidak ada riwayat peminjaman." />
+          <DataTable
+            compact
+            columns={columns}
+            data={paginatedLoans}
+            emptyMessage={hasFilter ? 'Tidak ada riwayat peminjaman yang sesuai dengan filter.' : 'Tidak ada riwayat peminjaman.'}
+          />
           <PaginationBar
             currentPage={currentPage}
             totalPages={totalPages || 1}

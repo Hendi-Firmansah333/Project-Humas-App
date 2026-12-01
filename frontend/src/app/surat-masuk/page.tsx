@@ -201,6 +201,49 @@ export default function IncomingLettersPage() {
     currentPage * itemsPerPage,
   );
 
+  const isValidDateString = (val: string) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) return false;
+    const [y, m, d] = val.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+  };
+
+  const isValidTimeString = (val: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(val);
+
+  const validateLetterFile = (file: File): string | null => {
+    const allowedExts = ['.pdf', '.jpg', '.jpeg', '.png', '.webp', '.doc', '.docx'];
+    const lowerName = file.name.toLowerCase();
+    const hasValidExt = allowedExts.some((ext) => lowerName.endsWith(ext));
+    if (!hasValidExt) {
+      return 'Format berkas tidak didukung. Gunakan file PDF, JPG, PNG, WEBP, DOC, atau DOCX.';
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      return 'Ukuran berkas maksimal 5 MB.';
+    }
+    return null;
+  };
+
+  const handleLetterFileSelect = (file?: File) => {
+    if (!file) return;
+    const fileError = validateLetterFile(file);
+    if (fileError) {
+      setFormErrors((prev) => ({ ...prev, fileUrl: fileError }));
+      setShowValidationErrorBanner(true);
+      toast.error(fileError);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const base64 = reader.result as string;
+      setUploadedFile({ name: file.name, base64 });
+      updateFormField('fileUrl', base64);
+    };
+    reader.onerror = () => {
+      toast.error('Gagal membaca file berkas surat. Silakan coba lagi.');
+    };
+    reader.readAsDataURL(file);
+  };
+
   const updateFormField = (field: string, value: any) => {
     setLetterForm((prev) => ({ ...prev, [field]: value }));
     if (formErrors[field]) {
@@ -215,25 +258,117 @@ export default function IncomingLettersPage() {
     }
   };
 
-  const validateForm = () => {
+  const validateForm = (): { isValid: boolean; errors: Record<string, string> } => {
     const errors: Record<string, string> = {};
-    if (!letterForm.letterNumber.trim()) errors.letterNumber = 'Nomor surat wajib diisi';
-    if (!letterForm.destination.trim()) errors.destination = 'Tujuan surat wajib diisi';
-    if (!letterForm.letterDate) errors.letterDate = 'Tanggal surat wajib diisi';
-    if (!letterForm.receivedDate) errors.receivedDate = 'Tanggal diterima wajib diisi';
-    if (!letterForm.sender.trim()) errors.sender = 'Pengirim surat wajib diisi';
-    if (!letterForm.institution.trim()) errors.institution = 'Instansi wajib diisi';
-    if (!letterForm.subject.trim()) errors.subject = 'Perihal surat wajib diisi';
-    if (!letterForm.eventLocation.trim()) errors.eventLocation = 'Lokasi kegiatan wajib diisi';
-    if (!letterForm.eventDate) errors.eventDate = 'Wajib diisi';
-    if (!letterForm.startTime) errors.startTime = 'Wajib diisi';
-    if (letterForm.endTime && letterForm.endTime <= letterForm.startTime) {
-      errors.endTime = 'Jam selesai tidak boleh lebih awal atau sama dengan jam mulai';
+    const letterNumber = letterForm.letterNumber.trim();
+    const destination = letterForm.destination.trim();
+    const sender = letterForm.sender.trim();
+    const institution = letterForm.institution.trim();
+    const subject = letterForm.subject.trim();
+    const eventLocation = letterForm.eventLocation.trim();
+    const startTime = letterForm.startTime.trim();
+    const endTime = letterForm.endTime.trim();
+    const fileUrl = letterForm.fileUrl.trim();
+
+    if (!letterNumber) {
+      errors.letterNumber = 'Nomor surat wajib diisi';
+    } else if (letterNumber.length < 3) {
+      errors.letterNumber = 'Nomor surat minimal 3 karakter';
+    } else if (letterNumber.length > 100) {
+      errors.letterNumber = 'Nomor surat maksimal 100 karakter';
+    } else if (!/^[A-Za-z0-9/.\-_()\s]+$/.test(letterNumber) || !/[A-Za-z0-9]/.test(letterNumber)) {
+      errors.letterNumber = 'Format nomor surat tidak valid (hanya huruf, angka, spasi, dan /, -, ., _, ())';
     }
+
+    if (!destination) {
+      errors.destination = 'Tujuan surat wajib diisi';
+    } else if (destination.length < 3) {
+      errors.destination = 'Tujuan surat minimal 3 karakter';
+    }
+
+    if (!letterForm.letterDate) {
+      errors.letterDate = 'Tanggal surat wajib diisi';
+    } else if (!isValidDateString(letterForm.letterDate)) {
+      errors.letterDate = 'Format tanggal surat tidak valid';
+    }
+
+    if (!letterForm.receivedDate) {
+      errors.receivedDate = 'Tanggal diterima wajib diisi';
+    } else if (!isValidDateString(letterForm.receivedDate)) {
+      errors.receivedDate = 'Format tanggal diterima tidak valid';
+    } else if (
+      isValidDateString(letterForm.letterDate) &&
+      letterForm.receivedDate < letterForm.letterDate
+    ) {
+      errors.receivedDate = 'Tanggal diterima tidak boleh lebih awal dari tanggal surat';
+    }
+
+    if (!sender) {
+      errors.sender = 'Pengirim surat wajib diisi';
+    } else if (sender.length < 2) {
+      errors.sender = 'Nama pengirim minimal 2 karakter';
+    }
+
+    if (!institution) {
+      errors.institution = 'Instansi / lembaga wajib diisi';
+    } else if (institution.length < 2) {
+      errors.institution = 'Nama instansi minimal 2 karakter';
+    }
+
+    if (!subject) {
+      errors.subject = 'Perihal surat wajib diisi';
+    } else if (subject.length < 5) {
+      errors.subject = 'Perihal surat minimal 5 karakter';
+    }
+
+    if (!eventLocation) {
+      errors.eventLocation = 'Lokasi kegiatan wajib diisi';
+    } else if (eventLocation.length < 3) {
+      errors.eventLocation = 'Lokasi kegiatan minimal 3 karakter';
+    }
+
+    if (!letterForm.eventDate) {
+      errors.eventDate = 'Tanggal acara wajib diisi';
+    } else if (!isValidDateString(letterForm.eventDate)) {
+      errors.eventDate = 'Format tanggal acara tidak valid';
+    }
+
+    if (!startTime) {
+      errors.startTime = 'Jam mulai wajib diisi';
+    } else if (!isValidTimeString(startTime)) {
+      errors.startTime = 'Format jam mulai harus HH:mm (contoh: 08:00)';
+    }
+
+    if (endTime) {
+      if (!isValidTimeString(endTime)) {
+        errors.endTime = 'Format jam selesai harus HH:mm (contoh: 12:00)';
+      } else if (isValidTimeString(startTime) && endTime <= startTime) {
+        errors.endTime = 'Jam selesai tidak boleh lebih awal atau sama dengan jam mulai';
+      }
+    }
+
+    if (fileUrl) {
+      const isValidDataUri =
+        /^data:(image\/(jpeg|jpg|png|webp)|application\/pdf|application\/msword|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document);base64,/i.test(
+          fileUrl,
+        );
+      const isValidHttpOrPath = /^(\/|https?:\/\/)/i.test(fileUrl);
+      if (!isValidDataUri && !isValidHttpOrPath) {
+        errors.fileUrl = 'Format berkas atau tautan surat tidak valid';
+      }
+    }
+
+    if (letterForm.radius !== '') {
+      const parsedRadius = Number(letterForm.radius);
+      if (Number.isNaN(parsedRadius) || parsedRadius < 10 || parsedRadius > 5000) {
+        errors.eventLocation = errors.eventLocation || 'Radius presensi harus bernilai antara 10 hingga 5000 meter';
+      }
+    }
+
     setFormErrors(errors);
     const isValid = Object.keys(errors).length === 0;
     setShowValidationErrorBanner(!isValid);
-    return isValid;
+    return { isValid, errors };
   };
 
   const handleOpenCreate = () => {
@@ -312,47 +447,68 @@ export default function IncomingLettersPage() {
     setIsCreateActivityOpen(true);
   };
 
+  const getErrorToastMessage = (errors: Record<string, string>) => {
+    const messages = Object.values(errors);
+    if (messages.length === 0) return 'Data surat tidak valid.';
+    if (messages.length === 1) return messages[0];
+    return `${messages[0]} (+${messages.length - 1} kesalahan lainnya)`;
+  };
+
+  const extractApiErrorMessage = (err: any, fallback: string) => {
+    const raw = err?.response?.data?.message;
+    if (Array.isArray(raw)) return raw.join(' | ');
+    if (typeof raw === 'string' && raw.trim()) return raw;
+    return fallback;
+  };
+
+  const buildLetterPayload = (overrideStatus?: string) => ({
+    ...letterForm,
+    letterNumber: letterForm.letterNumber.trim(),
+    destination: letterForm.destination.trim(),
+    sender: letterForm.sender.trim(),
+    institution: letterForm.institution.trim(),
+    subject: letterForm.subject.trim(),
+    eventLocation: letterForm.eventLocation.trim(),
+    notes: letterForm.notes.trim(),
+    fileUrl: letterForm.fileUrl.trim(),
+    ...(overrideStatus ? { status: overrideStatus } : {}),
+    letterDate: `${letterForm.letterDate}T08:00:00Z`,
+    receivedDate: `${letterForm.receivedDate}T08:00:00Z`,
+    eventDate: `${letterForm.eventDate}T08:00:00Z`,
+  });
+
   const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateForm()) {
-      toast.error('Beberapa kolom wajib bertanda bintang (*) belum diisi.');
+    const { isValid, errors } = validateForm();
+    if (!isValid) {
+      toast.error(getErrorToastMessage(errors));
       return;
     }
     try {
-      await incomingLetterService.create({
-        ...letterForm,
-        status: 'MENUNGGU_PERSETUJUAN_KEPALA_HUMAS',
-        letterDate: `${letterForm.letterDate}T08:00:00Z`,
-        receivedDate: `${letterForm.receivedDate}T08:00:00Z`,
-        eventDate: `${letterForm.eventDate}T08:00:00Z`,
-      });
+      await incomingLetterService.create(buildLetterPayload('MENUNGGU_PERSETUJUAN_KEPALA_HUMAS'));
       setIsCreateOpen(false);
       toast.success('Surat masuk berhasil dicatat dan diajukan ke Kepala Humas!');
       await loadLetters();
     } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Gagal mencatat surat masuk.');
+      toast.error(extractApiErrorMessage(err, 'Gagal mencatat surat masuk.'));
     }
   };
 
   const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedLetter) return;
-    if (!validateForm()) {
-      toast.error('Beberapa kolom wajib bertanda bintang (*) belum diisi.');
+    const { isValid, errors } = validateForm();
+    if (!isValid) {
+      toast.error(getErrorToastMessage(errors));
       return;
     }
     try {
-      await incomingLetterService.update(selectedLetter.id, {
-        ...letterForm,
-        letterDate: `${letterForm.letterDate}T08:00:00Z`,
-        receivedDate: `${letterForm.receivedDate}T08:00:00Z`,
-        eventDate: `${letterForm.eventDate}T08:00:00Z`,
-      });
+      await incomingLetterService.update(selectedLetter.id, buildLetterPayload());
       setIsEditOpen(false);
       toast.success('Surat masuk berhasil diperbarui!');
       await loadLetters();
     } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Gagal memperbarui surat masuk.');
+      toast.error(extractApiErrorMessage(err, 'Gagal memperbarui surat masuk.'));
     }
   };
 
@@ -692,10 +848,18 @@ export default function IncomingLettersPage() {
         maxWidth="6xl"
       >
         <form noValidate onSubmit={isEditOpen ? handleEditSubmit : handleCreateSubmit} className="space-y-5 text-[12px]">
-          {showValidationErrorBanner && (
-            <div className="bg-[rgba(254,242,242,0.9)] border border-[rgba(254,202,202,0.8)] text-[#B91C1C] rounded-xl p-3 text-[12px] font-semibold leading-tight shadow-2xs flex items-center gap-2">
-              <RotateCcw className="w-4 h-4 shrink-0 text-red-500" />
-              <span>Gagal menyimpan: Beberapa kolom wajib bertanda bintang (*) belum diisi. Silakan lengkapi data terlebih dahulu.</span>
+          {showValidationErrorBanner && Object.keys(formErrors).length > 0 && (
+            <div className="bg-[rgba(254,242,242,0.9)] border border-[rgba(254,202,202,0.8)] text-[#B91C1C] rounded-xl p-3 text-[12px] font-semibold leading-tight shadow-2xs flex items-start gap-2">
+              <RotateCcw className="w-4 h-4 shrink-0 text-red-500 mt-0.5" />
+              <div>
+                <p>
+                  Gagal menyimpan ({Object.keys(formErrors).length} data perlu diperbaiki):{' '}
+                  <span className="font-normal">
+                    {Object.values(formErrors).slice(0, 3).join(' • ')}
+                    {Object.values(formErrors).length > 3 ? ` (+${Object.values(formErrors).length - 3} lainnya)` : ''}
+                  </span>
+                </p>
+              </div>
             </div>
           )}
 
@@ -959,19 +1123,7 @@ export default function IncomingLettersPage() {
                     onDrop={(e) => {
                       e.preventDefault();
                       setIsDraggingFile(false);
-                      const file = e.dataTransfer.files?.[0];
-                      if (!file) return;
-                      if (file.size > 5 * 1024 * 1024) {
-                        toast.error('Ukuran file maksimal 5 MB.');
-                        return;
-                      }
-                      const reader = new FileReader();
-                      reader.onload = () => {
-                        const base64 = reader.result as string;
-                        setUploadedFile({ name: file.name, base64 });
-                        updateFormField('fileUrl', base64);
-                      };
-                      reader.readAsDataURL(file);
+                      handleLetterFileSelect(e.dataTransfer.files?.[0]);
                     }}
                     onDragOver={(e) => {
                       e.preventDefault();
@@ -990,19 +1142,8 @@ export default function IncomingLettersPage() {
                       accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
                       className="sr-only hidden"
                       onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (!file) return;
-                        if (file.size > 5 * 1024 * 1024) {
-                          toast.error('Ukuran file maksimal 5 MB.');
-                          return;
-                        }
-                        const reader = new FileReader();
-                        reader.onload = () => {
-                          const base64 = reader.result as string;
-                          setUploadedFile({ name: file.name, base64 });
-                          updateFormField('fileUrl', base64);
-                        };
-                        reader.readAsDataURL(file);
+                        handleLetterFileSelect(e.target.files?.[0]);
+                        e.target.value = '';
                       }}
                     />
                     <div className="w-9 h-9 rounded-full bg-[#E6F1F5] flex items-center justify-center shrink-0 pointer-events-none">
@@ -1015,6 +1156,12 @@ export default function IncomingLettersPage() {
                       <p className="text-[10.5px] text-slate-400">Opsional — lampirkan scan PDF atau foto surat masuk</p>
                     </div>
                   </label>
+                )}
+                {formErrors.fileUrl && (
+                  <div className="text-[11px] text-[#EF4444] mt-1 flex items-center gap-1 font-medium">
+                    <RotateCcw className="w-3 h-3 text-[#EF4444] shrink-0" />
+                    <span>{formErrors.fileUrl}</span>
+                  </div>
                 )}
               </div>
             </div>

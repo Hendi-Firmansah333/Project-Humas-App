@@ -143,6 +143,15 @@
   align-items: center !important;
   gap: 0.5rem !important;
 }
+.fc .fc-button-group {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+}
+.fc .fc-button-group > .fc-button,
+.fc-direction-ltr .fc-button-group > .fc-button:not(:first-child) {
+  margin-left: 0 !important;
+}
 .fc .fc-button-primary {
   background-color: #003D58 !important;
   border-color: #003D58 !important;
