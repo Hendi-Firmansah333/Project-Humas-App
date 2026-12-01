@@ -20,7 +20,7 @@ Project-Humas-App/
 ├── backend/          # REST API — NestJS + Prisma + PostgreSQL
 ├── frontend/         # Admin Panel — Next.js 14 (App Router)
 ├── mobile/           # Aplikasi Anggota Tim — Flutter
-└── docker-compose.yml 
+└── docker-compose.yml
 ```
 
 ---
