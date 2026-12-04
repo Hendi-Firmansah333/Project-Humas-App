@@ -662,7 +662,7 @@ function PersetujuanContent() {
         };
       case 'konten':
         return {
-          title: `Persetujuan Content Plan (${contentsPending.length})`,
+          title: `Persetujuan Rencana Konten (${contentsPending.length})`,
           desc: 'Tinjau dan setujui rancangan rencana publikasi konten media sosial kehumasan.',
         };
       default:

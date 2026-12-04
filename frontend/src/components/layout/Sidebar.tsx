@@ -68,11 +68,11 @@ function getSidebarSections(role?: string): { label: string; items: NavItem[] }[
               { name: 'Persetujuan Surat', href: '/persetujuan?tab=surat', icon: Mail, badgeKey: 'surat' },
               { name: 'Penugasan Tim', href: '/persetujuan?tab=penugasan', icon: UserPlus, badgeKey: 'penugasan' },
               { name: 'Persetujuan Akhir', href: '/persetujuan?tab=akhir', icon: CheckCircle2, badgeKey: 'akhir' },
-              { name: 'Persetujuan Content Plan', href: '/persetujuan?tab=konten', icon: Camera, badgeKey: 'konten' },
+              { name: 'Persetujuan Rencana Konten', href: '/persetujuan?tab=konten', icon: Camera, badgeKey: 'konten' },
             ],
           } as NavItem,
           { type: 'item', name: 'Kegiatan', href: '/kegiatan', icon: CalendarCheck2 } as NavItem,
-          { type: 'item', name: 'Content Plan', href: '/content-plan', icon: FileText } as NavItem,
+          { type: 'item', name: 'Rencana Konten', href: '/content-plan', icon: FileText } as NavItem,
           { type: 'item', name: 'Inventaris & Peminjaman', href: '/peminjaman-alat', icon: Wrench } as NavItem,
           { type: 'item', name: 'Jadwal Piket', href: '/jadwal-piket', icon: Calendar } as NavItem,
         ],
@@ -80,7 +80,7 @@ function getSidebarSections(role?: string): { label: string; items: NavItem[] }[
       {
         label: 'MONITORING',
         items: [
-          { type: 'item', name: 'Live Location Tim', href: '/live-location', icon: MapPin } as NavItem,
+          { type: 'item', name: 'Pantau Lokasi Tim', href: '/live-location', icon: MapPin } as NavItem,
           {
             type: 'group',
             name: 'Riwayat',
@@ -89,7 +89,7 @@ function getSidebarSections(role?: string): { label: string; items: NavItem[] }[
             children: [
               { name: 'Riwayat Surat Masuk', href: '/riwayat-surat', icon: Mail },
               { name: 'Riwayat Kegiatan', href: '/riwayat-kegiatan', icon: ClipboardList },
-              { name: 'Riwayat Content Plan', href: '/riwayat-content-plan', icon: FileText },
+              { name: 'Riwayat Rencana Konten', href: '/riwayat-content-plan', icon: FileText },
               { name: 'Riwayat Peminjaman', href: '/riwayat-peminjaman', icon: Package },
             ],
           } as NavItem,
@@ -110,8 +110,8 @@ function getSidebarSections(role?: string): { label: string; items: NavItem[] }[
         items: [
           { type: 'item', name: 'Surat Masuk', href: '/surat-masuk', icon: Mail } as NavItem,
           { type: 'item', name: 'Kegiatan', href: '/kegiatan', icon: CalendarCheck2 } as NavItem,
-          { type: 'item', name: 'Content Plan', href: '/content-plan', icon: FileText } as NavItem,
-          { type: 'item', name: 'Live Location Tim', href: '/live-location', icon: MapPin } as NavItem,
+          { type: 'item', name: 'Rencana Konten', href: '/content-plan', icon: FileText } as NavItem,
+          { type: 'item', name: 'Pantau Lokasi Tim', href: '/live-location', icon: MapPin } as NavItem,
           { type: 'item', name: 'Inventaris & Peminjaman', href: '/peminjaman-alat', icon: Wrench } as NavItem,
           { type: 'item', name: 'Jadwal Piket', href: '/jadwal-piket', icon: Calendar } as NavItem,
         ],
@@ -127,7 +127,7 @@ function getSidebarSections(role?: string): { label: string; items: NavItem[] }[
             children: [
               { name: 'Riwayat Surat Masuk', href: '/riwayat-surat', icon: Mail },
               { name: 'Riwayat Kegiatan', href: '/riwayat-kegiatan', icon: ClipboardList },
-              { name: 'Riwayat Content Plan', href: '/riwayat-content-plan', icon: FileText },
+              { name: 'Riwayat Rencana Konten', href: '/riwayat-content-plan', icon: FileText },
               { name: 'Riwayat Peminjaman', href: '/riwayat-peminjaman', icon: Package },
             ],
           } as NavItem,
@@ -291,33 +291,51 @@ export default function Sidebar({
           isCollapsed ? 'justify-center px-2' : 'px-4 justify-between'
         }`}
       >
-        <Link
-          href="/dashboard"
-          className="flex items-center gap-2.5 overflow-hidden hover:opacity-95 transition-opacity"
-          title="Kembali ke Dashboard"
-        >
-          <Image
-            src="/prima-symbol-clean-v10.png"
-            alt="PRIMA"
-            width={30}
-            height={30}
-            priority
-            className="w-[30px] h-[30px] object-contain shrink-0"
-          />
-          {!isCollapsed && (
-            <div className="flex flex-col justify-center min-w-0">
-              <span className="font-extrabold text-[12px] text-[#0F172A] tracking-[0.3px] uppercase leading-[14px] font-['Poppins']">
-                PUBLIC RELATION
-              </span>
-              <span className="font-extrabold text-[12px] text-[#0F172A] tracking-[0.3px] uppercase leading-[14px] font-['Poppins']">
-                MANAGEMENT
-              </span>
-              <span className="font-medium text-[11px] text-[#8E9CAE] leading-[14px] mt-0.5 font-['Poppins']">
-                {currentUser?.role === 'SUPER_ADMIN' ? 'Kepala Humas' : 'Admin Humas'}
-              </span>
-            </div>
-          )}
-        </Link>
+        {isCollapsed && onToggleCollapse ? (
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            className="w-11 h-11 flex items-center justify-center rounded-xl hover:bg-slate-100/80 transition-colors cursor-pointer"
+            title="Buka Sidebar"
+          >
+            <Image
+              src="/prima-symbol-clean-v10.png"
+              alt="PRIMA"
+              width={30}
+              height={30}
+              priority
+              className="w-[30px] h-[30px] object-contain shrink-0"
+            />
+          </button>
+        ) : (
+          <Link
+            href="/dashboard"
+            className="flex items-center gap-2.5 overflow-hidden hover:opacity-95 transition-opacity"
+            title="Kembali ke Dashboard"
+          >
+            <Image
+              src="/prima-symbol-clean-v10.png"
+              alt="PRIMA"
+              width={30}
+              height={30}
+              priority
+              className="w-[30px] h-[30px] object-contain shrink-0"
+            />
+            {!isCollapsed && (
+              <div className="flex flex-col justify-center min-w-0">
+                <span className="font-extrabold text-[12px] text-[#0F172A] tracking-[0.3px] uppercase leading-[14px] font-['Poppins']">
+                  PUBLIC RELATION
+                </span>
+                <span className="font-extrabold text-[12px] text-[#0F172A] tracking-[0.3px] uppercase leading-[14px] font-['Poppins']">
+                  MANAGEMENT
+                </span>
+                <span className="font-medium text-[11px] text-[#8E9CAE] leading-[14px] mt-0.5 font-['Poppins']">
+                  {currentUser?.role === 'SUPER_ADMIN' ? 'Kepala Humas' : 'Admin Humas'}
+                </span>
+              </div>
+            )}
+          </Link>
+        )}
 
         {/* Desktop Collapse Toggle */}
         {onToggleCollapse && !isCollapsed && (
@@ -346,7 +364,7 @@ export default function Sidebar({
               <div className="mx-3 my-2 h-px bg-slate-100" />
             )}
 
-            <div className="px-2.5 space-y-0.5">
+            <div className={isCollapsed ? 'px-2 space-y-1' : 'px-2.5 space-y-0.5'}>
               {section.items
                 .map((item) => {
                 if (item.type === 'item') {
@@ -370,7 +388,7 @@ export default function Sidebar({
                           : undefined
                       }
                       className={`flex items-center text-xs sm:text-[13px] transition-all relative group cursor-pointer ${
-                        isCollapsed ? 'justify-center py-2.5 px-0 rounded-xl mx-1' : 'gap-3 px-3.5 py-2.5 rounded-xl'
+                        isCollapsed ? 'w-11 h-11 mx-auto justify-center p-0 rounded-xl' : 'gap-3 px-3.5 py-2.5 rounded-xl'
                       } ${
                         active
                           ? 'text-[#FFF9F9] font-bold'
@@ -384,7 +402,7 @@ export default function Sidebar({
                           }`}
                         />
                         {badgeCount > 0 && isCollapsed && (
-                          <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 flex items-center justify-center rounded-full bg-[#E11D48] text-white text-[9px] font-bold px-1 ring-2 ring-white animate-pulse">
+                          <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 flex items-center justify-center rounded-full bg-[#E11D48] text-white text-[9px] font-bold px-1 ring-2 ring-white animate-pulse">
                             {badgeCount > 99 ? '99+' : badgeCount}
                           </span>
                         )}
@@ -443,8 +461,8 @@ export default function Sidebar({
                               }
                             : undefined
                         }
-                        className={`w-full flex items-center text-xs sm:text-[13px] transition-all relative group cursor-pointer ${
-                          isCollapsed ? 'justify-center py-2.5 px-0 rounded-xl mx-1' : 'gap-3 px-3.5 py-2.5 rounded-xl justify-between'
+                        className={`flex items-center text-xs sm:text-[13px] transition-all relative group cursor-pointer ${
+                          isCollapsed ? 'w-11 h-11 mx-auto justify-center p-0 rounded-xl' : 'w-full gap-3 px-3.5 py-2.5 rounded-xl justify-between'
                         } ${
                           groupActive && !isOpen
                             ? 'text-[#FFF9F9] font-bold'
@@ -465,7 +483,7 @@ export default function Sidebar({
                               }`}
                             />
                             {groupBadge > 0 && isCollapsed && (
-                              <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 flex items-center justify-center rounded-full bg-[#E11D48] text-white text-[9px] font-bold px-1 ring-2 ring-white animate-pulse">
+                              <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 flex items-center justify-center rounded-full bg-[#E11D48] text-white text-[9px] font-bold px-1 ring-2 ring-white animate-pulse">
                                 {groupBadge > 99 ? '99+' : groupBadge}
                               </span>
                             )}
@@ -553,10 +571,11 @@ export default function Sidebar({
 
       {/* ── Expand button when collapsed ──────────── */}
       {onToggleCollapse && isCollapsed && (
-        <div className="hidden lg:flex justify-center p-2 border-t border-slate-100">
+        <div className="hidden lg:flex justify-center py-2 border-t border-slate-100">
           <button
+            type="button"
             onClick={onToggleCollapse}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
+            className="w-11 h-11 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
             title="Buka Sidebar"
           >
             <ChevronRight className="w-5 h-5" />
@@ -565,13 +584,13 @@ export default function Sidebar({
       )}
 
       {/* ── Footer: Logout ────────────────────────── */}
-      <div className="px-3 py-3 border-t border-slate-100 shrink-0">
+      <div className={`${isCollapsed ? 'px-2 py-2.5' : 'px-3 py-3'} border-t border-slate-100 shrink-0`}>
         <button
           type="button"
           onClick={() => setShowLogoutConfirm(true)}
           title={isCollapsed ? 'Keluar' : undefined}
-          className={`w-full flex items-center rounded-xl text-sm font-medium text-[#EF4444] hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer ${
-            isCollapsed ? 'justify-center py-2.5 px-0' : 'gap-3 px-3.5 py-2.5'
+          className={`flex items-center rounded-xl text-sm font-medium text-[#EF4444] hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer ${
+            isCollapsed ? 'w-11 h-11 mx-auto justify-center p-0' : 'w-full gap-3 px-3.5 py-2.5'
           }`}
         >
           <LogOut className="w-5 h-5 text-[#EF4444] shrink-0 stroke-[2]" />

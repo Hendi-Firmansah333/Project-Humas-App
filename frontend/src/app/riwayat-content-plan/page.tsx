@@ -259,19 +259,19 @@ export default function ContentPlanHistoryPage() {
 
   if (loading) {
     return (
-      <AdminLayout title="Riwayat Content Plan">
+      <AdminLayout title="Riwayat Rencana Konten">
         <TableSkeleton rows={5} />
       </AdminLayout>
     );
   }
 
   return (
-    <AdminLayout title="Riwayat Content Plan">
+    <AdminLayout title="Riwayat Rencana Konten">
       <div className="space-y-5">
         {/* Header Banner & Controls */}
         <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
           <div>
-            <h1 className="text-lg font-bold text-slate-900 tracking-tight">Riwayat Content Plan</h1>
+            <h1 className="text-lg font-bold text-slate-900 tracking-tight">Riwayat Rencana Konten</h1>
             <p className="text-xs text-slate-500 mt-0.5">
               Daftar perencanaan konten yang sudah dipublikasikan (Published), selesai (Selesai), atau dibatalkan.
             </p>

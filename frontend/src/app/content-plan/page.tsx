@@ -60,18 +60,18 @@ interface ContentItem {
   picAvatar?: string;
   picId?: number;
   status:
-    | 'DRAFT'
-    | 'DITUGASKAN'
-    | 'DALAM_PENGERJAAN'
-    | 'MENUNGGU_VERIFIKASI_ADMIN'
-    | 'REVISI'
-    | 'MENUNGGU_PERSETUJUAN_KEPALA_HUMAS'
-    | 'DISETUJUI'
-    | 'PUBLISHED'
-    | 'SELESAI'
-    | 'DIBATALKAN'
-    | 'MENUNGGU'
-    | 'PROSES';
+  | 'DRAFT'
+  | 'DITUGASKAN'
+  | 'DALAM_PENGERJAAN'
+  | 'MENUNGGU_VERIFIKASI_ADMIN'
+  | 'REVISI'
+  | 'MENUNGGU_PERSETUJUAN_KEPALA_HUMAS'
+  | 'DISETUJUI'
+  | 'PUBLISHED'
+  | 'SELESAI'
+  | 'DIBATALKAN'
+  | 'MENUNGGU'
+  | 'PROSES';
   caption: string;
   category?: string;
   mediaUrl?: string;
@@ -342,7 +342,7 @@ export default function ContentPlanPage() {
         if (typeof window !== 'undefined') {
           try {
             localStorage.setItem('humas_typed_platforms_v1', JSON.stringify(next));
-          } catch {}
+          } catch { }
         }
         return next;
       });
@@ -357,7 +357,7 @@ export default function ContentPlanPage() {
         if (typeof window !== 'undefined') {
           try {
             localStorage.setItem('humas_typed_content_types_v1', JSON.stringify(next));
-          } catch {}
+          } catch { }
         }
         return next;
       });
@@ -995,17 +995,17 @@ export default function ContentPlanPage() {
 
   if (loading) {
     return (
-      <AdminLayout title="Content Plan">
+      <AdminLayout title="Rencana Konten">
         <TableSkeleton rows={5} />
       </AdminLayout>
     );
   }
 
   const pageTitle = isTimHumas
-    ? 'Content Plan Saya'
+    ? 'Rencana Konten Saya'
     : isSuperAdmin
-      ? 'Review & Approval Content Plan'
-      : 'Manajemen Content Plan';
+      ? 'Tinjauan & Persetujuan Rencana Konten'
+      : 'Manajemen Rencana Konten';
 
   const pageSubtitle = isTimHumas
     ? 'Daftar tugas pembuatan konten yang ditugaskan kepada Anda. Lengkapi visual, caption, dan link sebelum mengirim untuk review.'
@@ -1026,7 +1026,7 @@ export default function ContentPlanPage() {
             {/* Tombol Tambah HANYA untuk Admin Humas */}
             {isAdmin && (
               <CustomButton variant="primary" icon={Plus} onClick={handleOpenCreate}>
-                Tambah Content Plan
+                Tambah Rencana Konten
               </CustomButton>
             )}
           </div>
@@ -1177,7 +1177,7 @@ export default function ContentPlanPage() {
       <CustomModal
         isOpen={isViewerOpen}
         onClose={() => setIsViewerOpen(false)}
-        title={isSuperAdmin ? 'Review & Persetujuan Content Plan' : 'Detail Content Plan'}
+        title={isSuperAdmin ? 'Tinjauan & Persetujuan Rencana Konten' : 'Detail Rencana Konten'}
         subtitle={selectedItem ? `ID #${selectedItem.id} • ${selectedItem.title}` : ''}
         maxWidth="3xl"
       >
@@ -1666,7 +1666,7 @@ export default function ContentPlanPage() {
       <CustomModal
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
-        title="Tambah Content Plan Baru"
+        title="Tambah Rencana Konten Baru"
         subtitle="Rencanakan konten editorial, platform, deadline, dan tentukan PIC."
         maxWidth="2xl"
       >
