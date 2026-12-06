@@ -56,3 +56,6 @@ mobile/macos/Flutter/ephemeral/
 
 # Local Windows batch scripts
 *.bat
+
+# Generated code proof screenshots (local report exports)
+bukti-kode/

@@ -167,11 +167,21 @@ class _CheckinScreenState extends State<CheckinScreen> {
                                 style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                               ),
                               const SizedBox(height: 4),
-                              if (userPoint != null)
+                              if (userPoint != null) ...[
                                 Text(
                                   '${userPoint.latitude.toStringAsFixed(4)}, ${userPoint.longitude.toStringAsFixed(4)}',
                                   style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
                                 ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Jarak ke lokasi: ${_locationResult!.distanceMeters.round()} m (maks ${activity.geofenceRadiusMeters.round()} m)',
+                                  style: TextStyle(
+                                    color: _isLocationValid ? AppColors.success : AppColors.danger,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                         ),

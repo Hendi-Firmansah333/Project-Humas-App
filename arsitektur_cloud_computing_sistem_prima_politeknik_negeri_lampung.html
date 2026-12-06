@@ -1,0 +1,2359 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arsitektur Cloud Computing Sistem PRIMA — Politeknik Negeri Lampung</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cloud-navy: #071A2B;
+      --deep-teal: #0A3D52;
+      --sky-cyan: #0EA5E9;
+      --accent-cyan: #38BDF8;
+      --mint-teal: #14B8A6;
+      --bg-light: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --text-soft: #64748B;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --slide-w: 1280px;
+      --slide-h: 720px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #030C16;
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Top Progress Bar */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 100;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 9.09%;
+      background: linear-gradient(90deg, var(--mint-teal), var(--sky-cyan), var(--accent-cyan));
+      transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 0 12px rgba(14, 165, 233, 0.65);
+    }
+
+    /* Viewport & Perfectly Centered 16:9 Stage */
+    .deck-viewport {
+      position: fixed;
+      top: 4px;
+      left: 0;
+      right: 0;
+      bottom: 58px;
+      overflow: hidden;
+    }
+
+    .deck-stage {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: var(--slide-w);
+      height: var(--slide-h);
+      transform-origin: center center;
+      transform: translate(-50%, -50%) scale(1);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(56, 189, 248, 0.14);
+      background: var(--bg-light);
+    }
+
+    /* Slide Base */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      padding: 34px 46px 30px 46px;
+      background: var(--bg-light);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(26px) scale(0.992);
+      transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                  visibility 0.35s;
+      overflow: hidden;
+    }
+
+    .slide.prev-out {
+      transform: translateX(-26px) scale(0.992);
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+      z-index: 2;
+    }
+
+    .slide.slide-dark {
+      background: linear-gradient(135deg, #071A2B 0%, #0A3D52 60%, #0C4B66 100%);
+      color: #F8FAFC;
+    }
+
+    .bg-grid-dark {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.065) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.065) 1px, transparent 1px);
+      background-size: 38px 38px;
+      pointer-events: none;
+    }
+
+    .bg-glow-1 {
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.22) 0%, transparent 68%);
+      top: -150px;
+      right: -80px;
+      pointer-events: none;
+    }
+
+    .bg-glow-2 {
+      position: absolute;
+      width: 440px;
+      height: 440px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(20, 184, 166, 0.18) 0%, transparent 70%);
+      bottom: -160px;
+      left: -80px;
+      pointer-events: none;
+    }
+
+    /* Slide Header */
+    .slide-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+
+    .slide-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #0369A1;
+      background: rgba(14, 165, 233, 0.11);
+      border: 1px solid rgba(14, 165, 233, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 7px;
+    }
+
+    .slide-dark .slide-eyebrow {
+      color: #7DD3FC;
+      background: rgba(14, 165, 233, 0.18);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .slide-title {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--cloud-navy);
+    }
+
+    .slide-dark .slide-title {
+      color: #FFFFFF;
+    }
+
+    .slide-subtitle {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .slide-dark .slide-subtitle {
+      color: #CBD5E1;
+    }
+
+    .slide-num-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--deep-teal);
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      white-space: nowrap;
+    }
+
+    .slide-dark .slide-num-badge {
+      color: #7DD3FC;
+      background: rgba(7, 26, 43, 0.72);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+
+    /* Slide Body & Footer */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 2;
+      min-height: 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-soft);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .slide-dark .slide-footer {
+      border-top-color: rgba(148, 163, 184, 0.2);
+      color: #94A3B8;
+    }
+
+    /* Cards & Typography */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-dark {
+      background: rgba(7, 26, 43, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 12px;
+      padding: 15px 18px;
+    }
+
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--cloud-navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .card-dark .card-title {
+      color: #FFFFFF;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+      background: #F1F5F9;
+      color: #0A3D52;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .card-dark code,
+    .slide-dark code {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7DD3FC;
+    }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #F1F5F9;
+      color: var(--deep-teal);
+      border: 1px solid #E2E8F0;
+      white-space: nowrap;
+    }
+
+    .pill-sky {
+      background: rgba(14, 165, 233, 0.12);
+      color: #0369A1;
+      border-color: rgba(14, 165, 233, 0.32);
+    }
+
+    .pill-teal {
+      background: rgba(20, 184, 166, 0.12);
+      color: #0F766E;
+      border-color: rgba(20, 184, 166, 0.32);
+    }
+
+    .pill-emerald {
+      background: rgba(16, 185, 129, 0.12);
+      color: #047857;
+      border-color: rgba(16, 185, 129, 0.32);
+    }
+
+    .pill-amber {
+      background: rgba(245, 158, 11, 0.13);
+      color: #B45309;
+      border-color: rgba(245, 158, 11, 0.32);
+    }
+
+    .pill-navy {
+      background: var(--cloud-navy);
+      color: #E2E8F0;
+      border-color: #1E293B;
+    }
+
+    .pill-dark-sky {
+      background: rgba(14, 165, 233, 0.18);
+      color: #7DD3FC;
+      border: 1px solid rgba(56, 189, 248, 0.38);
+    }
+
+    .pill-dark-teal {
+      background: rgba(20, 184, 166, 0.18);
+      color: #5EEAD4;
+      border: 1px solid rgba(94, 234, 212, 0.35);
+    }
+
+    .pill-dark-emerald {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6EE7B7;
+      border: 1px solid rgba(110, 231, 183, 0.35);
+    }
+
+    .pill-dark-amber {
+      background: rgba(245, 158, 11, 0.18);
+      color: #FCD34D;
+      border: 1px solid rgba(252, 211, 77, 0.35);
+    }
+
+    /* Grid Helpers */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 12.5px;
+      line-height: 1.44;
+      color: var(--text-muted);
+    }
+
+    .bullet-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--sky-cyan);
+    }
+
+    .bullet-list strong {
+      color: var(--cloud-navy);
+      font-weight: 700;
+    }
+
+    .card-dark .bullet-list li { color: #CBD5E1; }
+    .card-dark .bullet-list strong { color: #FFFFFF; }
+
+    /* Table Styling (Slide 2) */
+    .cloud-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.2px;
+    }
+
+    .cloud-table th {
+      text-align: left;
+      padding: 8px 12px;
+      background: #071A2B;
+      color: #7DD3FC;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .cloud-table th:first-child { border-top-left-radius: 8px; }
+    .cloud-table th:last-child { border-top-right-radius: 8px; }
+
+    .cloud-table td {
+      padding: 8.5px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: middle;
+    }
+
+    .cloud-table tr:nth-child(even) td {
+      background: #F8FAFC;
+    }
+
+    .cloud-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Slide 1 Cover */
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1.24fr 0.96fr;
+      gap: 32px;
+      align-items: center;
+      height: 100%;
+      position: relative;
+      z-index: 2;
+    }
+
+    .cover-title {
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.09;
+      color: #FFFFFF;
+      margin: 16px 0 14px 0;
+    }
+
+    .cover-title span {
+      background: linear-gradient(90deg, #38BDF8, #2DD4BF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .cover-desc {
+      font-size: 16px;
+      line-height: 1.55;
+      color: #CBD5E1;
+      max-width: 610px;
+      margin-bottom: 24px;
+    }
+
+    .cover-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-bottom: 24px;
+    }
+
+    .cover-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      background: rgba(7, 26, 43, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: #E2E8F0;
+    }
+
+    .cover-chip .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* Slide 3 Interactive Zone Controls */
+    .zone-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+      flex-wrap: wrap;
+    }
+
+    .zone-btn {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .zone-btn:hover {
+      border-color: var(--sky-cyan);
+      color: #0369A1;
+    }
+
+    .zone-btn.active {
+      background: var(--cloud-navy);
+      color: #7DD3FC;
+      border-color: var(--cloud-navy);
+      box-shadow: 0 4px 12px rgba(7, 26, 43, 0.2);
+    }
+
+    .cloud-zone-group {
+      transition: opacity 0.25s ease;
+      cursor: pointer;
+    }
+
+    .cloud-zone-group.dimmed {
+      opacity: 0.24;
+    }
+
+    .zone-info-bar {
+      margin-top: 8px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      background: #071A2B;
+      color: #E2E8F0;
+      font-size: 12.2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Metric Callout */
+    .metric-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--deep-teal);
+    }
+
+    .metric-lbl {
+      font-size: 11px;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    /* Bottom Navigation Bar */
+    .nav-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      background: rgba(7, 26, 43, 0.96);
+      border-top: 1px solid rgba(56, 189, 248, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 120;
+      backdrop-filter: blur(12px);
+    }
+
+    .nav-left, .nav-center, .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #F8FAFC;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .nav-brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: linear-gradient(135deg, var(--sky-cyan), var(--mint-teal));
+    }
+
+    .nav-slide-name {
+      font-size: 12px;
+      color: #94A3B8;
+      max-width: 280px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-nav {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(255, 255, 255, 0.06);
+      color: #E2E8F0;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-nav:hover:not(:disabled) {
+      background: rgba(14, 165, 233, 0.24);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #FFFFFF;
+    }
+
+    .btn-nav:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-nav.btn-primary {
+      background: linear-gradient(135deg, #0284C7, #0D9488);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #FFFFFF;
+    }
+
+    .btn-nav.btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .slide-counter {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: #7DD3FC;
+      min-width: 66px;
+      text-align: center;
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .kbd-hint {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #CBD5E1;
+    }
+
+    /* Grid Overview Modal */
+    .grid-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 12, 22, 0.94);
+      backdrop-filter: blur(12px);
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      padding: 24px 32px;
+      overflow-y: auto;
+    }
+
+    .grid-modal.open { display: flex; }
+
+    .grid-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      color: #F8FAFC;
+    }
+
+    .grid-modal-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .thumb-card {
+      background: #0B2236;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 124px;
+      text-align: left;
+    }
+
+    .thumb-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--sky-cyan);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.38);
+    }
+
+    .thumb-card.current {
+      border-color: var(--mint-teal);
+      background: #0E314D;
+      box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.35);
+    }
+
+    .thumb-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #7DD3FC;
+      margin-bottom: 6px;
+    }
+
+    .thumb-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+
+    .thumb-tag {
+      font-size: 11px;
+      color: #94A3B8;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      right: 22px;
+      background: #071A2B;
+      color: #F8FAFC;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      z-index: 250;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 820px) {
+      .nav-slide-name, .kbd-hint, .btn-label-hide { display: none; }
+      .nav-bar { padding: 0 10px; }
+    }
+
+    /* Print / Export PDF */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 0;
+      }
+
+      html, body {
+        width: 100%;
+        height: auto;
+        overflow: visible !important;
+        background: #FFFFFF !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .progress-track,
+      .nav-bar,
+      .grid-modal,
+      .toast,
+      .zone-controls {
+        display: none !important;
+      }
+
+      .deck-viewport {
+        position: static !important;
+        inset: auto !important;
+        overflow: visible !important;
+      }
+
+      .deck-stage {
+        position: static !important;
+        top: auto !important;
+        left: auto !important;
+        width: 100% !important;
+        height: auto !important;
+        transform: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+        background: transparent !important;
+      }
+
+      .slide {
+        position: relative !important;
+        inset: auto !important;
+        width: 1280px !important;
+        height: 720px !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+        transform: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        margin: 0 auto !important;
+      }
+
+      .slide:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      .cloud-zone-group.dimmed {
+        opacity: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Progress Bar -->
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Stage Viewport -->
+  <main class="deck-viewport" id="deckViewport">
+    <div class="deck-stage" id="deckStage">
+
+      <!-- =================================================================
+           SLIDE 1: COVER / JUDUL
+      ================================================================== -->
+      <section class="slide slide-dark active" data-title="Cover — Arsitektur Cloud Computing PRIMA" data-category="Cloud Overview">
+        <div class="bg-grid-dark"></div>
+        <div class="bg-glow-1"></div>
+        <div class="bg-glow-2"></div>
+
+        <div class="cover-layout">
+          <div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <span class="pill pill-dark-sky">CLOUD COMPUTING ARCHITECTURE</span>
+              <span class="pill pill-dark-teal">POLITEKNIK NEGERI LAMPUNG</span>
+            </div>
+
+            <h1 class="cover-title">
+              Arsitektur Cloud Computing<br /><span>Sistem PRIMA</span>
+            </h1>
+
+            <p class="cover-desc">
+              Implementasi Multi-Cloud Serverless &amp; Hybrid Containerization untuk Operasional Kehumasan Politeknik Negeri Lampung.
+            </p>
+
+            <div class="cover-stack">
+              <div class="cover-chip"><span class="dot" style="background:#38BDF8;"></span>Vercel Serverless</div>
+              <div class="cover-chip"><span class="dot" style="background:#10B981;"></span>Neon PostgreSQL</div>
+              <div class="cover-chip"><span class="dot" style="background:#0EA5E9;"></span>Cloudinary CDN</div>
+              <div class="cover-chip"><span class="dot" style="background:#F59E0B;"></span>Firebase FCM</div>
+              <div class="cover-chip"><span class="dot" style="background:#14B8A6;"></span>Docker</div>
+              <div class="cover-chip"><span class="dot" style="background:#A78BFA;"></span>GitHub Actions</div>
+            </div>
+
+            <div style="display:flex; gap:26px; padding-top:16px; border-top:1px solid rgba(148,163,184,0.22);">
+              <div>
+                <div style="font-size:11px; color:#94A3B8; text-transform:uppercase; letter-spacing:0.06em;">Model Deployment</div>
+                <div style="font-size:13.5px; font-weight:700; color:#F8FAFC; margin-top:2px;">Hybrid &amp; Multi-Cloud (NIST)</div>
+              </div>
+              <div>
+                <div style="font-size:11px; color:#94A3B8; text-transform:uppercase; letter-spacing:0.06em;">Fokus Paparan</div>
+                <div style="font-size:13.5px; font-weight:700; color:#7DD3FC; margin-top:2px;">Serverless, DBaaS, CDN, Docker &amp; FinOps</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cloud Constellation SVG -->
+          <div style="display:flex; align-items:center; justify-content:center;">
+            <svg viewBox="0 0 480 460" width="440" height="422" style="max-width:100%; height:auto;" role="img" aria-label="Ilustrasi Multi-Cloud Sistem PRIMA">
+              <defs>
+                <linearGradient id="clGradCore" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0EA5E9" />
+                  <stop offset="100%" stop-color="#14B8A6" />
+                </linearGradient>
+                <linearGradient id="clNode" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0F2D46" />
+                  <stop offset="100%" stop-color="#071A2B" />
+                </linearGradient>
+              </defs>
+
+              <!-- Cloud Rings -->
+              <circle cx="240" cy="230" r="196" fill="none" stroke="rgba(56,189,248,0.2)" stroke-width="1.5" stroke-dasharray="6 6" />
+              <circle cx="240" cy="230" r="136" fill="none" stroke="rgba(20,184,166,0.25)" stroke-width="1.5" />
+
+              <!-- Links -->
+              <line x1="240" y1="76" x2="240" y2="174" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 4" />
+              <line x1="94" y1="154" x2="168" y2="205" stroke="#10B981" stroke-width="2" stroke-dasharray="4 4" />
+              <line x1="386" y1="154" x2="312" y2="205" stroke="#0EA5E9" stroke-width="2" stroke-dasharray="4 4" />
+              <line x1="94" y1="312" x2="168" y2="255" stroke="#14B8A6" stroke-width="2" stroke-dasharray="4 4" />
+              <line x1="386" y1="312" x2="312" y2="255" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 4" />
+              <line x1="240" y1="384" x2="240" y2="286" stroke="#A78BFA" stroke-width="2" stroke-dasharray="4 4" />
+
+              <!-- Center Cloud Core -->
+              <rect x="150" y="176" width="180" height="108" rx="20" fill="url(#clGradCore)" stroke="#BAE6FD" stroke-width="1.6" />
+              <path d="M222 208a11 11 0 0 1 21-3 9 9 0 0 1 15 6 7 7 0 0 1-1 14h-34a8 8 0 0 1-1-17z" fill="rgba(7,26,43,0.35)" stroke="#FFFFFF" stroke-width="1.6" />
+              <text x="240" y="246" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-size="16" font-weight="800">PRIMA Cloud</text>
+              <text x="240" y="266" text-anchor="middle" fill="#E0F2FE" font-family="JetBrains Mono" font-size="10.5" font-weight="600">Hybrid &amp; Multi-Cloud</text>
+
+              <!-- Top: Vercel -->
+              <rect x="158" y="20" width="164" height="58" rx="12" fill="url(#clNode)" stroke="#38BDF8" stroke-width="1.5" />
+              <text x="240" y="44" text-anchor="middle" fill="#7DD3FC" font-family="JetBrains Mono" font-size="10" font-weight="700">PAAS / FAAS</text>
+              <text x="240" y="64" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-size="13.5" font-weight="700">Vercel Edge &amp; API</text>
+
+              <!-- Left Top: Neon -->
+              <rect x="14" y="122" width="150" height="62" rx="12" fill="url(#clNode)" stroke="#10B981" stroke-width="1.5" />
+              <text x="89" y="147" text-anchor="middle" fill="#6EE7B7" font-family="JetBrains Mono" font-size="10" font-weight="700">DBAAS</text>
+              <text x="89" y="168" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-size="13" font-weight="700">Neon PG 16</text>
+
+              <!-- Right Top: Cloudinary -->
+              <rect x="316" y="122" width="150" height="62" rx="12" fill="url(#clNode)" stroke="#0EA5E9" stroke-width="1.5" />
+              <text x="391" y="147" text-anchor="middle" fill="#7DD3FC" font-family="JetBrains Mono" font-size="10" font-weight="700">OBJECT + CDN</text>
+              <text x="391" y="168" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-size="13" font-weight="700">Cloudinary</text>
+
+              <!-- Left Bottom: Docker -->
+              <rect x="14" y="280" width="150" height="62" rx="12" fill="url(#clNode)" stroke="#14B8A6" stroke-width="1.5" />
+              <text x="89" y="305" text-anchor="middle" fill="#5EEAD4" font-family="JetBrains Mono" font-size="10" font-weight="700">HYBRID CAAS</text>
+              <text x="89" y="326" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-size="13" font-weight="700">Docker Compose</text>
+
+              <!-- Right Bottom: FCM -->
+              <rect x="316" y="280" width="150" height="62" rx="12" fill="url(#clNode)" stroke="#F59E0B" stroke-width="1.5" />
+              <text x="391" y="305" text-anchor="middle" fill="#FCD34D" font-family="JetBrains Mono" font-size="10" font-weight="700">BAAS MESSAGING</text>
+              <text x="391" y="326" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-size="13" font-weight="700">Firebase FCM</text>
+
+              <!-- Bottom: GitHub Actions -->
+              <rect x="150" y="384" width="180" height="56" rx="12" fill="url(#clNode)" stroke="#A78BFA" stroke-width="1.5" />
+              <text x="240" y="407" text-anchor="middle" fill="#DDD6FE" font-family="JetBrains Mono" font-size="10" font-weight="700">CLOUD CI/CD</text>
+              <text x="240" y="427" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-size="13" font-weight="700">GitHub Actions</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 2: MODEL CLOUD & KLASIFIKASI LAYANAN (KERANGKA NIST)
+      ================================================================== -->
+      <section class="slide" data-title="Model Cloud & Klasifikasi Layanan (NIST)" data-category="Kerangka NIST">
+        <div class="slide-header" style="margin-bottom:13px;">
+          <div>
+            <div class="slide-eyebrow">02 • Kerangka Cloud Computing (NIST SP 800-145)</div>
+            <h2 class="slide-title">Model Deployment Hybrid &amp; Pemetaan Service Model</h2>
+            <p class="slide-subtitle">Kombinasi layanan public cloud spesialis untuk produksi dan opsi kontainerisasi privat untuk kedaulatan infrastruktur kampus.</p>
+          </div>
+          <div class="slide-num-badge">02 / 11</div>
+        </div>
+
+        <div class="slide-body" style="justify-content:space-between; gap:14px;">
+          <!-- Top: Deployment Model Cards -->
+          <div class="grid-2" style="gap:14px;">
+            <div class="card" style="border-left:5px solid #0EA5E9; padding:13px 16px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                <span style="font-size:14.5px; font-weight:800; color:var(--cloud-navy);">Public Multi-Cloud (Production)</span>
+                <span class="pill pill-sky">MULTI-CLOUD</span>
+              </div>
+              <p style="font-size:12.5px; color:var(--text-muted); line-height:1.45;">
+                Menggabungkan layanan <em>best-of-breed</em> — <strong>Vercel + Neon + Cloudinary + Firebase + GitHub</strong> — sehingga tiap beban kerja (compute, DB, media, push, CI/CD) berjalan pada infrastruktur paling optimal.
+              </p>
+            </div>
+
+            <div class="card" style="border-left:5px solid #14B8A6; padding:13px 16px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                <span style="font-size:14.5px; font-weight:800; color:var(--cloud-navy);">Private / On-Premise Option</span>
+                <span class="pill pill-teal">HYBRID READY</span>
+              </div>
+              <p style="font-size:12.5px; color:var(--text-muted); line-height:1.45;">
+                Didukung <strong>Docker Compose</strong> terisolasi untuk kesiapan migrasi ke server internal Politeknik Negeri Lampung kapan saja — secara strategis <strong>menghindari <em>vendor lock-in</em></strong>.
+              </p>
+            </div>
+          </div>
+
+          <!-- Bottom: NIST Service Model Mapping Table -->
+          <div class="card" style="padding:12px 14px; flex:1; display:flex; flex-direction:column; justify-content:center;">
+            <table class="cloud-table">
+              <thead>
+                <tr>
+                  <th style="width:27%;">SERVICE MODEL (NIST)</th>
+                  <th style="width:25%;">CLOUD PROVIDER / PLATFORM</th>
+                  <th style="width:48%;">PERAN &amp; IMPLEMENTASI PADA SISTEM PRIMA</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="pill pill-sky">PaaS / FaaS</span><br /><span style="font-size:11px; color:var(--text-soft);">Serverless Compute</span></td>
+                  <td><strong>Vercel</strong></td>
+                  <td>Frontend Next.js 16 (Edge/SSR) &amp; Backend NestJS 11 Serverless API di <code>polihumas-api.vercel.app</code>.</td>
+                </tr>
+                <tr>
+                  <td><span class="pill pill-emerald">DBaaS</span><br /><span style="font-size:11px; color:var(--text-soft);">Database as a Service</span></td>
+                  <td><strong>Neon Serverless</strong></td>
+                  <td>Managed PostgreSQL 16 serverless dengan <em>connection pooling</em> adaptif via <code>@prisma/adapter-pg</code>.</td>
+                </tr>
+                <tr>
+                  <td><span class="pill pill-sky">Object Storage &amp; CDN</span></td>
+                  <td><strong>Cloudinary</strong></td>
+                  <td>Direct upload media/selfie presensi (<code>api.cloudinary.com</code>) &amp; distribusi gambar lewat Global CDN.</td>
+                </tr>
+                <tr>
+                  <td><span class="pill pill-amber">BaaS / Cloud Messaging</span></td>
+                  <td><strong>Google Firebase (FCM)</strong></td>
+                  <td>Pengiriman push notification real-time lintas Android &amp; iOS melalui <code>firebase-admin</code> SDK.</td>
+                </tr>
+                <tr>
+                  <td><span class="pill pill-teal">CaaS / Containerization</span></td>
+                  <td><strong>Docker &amp; Compose</strong></td>
+                  <td>Multi-stage build (<code>node:20-alpine</code>) &amp; orkestrasi 3 container terisolasi untuk mode on-premise.</td>
+                </tr>
+                <tr>
+                  <td><span class="pill pill-navy">Cloud CI/CD</span></td>
+                  <td><strong>GitHub Actions</strong></td>
+                  <td>Otomatisasi audit keamanan (<code>ubuntu-latest</code>) &amp; kompilasi iOS <code>PRIMA.ipa</code> (<code>macos-latest</code>).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Arsitektur Cloud Computing PRIMA — Politeknik Negeri Lampung</span>
+          <span class="mono">NIST Deployment: Hybrid Multi-Cloud • 6 Kategori Service Model</span>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 3: TOPOLOGI MULTI-CLOUD END-TO-END (DIAGRAM SVG BESAR)
+      ================================================================== -->
+      <section class="slide" data-title="Topologi Multi-Cloud End-to-End" data-category="Topologi Cloud">
+        <div class="slide-header" style="margin-bottom:10px;">
+          <div>
+            <div class="slide-eyebrow">03 • Topologi Multi-Cloud End-to-End</div>
+            <h2 class="slide-title">Zona Jaringan &amp; Aliran Trafik HTTPS/TLS PRIMA</h2>
+            <p class="slide-subtitle">Klik zona cloud di bawah untuk menyorot jalur konektivitas dan peran masing-masing layanan cloud.</p>
+          </div>
+          <div class="slide-num-badge">03 / 11</div>
+        </div>
+
+        <div class="slide-body">
+          <div class="zone-controls" id="zoneControls">
+            <button type="button" class="zone-btn active" data-zone="all">Semua Zona</button>
+            <button type="button" class="zone-btn" data-zone="client">1. Edge / Client Zone</button>
+            <button type="button" class="zone-btn" data-zone="vercel">2. Vercel Edge &amp; Serverless</button>
+            <button type="button" class="zone-btn" data-zone="managed">3. Managed Cloud Services</button>
+            <button type="button" class="zone-btn" data-zone="devops">4. DevOps Cloud Zone</button>
+          </div>
+
+          <div class="card" style="padding:12px 14px; flex:1; display:flex; align-items:center;">
+            <svg viewBox="0 0 1160 446" width="100%" height="100%" role="img" aria-label="Diagram Topologi Multi-Cloud End-to-End PRIMA">
+              <defs>
+                <marker id="arrSky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0EA5E9" />
+                </marker>
+                <marker id="arrEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981" />
+                </marker>
+                <marker id="arrAmber2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B" />
+                </marker>
+                <marker id="arrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#6366F1" />
+                </marker>
+              </defs>
+
+              <!-- ZONE 1: EDGE / CLIENT ZONE (Left) -->
+              <g class="cloud-zone-group" data-zone="client">
+                <rect x="6" y="8" width="218" height="316" rx="14" fill="#F0F9FF" stroke="#0EA5E9" stroke-width="1.6" />
+                <rect x="18" y="20" width="194" height="28" rx="7" fill="#0369A1" />
+                <text x="115" y="38" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="10.5" font-weight="700">1. EDGE / CLIENT ZONE</text>
+
+                <!-- Web Browser -->
+                <rect x="20" y="64" width="190" height="104" rx="10" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.4" />
+                <text x="115" y="92" text-anchor="middle" fill="#071A2B" font-family="Plus Jakarta Sans" font-size="13.5" font-weight="800">Web Admin Browser</text>
+                <text x="115" y="112" text-anchor="middle" fill="#475569" font-family="Plus Jakarta Sans" font-size="11">Kepala &amp; Admin Humas</text>
+                <text x="115" y="132" text-anchor="middle" fill="#0369A1" font-family="JetBrains Mono" font-size="10" font-weight="600">HTTPS / TLS 1.3</text>
+                <text x="115" y="150" text-anchor="middle" fill="#64748B" font-family="JetBrains Mono" font-size="9.5">Next.js SSR + Polling</text>
+
+                <!-- Mobile App -->
+                <rect x="20" y="186" width="190" height="122" rx="10" fill="#FFFFFF" stroke="#14B8A6" stroke-width="1.4" />
+                <text x="115" y="214" text-anchor="middle" fill="#071A2B" font-family="Plus Jakarta Sans" font-size="13.5" font-weight="800">Mobile App (Flutter)</text>
+                <text x="115" y="234" text-anchor="middle" fill="#475569" font-family="Plus Jakarta Sans" font-size="11">Android &amp; iOS Lapangan</text>
+                <text x="115" y="254" text-anchor="middle" fill="#0F766E" font-family="JetBrains Mono" font-size="10" font-weight="600">HTTPS-Only (No Cleartext)</text>
+                <text x="115" y="274" text-anchor="middle" fill="#0369A1" font-family="JetBrains Mono" font-size="9.5">Direct Upload Cloudinary</text>
+                <text x="115" y="292" text-anchor="middle" fill="#B45309" font-family="JetBrains Mono" font-size="9.5">Terima Push FCM</text>
+              </g>
+
+              <!-- Arrows Client -> Vercel -->
+              <line x1="224" y1="116" x2="292" y2="116" stroke="#0EA5E9" stroke-width="2.2" marker-end="url(#arrSky)" />
+              <text x="258" y="106" text-anchor="middle" fill="#0369A1" font-family="JetBrains Mono" font-size="9.5" font-weight="700">HTTPS</text>
+
+              <line x1="224" y1="228" x2="292" y2="228" stroke="#0EA5E9" stroke-width="2.2" marker-end="url(#arrSky)" />
+              <text x="258" y="218" text-anchor="middle" fill="#0369A1" font-family="JetBrains Mono" font-size="9.5" font-weight="700">REST+JWT</text>
+
+              <!-- ZONE 2: VERCEL EDGE & SERVERLESS (Center) -->
+              <g class="cloud-zone-group" data-zone="vercel">
+                <rect x="298" y="8" width="356" height="316" rx="14" fill="#071A2B" stroke="#38BDF8" stroke-width="1.8" />
+                <rect x="312" y="20" width="328" height="28" rx="7" fill="#0A3D52" stroke="#38BDF8" />
+                <text x="476" y="38" text-anchor="middle" fill="#7DD3FC" font-family="JetBrains Mono" font-size="10.5" font-weight="700">2. EDGE CDN &amp; SERVERLESS ZONE (VERCEL)</text>
+
+                <!-- TLS / Routing Header -->
+                <rect x="314" y="58" width="324" height="32" rx="7" fill="rgba(56,189,248,0.16)" stroke="rgba(56,189,248,0.4)" />
+                <text x="476" y="78" text-anchor="middle" fill="#BAE6FD" font-family="JetBrains Mono" font-size="10.5" font-weight="700">Vercel Edge Network • Auto TLS/HTTPS Routing</text>
+
+                <!-- Next.js Edge -->
+                <rect x="314" y="102" width="324" height="84" rx="10" fill="#0F2D46" stroke="#38BDF8" stroke-width="1.3" />
+                <text x="330" y="126" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-size="13.5" font-weight="800">Next.js 16 Edge &amp; SSR</text>
+                <text x="330" y="146" fill="#CBD5E1" font-family="Plus Jakarta Sans" font-size="11.5">Global Edge CDN untuk aset statis &amp; SSR</text>
+                <text x="330" y="168" fill="#5EEAD4" font-family="JetBrains Mono" font-size="10">CSP Headers • Low-Latency Delivery</text>
+
+                <!-- NestJS Serverless -->
+                <rect x="314" y="200" width="324" height="108" rx="10" fill="#0F2D46" stroke="#14B8A6" stroke-width="1.5" />
+                <text x="330" y="224" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-size="13.5" font-weight="800">NestJS 11 Serverless Function</text>
+                <text x="330" y="244" fill="#7DD3FC" font-family="JetBrains Mono" font-size="10.5">polihumas-api.vercel.app</text>
+                <text x="330" y="266" fill="#CBD5E1" font-family="Plus Jakarta Sans" font-size="11.5">Auto-Scaling • Scale-to-Zero • Stateless</text>
+                <text x="330" y="288" fill="#5EEAD4" font-family="JetBrains Mono" font-size="10">Helmet • CORS • Throttler • JWT/RBAC</text>
+              </g>
+
+              <!-- Arrows Vercel -> Managed Cloud -->
+              <line x1="654" y1="224" x2="732" y2="96" stroke="#10B981" stroke-width="2.2" marker-end="url(#arrEmerald)" />
+              <rect x="652" y="126" width="84" height="18" rx="4" fill="#FFFFFF" stroke="#A7F3D0" />
+              <text x="694" y="138" text-anchor="middle" fill="#047857" font-family="JetBrains Mono" font-size="9" font-weight="700">TCP / SSL</text>
+
+              <line x1="654" y1="252" x2="732" y2="188" stroke="#0EA5E9" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrSky)" />
+              <line x1="654" y1="278" x2="732" y2="278" stroke="#F59E0B" stroke-width="2.2" marker-end="url(#arrAmber2)" />
+              <rect x="655" y="260" width="76" height="16" rx="4" fill="#FFFFFF" stroke="#FDE68A" />
+              <text x="693" y="271" text-anchor="middle" fill="#B45309" font-family="JetBrains Mono" font-size="8.5" font-weight="700">Admin SDK</text>
+
+              <!-- ZONE 3: MANAGED CLOUD SERVICES ZONE (Right) -->
+              <g class="cloud-zone-group" data-zone="managed">
+                <rect x="738" y="8" width="416" height="316" rx="14" fill="#F8FAFC" stroke="#10B981" stroke-width="1.6" />
+                <rect x="752" y="20" width="388" height="28" rx="7" fill="#047857" />
+                <text x="946" y="38" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="10.5" font-weight="700">3. MANAGED CLOUD SERVICES ZONE</text>
+
+                <!-- Neon DBaaS -->
+                <rect x="754" y="60" width="384" height="76" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5" />
+                <text x="770" y="84" fill="#064E3B" font-family="Plus Jakarta Sans" font-size="13.5" font-weight="800">Neon DBaaS (PostgreSQL 16)</text>
+                <text x="770" y="104" fill="#047857" font-family="JetBrains Mono" font-size="10.5">@prisma/adapter-pg • pg.Pool (max:3 serverless)</text>
+                <text x="770" y="122" fill="#475569" font-family="Plus Jakarta Sans" font-size="11">Data relasional ACID, RealtimeVersion, &amp; AuditLog</text>
+
+                <!-- Cloudinary -->
+                <rect x="754" y="148" width="384" height="76" rx="10" fill="#F0F9FF" stroke="#0EA5E9" stroke-width="1.5" />
+                <text x="770" y="172" fill="#071A2B" font-family="Plus Jakarta Sans" font-size="13.5" font-weight="800">Cloudinary Object Storage &amp; CDN</text>
+                <text x="770" y="192" fill="#0369A1" font-family="JetBrains Mono" font-size="10.5">Direct Upload (Mobile) + Global HTTPS CDN</text>
+                <text x="770" y="210" fill="#475569" font-family="Plus Jakarta Sans" font-size="11">Offloading foto selfie &amp; media dokumentasi kegiatan</text>
+
+                <!-- Firebase FCM -->
+                <rect x="754" y="236" width="384" height="76" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5" />
+                <text x="770" y="260" fill="#0F172A" font-family="Plus Jakarta Sans" font-size="13.5" font-weight="800">Firebase Cloud Messaging (FCM)</text>
+                <text x="770" y="280" fill="#B45309" font-family="JetBrains Mono" font-size="10.5">Backend firebase-admin → FCM → Android/iOS</text>
+                <text x="770" y="298" fill="#475569" font-family="Plus Jakarta Sans" font-size="11">Push notification instan meski aplikasi background</text>
+              </g>
+
+              <!-- ZONE 4: DEVOPS CLOUD ZONE (Bottom Full Width) -->
+              <g class="cloud-zone-group" data-zone="devops">
+                <rect x="6" y="340" width="1148" height="98" rx="14" fill="#EEF2FF" stroke="#6366F1" stroke-width="1.6" />
+                <rect x="18" y="352" width="194" height="74" rx="10" fill="#312E81" />
+                <text x="115" y="384" text-anchor="middle" fill="#C7D2FE" font-family="JetBrains Mono" font-size="10" font-weight="700">4. DEVOPS CLOUD</text>
+                <text x="115" y="405" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-size="13" font-weight="800">CI/CD Pipeline</text>
+
+                <rect x="234" y="356" width="214" height="66" rx="10" fill="#FFFFFF" stroke="#6366F1" stroke-width="1.3" />
+                <text x="341" y="383" text-anchor="middle" fill="#1E1B4B" font-family="Plus Jakarta Sans" font-size="13" font-weight="800">GitHub Repository</text>
+                <text x="341" y="403" text-anchor="middle" fill="#475569" font-family="JetBrains Mono" font-size="10.5">Monorepo + Dependabot</text>
+
+                <line x1="450" y1="389" x2="492" y2="389" stroke="#6366F1" stroke-width="2.2" marker-end="url(#arrPurple)" />
+
+                <rect x="498" y="356" width="322" height="66" rx="10" fill="#FFFFFF" stroke="#6366F1" stroke-width="1.3" />
+                <text x="659" y="383" text-anchor="middle" fill="#1E1B4B" font-family="Plus Jakarta Sans" font-size="13" font-weight="800">GitHub Actions Cloud Runners</text>
+                <text x="659" y="403" text-anchor="middle" fill="#4338CA" font-family="JetBrains Mono" font-size="10.5">ubuntu-latest (Audit) • macos-latest (iOS)</text>
+
+                <line x1="822" y1="389" x2="864" y2="389" stroke="#6366F1" stroke-width="2.2" marker-end="url(#arrPurple)" />
+
+                <rect x="870" y="356" width="268" height="66" rx="10" fill="#071A2B" stroke="#38BDF8" stroke-width="1.4" />
+                <text x="1004" y="383" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-size="13" font-weight="800">Deploy &amp; Artifact Release</text>
+                <text x="1004" y="403" text-anchor="middle" fill="#7DD3FC" font-family="JetBrains Mono" font-size="10.5">Vercel Auto-Deploy • PRIMA.ipa</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="zone-info-bar">
+            <span id="zoneInfoText"><strong style="color:#7DD3FC;">Topologi Multi-Cloud PRIMA:</strong> Seluruh komunikasi antar zona terenkripsi penuh menggunakan HTTPS/TLS dan TCP/SSL.</span>
+            <span class="mono" style="font-size:11px; color:#94A3B8; white-space:nowrap;">Klik zona untuk sorotan fokus</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 4: KOMPUTASI SERVERLESS & EDGE DELIVERY (VERCEL)
+      ================================================================== -->
+      <section class="slide" data-title="Komputasi Serverless & Edge Delivery" data-category="Serverless Compute">
+        <div class="slide-header">
+          <div>
+            <div class="slide-eyebrow">04 • PaaS / FaaS — Vercel Serverless Compute</div>
+            <h2 class="slide-title">Komputasi Serverless &amp; Global Edge Delivery</h2>
+            <p class="slide-subtitle">Elastisitas komputasi otomatis untuk menangani pola trafik kampus yang fluktuatif tanpa mengelola server fisik.</p>
+          </div>
+          <div class="slide-num-badge">04 / 11</div>
+        </div>
+
+        <div class="slide-body" style="justify-content:space-between; gap:15px;">
+          <div class="grid-2" style="gap:16px; flex:1;">
+            <!-- Left: Frontend & Backend Compute -->
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="card" style="border-top:4px solid #0EA5E9; flex:1;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <div class="card-title" style="margin-bottom:0;">Frontend (Next.js 16) — Edge CDN</div>
+                  <span class="pill pill-sky">EDGE + SSR</span>
+                </div>
+                <ul class="bullet-list">
+                  <li><strong>Global Edge CDN</strong> mendistribusikan aset statis (JS, CSS, font) dari node terdekat dengan pengguna.</li>
+                  <li><strong>Server-Side Rendering (SSR)</strong> mempercepat <em>First Contentful Paint</em> pada halaman dashboard admin.</li>
+                  <li>TLS/SSL otomatis &amp; <em>instant cache invalidation</em> saat deploy versi baru.</li>
+                </ul>
+              </div>
+
+              <div class="card" style="border-top:4px solid #14B8A6; flex:1;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <div class="card-title" style="margin-bottom:0;">Backend API (NestJS 11) — Serverless Function</div>
+                  <span class="pill pill-teal">AUTO-SCALING</span>
+                </div>
+                <div class="mono" style="font-size:11px; background:#071A2B; color:#5EEAD4; padding:7px 11px; border-radius:7px; margin-bottom:9px;">
+                  backend/vercel.json → { "framework": "nestjs" }
+                </div>
+                <ul class="bullet-list">
+                  <li><strong>Horizontal Auto-Scaling</strong> saat lonjakan trafik (mis. presensi GPS serentak pada wisuda/acara besar).</li>
+                  <li><strong>Scale-to-Zero</strong> otomatis saat idle di luar jam kerja — efisiensi biaya komputasi maksimal.</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Right: Elastic Scaling SVG + Stateless Box -->
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="card" style="flex:1.15; display:flex; flex-direction:column; justify-content:space-between;">
+                <div class="card-title" style="margin-bottom:6px;">Kurva Elastisitas Serverless vs. Server Tradisional</div>
+                <svg viewBox="0 0 540 206" width="100%" height="196" role="img" aria-label="Grafik Elastisitas Serverless Auto-Scaling dan Scale-to-Zero">
+                  <!-- Axes -->
+                  <line x1="46" y1="20" x2="46" y2="170" stroke="#94A3B8" stroke-width="1.5" />
+                  <line x1="46" y1="170" x2="520" y2="170" stroke="#94A3B8" stroke-width="1.5" />
+                  <text x="16" y="100" transform="rotate(-90 16 100)" text-anchor="middle" fill="#64748B" font-family="JetBrains Mono" font-size="10">BEBAN / BIAYA</text>
+                  <text x="284" y="192" text-anchor="middle" fill="#64748B" font-family="JetBrains Mono" font-size="10">WAKTU OPERASIONAL (IDLE → ACARA BESAR → IDLE)</text>
+
+                  <!-- Traditional Fixed VPS Line -->
+                  <line x1="46" y1="62" x2="516" y2="62" stroke="#F59E0B" stroke-width="2" stroke-dasharray="6 4" />
+                  <text x="415" y="54" fill="#B45309" font-family="Plus Jakarta Sans" font-size="10.5" font-weight="700">VPS Statis (Biaya Tetap)</text>
+
+                  <!-- Serverless Elastic Area -->
+                  <path d="M 46 168 L 130 168 Q 165 168 188 128 Q 220 40 250 32 Q 280 28 310 112 Q 340 168 380 168 L 516 168 Z" fill="rgba(14,165,233,0.18)" />
+                  <path d="M 46 168 L 130 168 Q 165 168 188 128 Q 220 40 250 32 Q 280 28 310 112 Q 340 168 380 168 L 516 168" fill="none" stroke="#0EA5E9" stroke-width="3" />
+
+                  <!-- Callouts -->
+                  <circle cx="252" cy="33" r="5" fill="#14B8A6" stroke="#FFFFFF" stroke-width="2" />
+                  <rect x="172" y="4" width="166" height="22" rx="5" fill="#071A2B" />
+                  <text x="255" y="18" text-anchor="middle" fill="#5EEAD4" font-family="JetBrains Mono" font-size="9.5" font-weight="700">Auto-Scale: Presensi Serentak</text>
+
+                  <rect x="64" y="136" width="102" height="22" rx="5" fill="#ECFDF5" stroke="#10B981" />
+                  <text x="115" y="150" text-anchor="middle" fill="#047857" font-family="JetBrains Mono" font-size="9.5" font-weight="700">Scale-to-Zero</text>
+
+                  <rect x="394" y="136" width="102" height="22" rx="5" fill="#ECFDF5" stroke="#10B981" />
+                  <text x="445" y="150" text-anchor="middle" fill="#047857" font-family="JetBrains Mono" font-size="9.5" font-weight="700">Scale-to-Zero</text>
+                </svg>
+              </div>
+
+              <!-- Stateless Execution Pattern -->
+              <div class="card-dark" style="background:linear-gradient(135deg, #071A2B, #0A3D52); padding:14px 18px;">
+                <div class="card-title" style="color:#7DD3FC; margin-bottom:6px;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5EEAD4" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  Prinsip Stateless Execution (Cloud-Native)
+                </div>
+                <p style="font-size:12.5px; color:#E2E8F0; line-height:1.48;">
+                  Instance serverless bersifat <em>ephemeral</em>: PRIMA <strong>tidak menyimpan session maupun file upload di disk lokal</strong>. Seluruh otentikasi memakai <strong>JWT stateless</strong>, data persisten di <strong>Neon DB</strong>, dan media di <strong>Cloudinary</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Arsitektur Cloud Computing PRIMA — Politeknik Negeri Lampung</span>
+          <span class="mono">Vercel Edge Network • NestJS Serverless • 100% Stateless Compute</span>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 5: ARSITEKTUR DATABASE CLOUD (DBAAS NEON & POOLING)
+      ================================================================== -->
+      <section class="slide" data-title="Database Cloud (Neon DBaaS & Pooling)" data-category="Cloud Database">
+        <div class="slide-header">
+          <div>
+            <div class="slide-eyebrow">05 • DBaaS — Neon Serverless PostgreSQL 16</div>
+            <h2 class="slide-title">Mengatasi Cold-Start &amp; Connection Exhaustion di Cloud</h2>
+            <p class="slide-subtitle">Optimasi koneksi relasional pada lingkungan serverless dengan Adaptive Pooling dan Distributed Concurrency Control.</p>
+          </div>
+          <div class="slide-num-badge">05 / 11</div>
+        </div>
+
+        <div class="slide-body" style="justify-content:space-between; gap:15px;">
+          <!-- Top: Adaptive Connection Pooling Comparison -->
+          <div class="grid-2" style="gap:16px;">
+            <!-- Serverless Mode -->
+            <div class="card" style="border-top:4px solid #0EA5E9;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span style="font-size:15px; font-weight:800; color:var(--cloud-navy);">Mode Serverless Production</span>
+                <span class="pill pill-sky">VERCEL=1</span>
+              </div>
+              <div class="grid-3" style="gap:10px; margin-bottom:12px;">
+                <div class="metric-box">
+                  <div class="metric-val" style="color:#0369A1;">max: 3</div>
+                  <div class="metric-lbl">Pool Koneksi / Instance</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-val" style="color:#0369A1;">10.000ms</div>
+                  <div class="metric-lbl">idleTimeoutMillis</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-val" style="color:#0369A1;">15.000ms</div>
+                  <div class="metric-lbl">connectionTimeout</div>
+                </div>
+              </div>
+              <p style="font-size:12.3px; color:var(--text-muted); line-height:1.45;">
+                Mencegah <em>connection exhaustion</em> saat banyak instance serverless aktif paralel, serta memakai <strong><em>lazy initialization</em> di <code>onModuleInit()</code></strong> untuk memangkas waktu <em>cold-start</em>.
+              </p>
+            </div>
+
+            <!-- Container / Local Mode -->
+            <div class="card" style="border-top:4px solid #14B8A6;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span style="font-size:15px; font-weight:800; color:var(--cloud-navy);">Mode Container / On-Premise</span>
+                <span class="pill pill-teal">DOCKER / LOKAL</span>
+              </div>
+              <div class="grid-2" style="gap:10px; margin-bottom:12px;">
+                <div class="metric-box">
+                  <div class="metric-val" style="color:#0F766E;">max: 10</div>
+                  <div class="metric-lbl">Pool Koneksi Persisten</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-val" style="color:#0F766E;">30.000ms</div>
+                  <div class="metric-lbl">idleTimeoutMillis</div>
+                </div>
+              </div>
+              <p style="font-size:12.3px; color:var(--text-muted); line-height:1.45;">
+                Dioptimalkan untuk proses Node.js jangka panjang pada container Docker dengan koneksi pool lebih besar guna memaksimalkan throughput query lokal.
+              </p>
+            </div>
+          </div>
+
+          <!-- Bottom: Technical Stack + Distributed Concurrency SVG -->
+          <div class="grid-2" style="gap:16px; flex:1;">
+            <div class="card-dark" style="background:#071A2B; display:flex; flex-direction:column; justify-content:center; gap:10px;">
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <span class="mono" style="font-size:11.5px; font-weight:700; color:#5EEAD4;">prisma.service.ts — Adaptive Driver</span>
+                <span class="pill pill-dark-emerald">Prisma 7 + pg.Pool</span>
+              </div>
+              <pre class="mono" style="font-size:11.5px; line-height:1.55; color:#E2E8F0; background:rgba(15,45,70,0.7); padding:12px 14px; border-radius:9px; border:1px solid rgba(56,189,248,0.22); overflow:hidden;">const isServerless = process.env.VERCEL === '1';
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: isServerless ? 3 : 10,
+  idleTimeoutMillis: isServerless ? 10_000 : 30_000,
+  connectionTimeoutMillis: 15_000,
+});
+// Adapter: new PrismaPg(pool) (@prisma/adapter-pg)</pre>
+            </div>
+
+            <div class="card" style="border-left:5px solid #10B981; display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <div class="card-title">
+                  <span class="pill pill-emerald">ACID LOCKING</span>
+                  Distributed Concurrency Control
+                </div>
+                <p style="font-size:12.5px; color:var(--text-muted); line-height:1.48; margin-bottom:10px;">
+                  Pada arsitektur serverless, beberapa instance API dapat memproses permintaan secara bersamaan pada milidetik yang sama. PRIMA menjaga konsistensi data lintas instance dengan:
+                </p>
+                <ul class="bullet-list">
+                  <li><strong>Transaksi Atomik <code>prisma.$transaction()</code></strong> untuk operasi multi-tabel (presensi &amp; peminjaman alat).</li>
+                  <li><strong>PostgreSQL Row-Level Lock <code>SELECT ... FOR UPDATE</code></strong> mencegah <em>race condition</em>, <em>double check-in</em>, dan <em>over-booking</em> inventaris.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Arsitektur Cloud Computing PRIMA — Politeknik Negeri Lampung</span>
+          <span class="mono">Neon PostgreSQL 16 • @prisma/adapter-pg • Distributed Row Locking</span>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 6: STRATEGI CLOUD STORAGE & MEDIA OFFLOADING (CLOUDINARY)
+      ================================================================== -->
+      <section class="slide" data-title="Cloud Storage & Media Offloading (Cloudinary)" data-category="Storage & CDN">
+        <div class="slide-header" style="margin-bottom:12px;">
+          <div>
+            <div class="slide-eyebrow">06 • Object Storage &amp; Global CDN (Cloudinary)</div>
+            <h2 class="slide-title">Pola Direct-to-Cloud Upload &amp; Media Offloading</h2>
+            <p class="slide-subtitle">Memisahkan aliran file biner berukuran besar dari Serverless API untuk menjaga kecepatan dan keandalan cloud.</p>
+          </div>
+          <div class="slide-num-badge">06 / 11</div>
+        </div>
+
+        <div class="slide-body" style="justify-content:space-between; gap:15px;">
+          <!-- Direct-to-Cloud SVG Flow -->
+          <div class="card" style="padding:14px 18px;">
+            <div class="card-title" style="margin-bottom:8px;">Diagram Alur Direct-to-Cloud Upload (Bypass Serverless Payload)</div>
+            <svg viewBox="0 0 1140 242" width="100%" height="236" role="img" aria-label="Diagram Alur Direct-to-Cloud Upload ke Cloudinary">
+              <defs>
+                <marker id="arrCl1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0EA5E9" />
+                </marker>
+                <marker id="arrCl2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#14B8A6" />
+                </marker>
+                <marker id="arrCl3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981" />
+                </marker>
+              </defs>
+
+              <!-- 4 Nodes -->
+              <rect x="8" y="42" width="210" height="158" rx="14" fill="#F0F9FF" stroke="#0EA5E9" stroke-width="1.8" />
+              <text x="113" y="76" text-anchor="middle" fill="#0369A1" font-family="JetBrains Mono" font-size="10.5" font-weight="700">CLIENT</text>
+              <text x="113" y="102" text-anchor="middle" fill="#071A2B" font-family="Plus Jakarta Sans" font-size="15" font-weight="800">Mobile Flutter</text>
+              <text x="113" y="126" text-anchor="middle" fill="#475569" font-family="Plus Jakarta Sans" font-size="11.5">Kamera Selfie + GPS</text>
+              <rect x="28" y="146" width="170" height="34" rx="8" fill="#FFFFFF" stroke="#BAE6FD" />
+              <text x="113" y="167" text-anchor="middle" fill="#0369A1" font-family="JetBrains Mono" font-size="10" font-weight="600">CloudinaryService</text>
+
+              <rect x="440" y="12" width="276" height="94" rx="14" fill="#071A2B" stroke="#14B8A6" stroke-width="1.8" />
+              <text x="578" y="38" text-anchor="middle" fill="#5EEAD4" font-family="JetBrains Mono" font-size="10.5" font-weight="700">SERVERLESS API (VERCEL)</text>
+              <text x="578" y="62" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-size="14" font-weight="800">NestJS 11 Backend</text>
+              <text x="578" y="84" text-anchor="middle" fill="#7DD3FC" font-family="JetBrains Mono" font-size="10">Hanya JSON Ringan (Zero Binary)</text>
+
+              <rect x="440" y="138" width="276" height="94" rx="14" fill="#0369A1" stroke="#38BDF8" stroke-width="1.8" />
+              <text x="578" y="164" text-anchor="middle" fill="#BAE6FD" font-family="JetBrains Mono" font-size="10.5" font-weight="700">CLOUD OBJECT STORAGE &amp; CDN</text>
+              <text x="578" y="188" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-size="14.5" font-weight="800">Cloudinary Cloud</text>
+              <text x="578" y="210" text-anchor="middle" fill="#E0F2FE" font-family="JetBrains Mono" font-size="10">api.cloudinary.com/v1_1/.../upload</text>
+
+              <rect x="916" y="42" width="216" height="158" rx="14" fill="#ECFDF5" stroke="#10B981" stroke-width="1.8" />
+              <text x="1024" y="76" text-anchor="middle" fill="#047857" font-family="JetBrains Mono" font-size="10.5" font-weight="700">DATABASE CLOUD</text>
+              <text x="1024" y="102" text-anchor="middle" fill="#064E3B" font-family="Plus Jakarta Sans" font-size="15" font-weight="800">Neon PostgreSQL</text>
+              <text x="1024" y="126" text-anchor="middle" fill="#475569" font-family="Plus Jakarta Sans" font-size="11.5">Simpan metadata URL</text>
+              <rect x="936" y="146" width="176" height="34" rx="8" fill="#FFFFFF" stroke="#A7F3D0" />
+              <text x="1024" y="167" text-anchor="middle" fill="#047857" font-family="JetBrains Mono" font-size="10" font-weight="600">secure_url (HTTPS CDN)</text>
+
+              <!-- Step 1: Mobile -> API Pre-validate -->
+              <path d="M 218 82 L 432 54" fill="none" stroke="#14B8A6" stroke-width="2.2" marker-end="url(#arrCl2)" />
+              <rect x="234" y="22" width="194" height="34" rx="6" fill="#F0FDFA" stroke="#14B8A6" />
+              <text x="331" y="36" text-anchor="middle" fill="#0F766E" font-family="JetBrains Mono" font-size="9.5" font-weight="700">1. Pre-Validasi (JSON)</text>
+              <text x="331" y="50" text-anchor="middle" fill="#475569" font-family="JetBrains Mono" font-size="8.8">/check-in/validate</text>
+
+              <!-- Step 2: Mobile -> Cloudinary Direct Upload -->
+              <path d="M 218 164 L 432 184" fill="none" stroke="#0EA5E9" stroke-width="2.5" marker-end="url(#arrCl1)" />
+              <rect x="228" y="182" width="202" height="36" rx="6" fill="#F0F9FF" stroke="#0EA5E9" />
+              <text x="329" y="197" text-anchor="middle" fill="#0369A1" font-family="JetBrains Mono" font-size="9.5" font-weight="700">2. Direct Upload Selfie</text>
+              <text x="329" y="211" text-anchor="middle" fill="#475569" font-family="Plus Jakarta Sans" font-size="9.5">Bypass Serverless API</text>
+
+              <!-- Step 3: Cloudinary -> API/DB Metadata -->
+              <path d="M 716 184 Q 815 184 815 110 L 908 110" fill="none" stroke="#10B981" stroke-width="2.2" marker-end="url(#arrCl3)" />
+              <path d="M 716 58 L 908 88" fill="none" stroke="#10B981" stroke-width="2.2" marker-end="url(#arrCl3)" />
+              <rect x="734" y="96" width="166" height="38" rx="6" fill="#ECFDF5" stroke="#10B981" />
+              <text x="817" y="112" text-anchor="middle" fill="#047857" font-family="JetBrains Mono" font-size="9.5" font-weight="700">3. Return secure_url</text>
+              <text x="817" y="126" text-anchor="middle" fill="#475569" font-family="Plus Jakarta Sans" font-size="9.5">Commit URL ke Neon DB</text>
+            </svg>
+          </div>
+
+          <!-- 4 Cloud Engineering Benefits -->
+          <div class="grid-4">
+            <div class="card" style="border-top:3.5px solid #0EA5E9; padding:13px 15px;">
+              <div style="font-size:13px; font-weight:800; color:var(--cloud-navy); margin-bottom:5px;">Bebas Limit Payload</div>
+              <p style="font-size:11.8px; color:var(--text-muted); line-height:1.45;">Menghindari batas ukuran body request (4.5 MB) pada Serverless Function Vercel saat mengunggah foto beresolusi tinggi.</p>
+            </div>
+            <div class="card" style="border-top:3.5px solid #14B8A6; padding:13px 15px;">
+              <div style="font-size:13px; font-weight:800; color:var(--cloud-navy); margin-bottom:5px;">Hemat Compute API</div>
+              <p style="font-size:11.8px; color:var(--text-muted); line-height:1.45;">Backend tidak memproses stream multipart biner sehingga menghemat RAM, CPU, dan durasi eksekusi serverless.</p>
+            </div>
+            <div class="card" style="border-top:3.5px solid #10B981; padding:13px 15px;">
+              <div style="font-size:13px; font-weight:800; color:var(--cloud-navy); margin-bottom:5px;">Anti Orphan File</div>
+              <p style="font-size:11.8px; color:var(--text-muted); line-height:1.45;">Unggahan hanya dieksekusi setelah tahap pre-validasi GPS &amp; jadwal lolos, mencegah penumpukan sampah storage.</p>
+            </div>
+            <div class="card" style="border-top:3.5px solid #F59E0B; padding:13px 15px;">
+              <div style="font-size:13px; font-weight:800; color:var(--cloud-navy); margin-bottom:5px;">Global CDN Delivery</div>
+              <p style="font-size:11.8px; color:var(--text-muted); line-height:1.45;">Gambar selfie &amp; dokumentasi disajikan melalui edge cache Cloudinary HTTPS secara cepat dan terkompresi otomatis.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Arsitektur Cloud Computing PRIMA — Politeknik Negeri Lampung</span>
+          <span class="mono">Direct-to-Cloud Pattern • Cloudinary CDN • Zero Serverless Bottleneck</span>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 7: POLA REAL-TIME SERVERLESS & CLOUD MESSAGING (FCM)
+      ================================================================== -->
+      <section class="slide" data-title="Real-Time Serverless & Cloud Messaging (FCM)" data-category="Real-Time & BaaS">
+        <div class="slide-header">
+          <div>
+            <div class="slide-eyebrow">07 • Hybrid Real-Time &amp; BaaS Cloud Messaging</div>
+            <h2 class="slide-title">Solusi Real-Time di Serverless &amp; Integrasi Firebase FCM</h2>
+            <p class="slide-subtitle">Dua pola komunikasi asinkron yang memastikan sinkronisasi data web dan notifikasi mobile tetap andal tanpa timeout.</p>
+          </div>
+          <div class="slide-num-badge">07 / 11</div>
+        </div>
+
+        <div class="slide-body" style="display:grid; grid-template-columns: 1.08fr 0.92fr; gap:18px; min-height:0;">
+          <!-- Left: Hybrid Real-Time Sync -->
+          <div class="card" style="border-top:4px solid #0EA5E9; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="font-size:16px; font-weight:800; color:var(--cloud-navy);">1. Hybrid Real-Time Sync (<code>EventsModule</code>)</h3>
+                <span class="pill pill-sky">AUTO-SWITCH</span>
+              </div>
+
+              <div style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:9px; padding:10px 12px; margin-bottom:12px;">
+                <div style="font-size:11.5px; font-weight:800; color:#B45309; margin-bottom:2px;">Tantangan Serverless Cloud:</div>
+                <p style="font-size:12px; color:#78350F; line-height:1.42;">Serverless Function memiliki batas durasi eksekusi (<em>execution timeout</em>), sehingga koneksi <em>persistent</em> seperti SSE jangka panjang akan terputus paksa.</p>
+              </div>
+
+              <!-- Mini Switch SVG -->
+              <svg viewBox="0 0 560 184" width="100%" height="184" role="img" aria-label="Diagram Auto-Switch SSE dan Serverless Version Polling">
+                <rect x="4" y="62" width="144" height="58" rx="10" fill="#071A2B" stroke="#38BDF8" />
+                <text x="76" y="88" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-size="12.5" font-weight="800">EventsModule</text>
+                <text x="76" y="106" text-anchor="middle" fill="#7DD3FC" font-family="JetBrains Mono" font-size="9.5">Deteksi Environment</text>
+
+                <!-- Branch Top -->
+                <path d="M 148 78 L 210 42 L 244 42" fill="none" stroke="#14B8A6" stroke-width="2.2" />
+                <rect x="246" y="8" width="308" height="74" rx="10" fill="#F0FDFA" stroke="#14B8A6" stroke-width="1.5" />
+                <text x="260" y="30" fill="#0F766E" font-family="JetBrains Mono" font-size="10.5" font-weight="700">DOCKER / STATEFUL → SSE (RxJS)</text>
+                <text x="260" y="49" fill="#0F172A" font-family="JetBrains Mono" font-size="10.5">GET /api/events/stream</text>
+                <text x="260" y="68" fill="#475569" font-family="Plus Jakarta Sans" font-size="11">Stream event push persisten berlatensi minimal</text>
+
+                <!-- Branch Bottom -->
+                <path d="M 148 104 L 210 140 L 244 140" fill="none" stroke="#0EA5E9" stroke-width="2.2" />
+                <rect x="246" y="100" width="308" height="76" rx="10" fill="#F0F9FF" stroke="#0EA5E9" stroke-width="1.5" />
+                <text x="260" y="122" fill="#0369A1" font-family="JetBrains Mono" font-size="10.5" font-weight="700">VERCEL SERVERLESS → VERSION POLLING</text>
+                <text x="260" y="141" fill="#0F172A" font-family="JetBrains Mono" font-size="10.5">GET /api/events/version</text>
+                <text x="260" y="160" fill="#475569" font-family="Plus Jakarta Sans" font-size="11">Membaca counter tabel RealtimeVersion (tanpa timeout)</text>
+              </svg>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-soft); padding-top:8px; border-top:1px dashed var(--border);">
+              Menyinkronkan <code>activities</code>, <code>contentPlans</code>, <code>schedules</code>, <code>notifications</code>, &amp; <code>teamLocations</code>.
+            </div>
+          </div>
+
+          <!-- Right: Cloud Push Notification (FCM) -->
+          <div class="card-dark" style="background:linear-gradient(160deg, #071A2B 0%, #0A3D52 100%); border-top:4px solid #F59E0B; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 style="font-size:16px; font-weight:800; color:#FFFFFF;">2. Cloud Push Notification (FCM)</h3>
+                <span class="pill pill-dark-amber">BAAS MESSAGING</span>
+              </div>
+
+              <svg viewBox="0 0 460 220" width="100%" height="210" role="img" aria-label="Alur Pengiriman Pesan Cloud Firebase FCM">
+                <defs>
+                  <marker id="arrGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B" />
+                  </marker>
+                </defs>
+                <!-- Step 1 -->
+                <rect x="20" y="8" width="420" height="52" rx="10" fill="rgba(56,189,248,0.14)" stroke="#38BDF8" />
+                <text x="38" y="30" fill="#7DD3FC" font-family="JetBrains Mono" font-size="10.5" font-weight="700">BACKEND CLOUD (NESTJS + FIREBASE-ADMIN)</text>
+                <text x="38" y="48" fill="#E2E8F0" font-family="Plus Jakarta Sans" font-size="11.5">Ambil DeviceToken aktif pengguna dari Neon DB</text>
+                <line x1="230" y1="60" x2="230" y2="82" stroke="#F59E0B" stroke-width="2.2" marker-end="url(#arrGold)" />
+
+                <!-- Step 2 -->
+                <rect x="20" y="86" width="420" height="52" rx="10" fill="rgba(245,158,11,0.16)" stroke="#F59E0B" />
+                <text x="38" y="108" fill="#FCD34D" font-family="JetBrains Mono" font-size="10.5" font-weight="700">GOOGLE FIREBASE CLOUD MESSAGING (FCM)</text>
+                <text x="38" y="126" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-size="11.5">Managed Message Broker • Routing ke Android &amp; APNs (iOS)</text>
+                <line x1="230" y1="138" x2="230" y2="160" stroke="#F59E0B" stroke-width="2.2" marker-end="url(#arrGold)" />
+
+                <!-- Step 3 -->
+                <rect x="20" y="164" width="420" height="50" rx="10" fill="rgba(16,185,129,0.16)" stroke="#10B981" />
+                <text x="38" y="186" fill="#6EE7B7" font-family="JetBrains Mono" font-size="10.5" font-weight="700">PERANGKAT MOBILE TIM HUMAS</text>
+                <text x="38" y="203" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-size="11.5">Notifikasi instan diterima saat foreground maupun background</text>
+              </svg>
+            </div>
+
+            <ul class="bullet-list" style="margin-top:8px;">
+              <li><strong>Decoupled Delivery:</strong> Aplikasi mobile tidak perlu membuka koneksi TCP/WebSocket terus-menerus sehingga hemat baterai lapangan.</li>
+              <li><strong>High Reliability:</strong> Retry otomatis dikelola infrastruktur cloud Google FCM.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Arsitektur Cloud Computing PRIMA — Politeknik Negeri Lampung</span>
+          <span class="mono">Dual-Mode EventsModule • Zero Serverless Timeout • Google FCM Broker</span>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 8: ARSITEKTUR HYBRID & KONTAINERISASI (DOCKER COMPOSE)
+      ================================================================== -->
+      <section class="slide" data-title="Arsitektur Hybrid & Kontainerisasi (Docker)" data-category="Containerization">
+        <div class="slide-header" style="margin-bottom:12px;">
+          <div>
+            <div class="slide-eyebrow">08 • CaaS / On-Premise — Docker Multi-Stage &amp; Compose</div>
+            <h2 class="slide-title">Kontainerisasi Hybrid untuk Server Internal Kampus</h2>
+            <p class="slide-subtitle">Isolasi jaringan privat, image ringan non-root, dan mekanisme self-healing dalam satu definisi <code>docker-compose.yml</code>.</p>
+          </div>
+          <div class="slide-num-badge">08 / 11</div>
+        </div>
+
+        <div class="slide-body" style="display:grid; grid-template-columns: 1.28fr 0.92fr; gap:18px; min-height:0;">
+          <!-- Left: Docker Compose SVG Topology -->
+          <div class="card" style="padding:14px 16px; display:flex; flex-direction:column;">
+            <div class="card-title" style="margin-bottom:8px;">Topologi Container <code>docker-compose.yml</code></div>
+            <svg viewBox="0 0 650 426" width="100%" height="100%" role="img" aria-label="Diagram Topologi Docker Compose humas_network">
+              <defs>
+                <marker id="arrDock" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#14B8A6" />
+                </marker>
+              </defs>
+
+              <!-- Host Boundary -->
+              <rect x="6" y="6" width="638" height="414" rx="14" fill="#F8FAFC" stroke="#0A3D52" stroke-width="1.6" />
+              <text x="22" y="28" fill="#071A2B" font-family="JetBrains Mono" font-size="11" font-weight="700">ON-PREMISE / VPS HOST (DOCKER ENGINE)</text>
+
+              <!-- Private Bridge Network -->
+              <rect x="20" y="42" width="610" height="252" rx="12" fill="#071A2B" stroke="#14B8A6" stroke-width="1.8" stroke-dasharray="6 4" />
+              <rect x="34" y="54" width="320" height="24" rx="6" fill="rgba(20,184,166,0.2)" />
+              <text x="46" y="70" fill="#5EEAD4" font-family="JetBrains Mono" font-size="10.5" font-weight="700">Private Bridge Network: humas_network</text>
+
+              <!-- Container 1: Frontend -->
+              <rect x="36" y="94" width="176" height="178" rx="10" fill="#0F2D46" stroke="#38BDF8" stroke-width="1.6" />
+              <text x="124" y="118" text-anchor="middle" fill="#7DD3FC" font-family="JetBrains Mono" font-size="11" font-weight="700">humas_frontend</text>
+              <text x="124" y="140" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-size="13" font-weight="800">Next.js 16</text>
+              <text x="124" y="162" text-anchor="middle" fill="#CBD5E1" font-family="JetBrains Mono" font-size="10">Port: 3000</text>
+              <text x="124" y="182" text-anchor="middle" fill="#5EEAD4" font-family="JetBrains Mono" font-size="9.5">node:20-alpine</text>
+              <text x="124" y="202" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="9.5">USER node (non-root)</text>
+              <rect x="48" y="220" width="152" height="36" rx="6" fill="rgba(16,185,129,0.16)" stroke="#10B981" />
+              <text x="124" y="236" text-anchor="middle" fill="#6EE7B7" font-family="JetBrains Mono" font-size="9" font-weight="700">HEALTHCHECK</text>
+              <text x="124" y="250" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="9">GET /</text>
+
+              <line x1="212" y1="180" x2="234" y2="180" stroke="#14B8A6" stroke-width="2.2" marker-end="url(#arrDock)" />
+
+              <!-- Container 2: Backend -->
+              <rect x="238" y="94" width="176" height="178" rx="10" fill="#0F2D46" stroke="#14B8A6" stroke-width="1.6" />
+              <text x="326" y="118" text-anchor="middle" fill="#5EEAD4" font-family="JetBrains Mono" font-size="11" font-weight="700">humas_backend</text>
+              <text x="326" y="140" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-size="13" font-weight="800">NestJS 11 API</text>
+              <text x="326" y="162" text-anchor="middle" fill="#CBD5E1" font-family="JetBrains Mono" font-size="10">Port: 3001</text>
+              <text x="326" y="182" text-anchor="middle" fill="#5EEAD4" font-family="JetBrains Mono" font-size="9.5">SSE Mode + Pool(10)</text>
+              <text x="326" y="202" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="9.5">USER node (non-root)</text>
+              <rect x="250" y="220" width="152" height="36" rx="6" fill="rgba(16,185,129,0.16)" stroke="#10B981" />
+              <text x="326" y="236" text-anchor="middle" fill="#6EE7B7" font-family="JetBrains Mono" font-size="9" font-weight="700">HEALTHCHECK</text>
+              <text x="326" y="250" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="9">GET /api/health</text>
+
+              <line x1="414" y1="180" x2="436" y2="180" stroke="#14B8A6" stroke-width="2.2" marker-end="url(#arrDock)" />
+
+              <!-- Container 3: Postgres -->
+              <rect x="440" y="94" width="176" height="178" rx="10" fill="#0F2D46" stroke="#10B981" stroke-width="1.6" />
+              <text x="528" y="118" text-anchor="middle" fill="#6EE7B7" font-family="JetBrains Mono" font-size="11" font-weight="700">humas_postgres</text>
+              <text x="528" y="140" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-size="13" font-weight="800">PostgreSQL 16</text>
+              <text x="528" y="162" text-anchor="middle" fill="#FCD34D" font-family="JetBrains Mono" font-size="9.8" font-weight="700">127.0.0.1:5432</text>
+              <text x="528" y="182" text-anchor="middle" fill="#CBD5E1" font-family="JetBrains Mono" font-size="9.5">postgres:16-alpine</text>
+              <text x="528" y="202" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="9.5">Private Host Bind</text>
+              <rect x="452" y="220" width="152" height="36" rx="6" fill="rgba(16,185,129,0.16)" stroke="#10B981" />
+              <text x="528" y="236" text-anchor="middle" fill="#6EE7B7" font-family="JetBrains Mono" font-size="9" font-weight="700">HEALTHCHECK</text>
+              <text x="528" y="250" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="9">pg_isready</text>
+
+              <!-- Persistent Volumes -->
+              <line x1="326" y1="272" x2="326" y2="320" stroke="#0EA5E9" stroke-width="2" stroke-dasharray="4 3" />
+              <line x1="528" y1="272" x2="528" y2="320" stroke="#10B981" stroke-width="2" stroke-dasharray="4 3" />
+
+              <rect x="218" y="324" width="196" height="76" rx="10" fill="#F0F9FF" stroke="#0EA5E9" stroke-width="1.5" />
+              <text x="316" y="352" text-anchor="middle" fill="#0369A1" font-family="JetBrains Mono" font-size="11" font-weight="700">VOLUME: humas_uploads</text>
+              <text x="316" y="374" text-anchor="middle" fill="#475569" font-family="Plus Jakarta Sans" font-size="11">Penyimpanan file lokal persisten</text>
+
+              <rect x="432" y="324" width="196" height="76" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5" />
+              <text x="530" y="352" text-anchor="middle" fill="#047857" font-family="JetBrains Mono" font-size="11" font-weight="700">VOLUME: humas_pg_data</text>
+              <text x="530" y="374" text-anchor="middle" fill="#475569" font-family="Plus Jakarta Sans" font-size="11">Data tabel PostgreSQL persisten</text>
+
+              <rect x="20" y="324" width="182" height="76" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.4" />
+              <text x="111" y="352" text-anchor="middle" fill="#B45309" font-family="JetBrains Mono" font-size="10.5" font-weight="700">RESTART POLICY</text>
+              <text x="111" y="374" text-anchor="middle" fill="#78350F" font-family="JetBrains Mono" font-size="11" font-weight="700">unless-stopped</text>
+            </svg>
+          </div>
+
+          <!-- Right: 4 Container Best Practices -->
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card" style="flex:1; border-left:4px solid #0EA5E9;">
+              <div class="card-title" style="font-size:14px;">Multi-Stage Build (<code>node:20-alpine</code>)</div>
+              <p style="font-size:12.2px; color:var(--text-muted); line-height:1.45;">Memisahkan tahap <code>builder</code> dan <code>runner</code> agar image produksi berukuran minimal, bebas <em>devDependencies</em>, dan rendah permukaan serangan.</p>
+            </div>
+            <div class="card" style="flex:1; border-left:4px solid #14B8A6;">
+              <div class="card-title" style="font-size:14px;">Least Privilege (<code>USER node</code>)</div>
+              <p style="font-size:12.2px; color:var(--text-muted); line-height:1.45;">Seluruh proses aplikasi berjalan sebagai user non-root untuk membatasi dampak jika terjadi eskalasi celah kontainer.</p>
+            </div>
+            <div class="card" style="flex:1; border-left:4px solid #10B981;">
+              <div class="card-title" style="font-size:14px;">Self-Healing Observability</div>
+              <p style="font-size:12.2px; color:var(--text-muted); line-height:1.45;"><code>HEALTHCHECK</code> berkala (<code>pg_isready</code>, <code>/api/health</code>, <code>/</code>) dipadukan <code>restart: unless-stopped</code> untuk pemulihan otomatis.</p>
+            </div>
+            <div class="card" style="flex:1; border-left:4px solid #F59E0B;">
+              <div class="card-title" style="font-size:14px;">Isolasi Jaringan &amp; Persistent Volumes</div>
+              <p style="font-size:12.2px; color:var(--text-muted); line-height:1.45;">Port database hanya terikat ke <code>127.0.0.1:5432</code> sementara data aman tersimpan di volumes <code>humas_pg_data</code> &amp; <code>humas_uploads</code>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Arsitektur Cloud Computing PRIMA — Politeknik Negeri Lampung</span>
+          <span class="mono">Docker Compose • 3 Container Terisolasi • Multi-Stage Alpine</span>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 9: CLOUD CI/CD & BUILD AUTOMATION (GITHUB ACTIONS)
+      ================================================================== -->
+      <section class="slide" data-title="Cloud CI/CD & Build Automation" data-category="DevOps Cloud">
+        <div class="slide-header">
+          <div>
+            <div class="slide-eyebrow">09 • Cloud CI/CD — GitHub Actions Cloud Runners</div>
+            <h2 class="slide-title">Otomatisasi Audit Keamanan &amp; Kompilasi iOS di Cloud</h2>
+            <p class="slide-subtitle">Memanfaatkan mesin virtual cloud Ubuntu dan macOS on-demand tanpa investasi perangkat keras build lokal.</p>
+          </div>
+          <div class="slide-num-badge">09 / 11</div>
+        </div>
+
+        <div class="slide-body" style="justify-content:space-between; gap:16px;">
+          <!-- Pipeline 1: security-audit.yml -->
+          <div class="card" style="border-top:4px solid #10B981; padding:16px 20px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+              <div class="card-title" style="margin-bottom:0; font-size:15.5px;">
+                Pipeline 1: Continuous Security &amp; Quality (<code>security-audit.yml</code>)
+              </div>
+              <div style="display:flex; gap:8px;">
+                <span class="pill pill-emerald">Runner: ubuntu-latest</span>
+                <span class="pill">Trigger: Push / PR → main</span>
+                <span class="pill pill-teal">+ Dependabot</span>
+              </div>
+            </div>
+
+            <svg viewBox="0 0 1120 110" width="100%" height="110" role="img" aria-label="Pipeline GitHub Actions security-audit.yml">
+              <defs>
+                <marker id="arrCi1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981" />
+                </marker>
+              </defs>
+              <g font-family="Plus Jakarta Sans" text-anchor="middle">
+                <rect x="4" y="14" width="164" height="82" rx="10" fill="#F8FAFC" stroke="#64748B" stroke-width="1.4" />
+                <text x="86" y="46" font-size="12.5" font-weight="800" fill="#071A2B">Push / PR</text>
+                <text x="86" y="66" font-size="11" fill="#475569">Branch main</text>
+                <line x1="170" y1="55" x2="192" y2="55" stroke="#10B981" stroke-width="2" marker-end="url(#arrCi1)" />
+
+                <rect x="196" y="14" width="164" height="82" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5" />
+                <text x="278" y="46" font-size="12.5" font-weight="800" fill="#064E3B">Clean Install</text>
+                <text x="278" y="66" font-family="JetBrains Mono" font-size="11" fill="#047857">npm ci</text>
+                <line x1="362" y1="55" x2="384" y2="55" stroke="#10B981" stroke-width="2" marker-end="url(#arrCi1)" />
+
+                <rect x="388" y="14" width="164" height="82" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5" />
+                <text x="470" y="46" font-size="12.5" font-weight="800" fill="#064E3B">ORM Schema</text>
+                <text x="470" y="66" font-family="JetBrains Mono" font-size="10.5" fill="#047857">prisma generate</text>
+                <line x1="554" y1="55" x2="576" y2="55" stroke="#10B981" stroke-width="2" marker-end="url(#arrCi1)" />
+
+                <rect x="580" y="14" width="164" height="82" rx="10" fill="#F0FDFA" stroke="#14B8A6" stroke-width="1.5" />
+                <text x="662" y="46" font-size="12.5" font-weight="800" fill="#0F766E">Type Check</text>
+                <text x="662" y="66" font-family="JetBrains Mono" font-size="10.5" fill="#0A3D52">tsc --noEmit</text>
+                <line x1="746" y1="55" x2="768" y2="55" stroke="#10B981" stroke-width="2" marker-end="url(#arrCi1)" />
+
+                <rect x="772" y="14" width="154" height="82" rx="10" fill="#F0F9FF" stroke="#0EA5E9" stroke-width="1.5" />
+                <text x="849" y="46" font-size="12.5" font-weight="800" fill="#0369A1">Unit Tests</text>
+                <text x="849" y="66" font-family="JetBrains Mono" font-size="11" fill="#071A2B">Jest Suite</text>
+                <line x1="928" y1="55" x2="950" y2="55" stroke="#10B981" stroke-width="2" marker-end="url(#arrCi1)" />
+
+                <rect x="954" y="14" width="162" height="82" rx="10" fill="#071A2B" stroke="#10B981" stroke-width="1.6" />
+                <text x="1035" y="44" font-size="12" font-weight="800" fill="#6EE7B7">Security Scan</text>
+                <text x="1035" y="64" font-family="JetBrains Mono" font-size="10.5" fill="#FFFFFF">npm audit</text>
+                <text x="1035" y="80" font-size="10" fill="#94A3B8">Backend &amp; Frontend</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Pipeline 2: build-ios-ipa.yml -->
+          <div class="card" style="border-top:4px solid #0EA5E9; padding:16px 20px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+              <div class="card-title" style="margin-bottom:0; font-size:15.5px;">
+                Pipeline 2: Cloud Cross-Platform Mobile Build (<code>build-ios-ipa.yml</code>)
+              </div>
+              <div style="display:flex; gap:8px;">
+                <span class="pill pill-sky">Runner: macos-latest</span>
+                <span class="pill pill-amber">GitHub Secrets (Base64)</span>
+              </div>
+            </div>
+
+            <svg viewBox="0 0 1120 116" width="100%" height="116" role="img" aria-label="Pipeline GitHub Actions build-ios-ipa.yml">
+              <defs>
+                <marker id="arrCi2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0EA5E9" />
+                </marker>
+              </defs>
+              <g font-family="Plus Jakarta Sans" text-anchor="middle">
+                <rect x="4" y="14" width="206" height="86" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5" />
+                <text x="107" y="42" font-size="12" font-weight="800" fill="#B45309">1. Secret Injection</text>
+                <text x="107" y="62" font-family="JetBrains Mono" font-size="9.5" fill="#0F172A">GoogleService-Info.plist</text>
+                <text x="107" y="79" font-size="10.5" fill="#78350F">Decode Base64 Secrets</text>
+                <line x1="212" y1="57" x2="236" y2="57" stroke="#0EA5E9" stroke-width="2" marker-end="url(#arrCi2)" />
+
+                <rect x="240" y="14" width="192" height="86" rx="10" fill="#F0F9FF" stroke="#0EA5E9" stroke-width="1.5" />
+                <text x="336" y="44" font-size="12.5" font-weight="800" fill="#0369A1">2. Flutter SDK</text>
+                <text x="336" y="65" font-family="JetBrains Mono" font-size="10.5" fill="#0F172A">flutter pub get</text>
+                <text x="336" y="82" font-size="10.5" fill="#475569">Build iOS Release</text>
+                <line x1="434" y1="57" x2="458" y2="57" stroke="#0EA5E9" stroke-width="2" marker-end="url(#arrCi2)" />
+
+                <rect x="462" y="14" width="190" height="86" rx="10" fill="#F0F9FF" stroke="#0EA5E9" stroke-width="1.5" />
+                <text x="557" y="44" font-size="12.5" font-weight="800" fill="#0369A1">3. CocoaPods</text>
+                <text x="557" y="65" font-family="JetBrains Mono" font-size="10.5" fill="#0F172A">pod install</text>
+                <text x="557" y="82" font-size="10.5" fill="#475569">Resolusi Native iOS</text>
+                <line x1="654" y1="57" x2="678" y2="57" stroke="#0EA5E9" stroke-width="2" marker-end="url(#arrCi2)" />
+
+                <rect x="682" y="14" width="194" height="86" rx="10" fill="#0A3D52" stroke="#38BDF8" stroke-width="1.5" />
+                <text x="779" y="44" font-size="12.5" font-weight="800" fill="#FFFFFF">4. Xcode Archive</text>
+                <text x="779" y="65" font-family="JetBrains Mono" font-size="10.5" fill="#7DD3FC">xcodebuild archive</text>
+                <text x="779" y="82" font-size="10.5" fill="#CBD5E1">Cloud macOS Runner</text>
+                <line x1="878" y1="57" x2="902" y2="57" stroke="#0EA5E9" stroke-width="2" marker-end="url(#arrCi2)" />
+
+                <rect x="906" y="14" width="210" height="86" rx="10" fill="#071A2B" stroke="#14B8A6" stroke-width="1.8" />
+                <text x="1011" y="43" font-size="12.5" font-weight="800" fill="#5EEAD4">5. Artifact Release</text>
+                <text x="1011" y="65" font-family="JetBrains Mono" font-size="12" font-weight="700" fill="#FFFFFF">PRIMA.ipa</text>
+                <text x="1011" y="83" font-size="10" fill="#94A3B8">Tanpa perangkat Mac lokal</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Key Cloud DevOps Takeaway -->
+          <div style="background:linear-gradient(90deg, #071A2B, #0A3D52); border-radius:11px; padding:12px 18px; display:flex; align-items:center; justify-content:space-between; color:#E2E8F0; font-size:12.5px;">
+            <span><strong style="color:#7DD3FC;">Nilai Strategis Cloud Runners:</strong> Menghapus hambatan biaya perangkat keras Mac lokal bagi tim pengembang kampus sekaligus menjaga standar keamanan kode otomatis di setiap commit.</span>
+            <span class="pill pill-dark-teal">Zero Local Build Infra</span>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Arsitektur Cloud Computing PRIMA — Politeknik Negeri Lampung</span>
+          <span class="mono">GitHub Actions • Ubuntu &amp; macOS Cloud Runners • Dependabot</span>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 10: KEAMANAN CLOUD (CLOUD SECURITY & SHARED RESPONSIBILITY)
+      ================================================================== -->
+      <section class="slide" data-title="Keamanan Cloud (Defense-in-Depth)" data-category="Cloud Security">
+        <div class="slide-header">
+          <div>
+            <div class="slide-eyebrow">10 • Cloud Security &amp; Shared Responsibility Model</div>
+            <h2 class="slide-title">Arsitektur Cloud Defense-in-Depth</h2>
+            <p class="slide-subtitle">Sinergi keamanan infrastruktur penyedia cloud (TLS, isolasi fisik) dan kontrol keamanan aplikasi oleh tim pengembang PRIMA.</p>
+          </div>
+          <div class="slide-num-badge">10 / 11</div>
+        </div>
+
+        <div class="slide-body" style="justify-content:space-between; gap:16px;">
+          <!-- 3 Security Pillars -->
+          <div class="grid-3" style="flex:1;">
+            <!-- Pillar 1 -->
+            <div class="card" style="border-top:4px solid #0EA5E9; display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                  <div style="width:40px;height:40px;border-radius:10px;background:rgba(14,165,233,0.13);display:flex;align-items:center;justify-content:center;">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0369A1" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                  </div>
+                  <span class="pill pill-sky">NETWORK &amp; TLS</span>
+                </div>
+                <h3 style="font-size:15.5px; font-weight:800; color:var(--cloud-navy); margin-bottom:10px;">Network &amp; Transport Security</h3>
+                <ul class="bullet-list">
+                  <li><strong>Enkripsi Penuh HTTPS/TLS</strong> pada seluruh endpoint Vercel &amp; Cloudinary CDN.</li>
+                  <li><strong>Android HTTPS-Only</strong> (<code>usesCleartextTraffic="false"</code>) anti intersepsi jaringan publik.</li>
+                  <li><strong>CORS Origin Whitelist</strong> &amp; <strong>Rate Limiting</strong> (<code>ThrottlerGuard</code>) anti DDoS/brute-force.</li>
+                  <li><strong><code>Helmet</code> &amp; Next.js CSP Headers</strong> memblokir injeksi skrip XSS lintas origin.</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Pillar 2 -->
+            <div class="card" style="border-top:4px solid #F59E0B; display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                  <div style="width:40px;height:40px;border-radius:10px;background:rgba(245,158,11,0.14);display:flex;align-items:center;justify-content:center;">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  </div>
+                  <span class="pill pill-amber">SECRETS &amp; IAM</span>
+                </div>
+                <h3 style="font-size:15.5px; font-weight:800; color:var(--cloud-navy); margin-bottom:10px;">Secret &amp; Identity Management</h3>
+                <ul class="bullet-list">
+                  <li><strong>Isolasi Kredensial Cloud</strong> sepenuhnya melalui Environment Variables &amp; GitHub Secrets (zero hardcoded secret).</li>
+                  <li>Menyimpan <code>DATABASE_URL</code>, <code>FIREBASE_SERVICE_ACCOUNT_JSON</code>, &amp; kunci API secara terenkripsi.</li>
+                  <li><strong><code>JWT_SECRET</code> Fail-Fast</strong> di production menolak startup bila konfigurasi tidak aman.</li>
+                  <li><strong>Swagger Nonaktif di Production</strong> mengurangi eksposur peta endpoint API.</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Pillar 3 -->
+            <div class="card" style="border-top:4px solid #10B981; display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                  <div style="width:40px;height:40px;border-radius:10px;background:rgba(16,185,129,0.13);display:flex;align-items:center;justify-content:center;">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                  </div>
+                  <span class="pill pill-emerald">GOVERNANCE</span>
+                </div>
+                <h3 style="font-size:15.5px; font-weight:800; color:var(--cloud-navy); margin-bottom:10px;">Data &amp; Audit Governance</h3>
+                <ul class="bullet-list">
+                  <li><strong>Prisma Parameterized Query</strong> menutup celah SQL Injection pada seluruh akses Neon DB.</li>
+                  <li><strong>Redaksi Token Sensitif</strong> otomatis pada pencatatan <code>AuditLog</code> untuk keamanan log cloud.</li>
+                  <li><strong>Isolasi Container Non-Root</strong> (<code>USER node</code>) pada lingkungan hybrid Docker.</li>
+                  <li><strong>Database Privat</strong> (<code>127.0.0.1</code> di Docker &amp; TLS wajib di Neon Cloud).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shared Responsibility Strip -->
+          <div style="background:#071A2B; border-radius:12px; padding:14px 20px; display:grid; grid-template-columns: 1fr 1fr; gap:18px; color:#F8FAFC;">
+            <div style="border-right:1px solid rgba(148,163,184,0.22); padding-right:16px;">
+              <div class="mono" style="font-size:11px; font-weight:700; color:#7DD3FC; margin-bottom:4px;">TANGGUNG JAWAB CLOUD PROVIDER (SECURITY OF THE CLOUD)</div>
+              <p style="font-size:12px; color:#CBD5E1; line-height:1.45;">Keamanan fisik pusat data, hypervisor, manajemen sertifikat TLS edge, proteksi DDoS jaringan L3/L4, dan patch OS managed DB (Vercel, Neon, Cloudinary, Google).</p>
+            </div>
+            <div>
+              <div class="mono" style="font-size:11px; font-weight:700; color:#5EEAD4; margin-bottom:4px;">TANGGUNG JAWAB TIM PRIMA (SECURITY IN THE CLOUD)</div>
+              <p style="font-size:12px; color:#CBD5E1; line-height:1.45;">Konfigurasi IAM/RBAC, rotasi secrets, validasi DTO, kebijakan CORS/CSP, redaksi AuditLog, pemindaian <code>npm audit</code> CI/CD, dan hardening Dockerfile.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Arsitektur Cloud Computing PRIMA — Politeknik Negeri Lampung</span>
+          <span class="mono">Cloud Defense-in-Depth • Shared Responsibility Model</span>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 11: SKALABILITAS, EFISIENSI BIAYA & KESIMPULAN
+      ================================================================== -->
+      <section class="slide slide-dark" data-title="Skalabilitas, Efisiensi Biaya & Kesimpulan" data-category="FinOps & Penutup">
+        <div class="bg-grid-dark"></div>
+        <div class="bg-glow-1"></div>
+        <div class="bg-glow-2"></div>
+
+        <div class="slide-header" style="margin-bottom:14px;">
+          <div>
+            <div class="slide-eyebrow">11 • FinOps, Skalabilitas &amp; Kesimpulan</div>
+            <h2 class="slide-title">Efisiensi Biaya Operasional &amp; Portabilitas Cloud</h2>
+            <p class="slide-subtitle">Arsitektur cloud yang dirancang khusus agar ekonomis untuk institusi pendidikan tinggi namun tangguh saat beban puncak.</p>
+          </div>
+          <div class="slide-num-badge">11 / 11</div>
+        </div>
+
+        <div class="slide-body" style="justify-content:space-between; gap:16px;">
+          <!-- Top: 2 FinOps & Portability Cards -->
+          <div class="grid-2" style="gap:16px;">
+            <div class="card-dark" style="border-top:4px solid #38BDF8; padding:18px 20px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span style="font-size:16px; font-weight:800; color:#FFFFFF;">Scale-to-Zero &amp; Auto-Scaling (FinOps)</span>
+                <span class="pill pill-dark-sky">COST-EFFICIENT</span>
+              </div>
+              <p style="font-size:13px; color:#CBD5E1; line-height:1.52; margin-bottom:12px;">
+                Kombinasi <strong>Vercel + Neon + Cloudinary + Firebase FCM</strong> memanfaatkan model konsumsi berbasis pemakaian (<em>pay-as-you-go / Free-to-Pro tier</em>):
+              </p>
+              <ul class="bullet-list">
+                <li><strong>Biaya operasional sangat rendah</strong> saat aktivitas harian kampus normal atau hari libur (<em>scale-to-zero</em>).</li>
+                <li><strong>Auto-scaling instan</strong> menampung lonjakan trafik serentak pada acara besar (wisuda, PKKMB, dies natalis) tanpa <em>over-provisioning</em> server.</li>
+              </ul>
+            </div>
+
+            <div class="card-dark" style="border-top:4px solid #14B8A6; padding:18px 20px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span style="font-size:16px; font-weight:800; color:#FFFFFF;">Portabilitas Tinggi (Anti Vendor Lock-in)</span>
+                <span class="pill pill-dark-teal">HYBRID PORTABLE</span>
+              </div>
+              <p style="font-size:13px; color:#CBD5E1; line-height:1.52; margin-bottom:12px;">
+                Desain <em>cloud-agnostic</em> menjaga kemandirian infrastruktur Politeknik Negeri Lampung di masa depan:
+              </p>
+              <ul class="bullet-list">
+                <li><strong>Migrasi Langsung ke Server Kampus / VPS</strong> cukup melalui <code>docker-compose.yml</code> tanpa mengubah logika bisnis.</li>
+                <li><strong>Adaptasi Otomatis Runtime</strong>: connection pooling (<code>prisma.service.ts</code>) dan real-time sync (<code>EventsModule</code>) otomatis menyesuaikan mode cloud maupun on-premise.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Bottom: 3 Key Architectural Conclusions -->
+          <div style="background:rgba(7,26,43,0.78); border:1px solid rgba(56,189,248,0.3); border-radius:14px; padding:18px 20px;">
+            <div class="mono" style="font-size:11px; font-weight:700; color:#7DD3FC; letter-spacing:0.08em; margin-bottom:12px;">
+              3 KEKUATAN UTAMA ARSITEKTUR CLOUD COMPUTING PRIMA
+            </div>
+            <div class="grid-3" style="gap:14px;">
+              <div style="background:rgba(14,165,233,0.12); border:1px solid rgba(56,189,248,0.28); border-radius:10px; padding:14px 16px;">
+                <div class="mono" style="font-size:11px; font-weight:700; color:#7DD3FC; margin-bottom:4px;">01 • ELASTIS &amp; EKONOMIS</div>
+                <div style="font-size:13.5px; font-weight:800; color:#FFFFFF; margin-bottom:4px;">Multi-Cloud Serverless</div>
+                <p style="font-size:12px; color:#CBD5E1; line-height:1.45;">Skalabilitas otomatis dengan biaya mendekati nol saat idle, didukung media offloading Cloudinary dan adaptive pooling Neon.</p>
+              </div>
+
+              <div style="background:rgba(20,184,166,0.12); border:1px solid rgba(94,234,212,0.28); border-radius:10px; padding:14px 16px;">
+                <div class="mono" style="font-size:11px; font-weight:700; color:#5EEAD4; margin-bottom:4px;">02 • TAHAN LAMA &amp; PORTABEL</div>
+                <div style="font-size:13.5px; font-weight:800; color:#FFFFFF; margin-bottom:4px;">Hybrid Cloud-Agnostic</div>
+                <p style="font-size:12px; color:#CBD5E1; line-height:1.45;">Bebas <em>vendor lock-in</em> berkat kontainerisasi Docker multi-stage dan dual-mode real-time (SSE / Serverless Polling).</p>
+              </div>
+
+              <div style="background:rgba(16,185,129,0.12); border:1px solid rgba(110,231,183,0.28); border-radius:10px; padding:14px 16px;">
+                <div class="mono" style="font-size:11px; font-weight:700; color:#6EE7B7; margin-bottom:4px;">03 • AMAN &amp; TEROTOMATISASI</div>
+                <div style="font-size:13.5px; font-weight:800; color:#FFFFFF; margin-bottom:4px;">Cloud DevSecOps</div>
+                <p style="font-size:12px; color:#CBD5E1; line-height:1.45;">Pertahanan berlapis end-to-end TLS, isolasi secrets, audit keamanan otomatis, serta cloud build iOS tanpa Mac lokal.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Terima Kasih — Arsitektur Cloud Computing Sistem PRIMA • Politeknik Negeri Lampung</span>
+          <span class="mono">Tekan G untuk Overview 11 Slide • Export / Print PDF tersedia</span>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Navigation Control Bar -->
+  <nav class="nav-bar" aria-label="Navigasi Presentasi">
+    <div class="nav-left">
+      <div class="nav-brand">
+        <span class="nav-brand-dot"></span>
+        <span>PRIMA Cloud</span>
+      </div>
+      <span class="nav-slide-name" id="navSlideName">Cover — Arsitektur Cloud Computing PRIMA</span>
+    </div>
+
+    <div class="nav-center">
+      <button type="button" class="btn-nav" id="btnPrev" aria-label="Slide Sebelumnya">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        <span class="btn-label-hide">Prev</span>
+      </button>
+      <div class="slide-counter" id="slideCounter">01 / 11</div>
+      <button type="button" class="btn-nav" id="btnNext" aria-label="Slide Berikutnya">
+        <span class="btn-label-hide">Next</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <div class="nav-right">
+      <button type="button" class="btn-nav" id="btnGrid" title="Tampilan Grid Semua Slide (G)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span class="btn-label-hide">Grid</span>
+        <span class="kbd-hint">G</span>
+      </button>
+      <button type="button" class="btn-nav" id="btnFullscreen" title="Layar Penuh (F)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        <span class="btn-label-hide">Fullscreen</span>
+        <span class="kbd-hint">F</span>
+      </button>
+      <button type="button" class="btn-nav btn-primary" id="btnPrint" title="Export atau Cetak ke PDF (1 Slide per Halaman)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span>Export / Print PDF</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Grid Overview Modal -->
+  <div class="grid-modal" id="gridModal" role="dialog" aria-modal="true" aria-label="Ringkasan Semua Slide">
+    <div class="grid-modal-header">
+      <div>
+        <div class="mono" style="font-size:11px; color:#7DD3FC; letter-spacing:0.08em;">GRID OVERVIEW • 11 SLIDE CLOUD COMPUTING</div>
+        <h2 style="font-size:20px; font-weight:800; margin-top:2px;">Arsitektur Cloud Computing Sistem PRIMA — Polinela</h2>
+      </div>
+      <button type="button" class="btn-nav" id="btnCloseGrid">Tutup <span class="kbd-hint">Esc</span></button>
+    </div>
+    <div class="grid-modal-cards" id="gridModalCards"></div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+      let currentIndex = 0;
+      let gridOpen = false;
+      let toastTimer = null;
+
+      const deckViewport = document.getElementById('deckViewport');
+      const deckStage = document.getElementById('deckStage');
+      const progressFill = document.getElementById('progressFill');
+      const slideCounter = document.getElementById('slideCounter');
+      const navSlideName = document.getElementById('navSlideName');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnGrid = document.getElementById('btnGrid');
+      const btnCloseGrid = document.getElementById('btnCloseGrid');
+      const btnFullscreen = document.getElementById('btnFullscreen');
+      const btnPrint = document.getElementById('btnPrint');
+      const gridModal = document.getElementById('gridModal');
+      const gridModalCards = document.getElementById('gridModalCards');
+      const toastEl = document.getElementById('toast');
+
+      function showToast(message) {
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2400);
+      }
+
+      function scaleStage() {
+        if (!deckViewport || !deckStage) return;
+        const pad = 24;
+        const vw = Math.min(deckViewport.clientWidth || window.innerWidth, window.innerWidth);
+        const vh = Math.min(deckViewport.clientHeight || (window.innerHeight - 62), window.innerHeight - 62);
+        const availW = Math.max(320, vw - pad);
+        const availH = Math.max(180, vh - pad);
+        const scale = Math.min(availW / 1280, availH / 720);
+        deckStage.style.transform = 'translate(-50%, -50%) scale(' + scale.toFixed(4) + ')';
+      }
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : String(n);
+      }
+
+      function goToSlide(index) {
+        const nextIdx = Math.max(0, Math.min(totalSlides - 1, index));
+        slides.forEach(function (slide, i) {
+          slide.classList.remove('active', 'prev-out');
+          if (i === nextIdx) {
+            slide.classList.add('active');
+          } else if (i < nextIdx) {
+            slide.classList.add('prev-out');
+          }
+        });
+
+        currentIndex = nextIdx;
+        const currentSlide = slides[currentIndex];
+        const title = currentSlide.getAttribute('data-title') || ('Slide ' + (currentIndex + 1));
+
+        slideCounter.textContent = pad2(currentIndex + 1) + ' / ' + pad2(totalSlides);
+        navSlideName.textContent = title;
+        progressFill.style.width = (((currentIndex + 1) / totalSlides) * 100).toFixed(2) + '%';
+        btnPrev.disabled = currentIndex === 0;
+        btnNext.disabled = currentIndex === totalSlides - 1;
+
+        renderGridCards();
+      }
+
+      function renderGridCards() {
+        gridModalCards.innerHTML = '';
+        slides.forEach(function (slide, idx) {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'thumb-card' + (idx === currentIndex ? ' current' : '');
+          card.innerHTML =
+            '<div>' +
+              '<div class="thumb-num">SLIDE ' + pad2(idx + 1) + ' • ' + (slide.getAttribute('data-category') || 'CLOUD').toUpperCase() + '</div>' +
+              '<div class="thumb-title">' + (slide.getAttribute('data-title') || 'Slide ' + (idx + 1)) + '</div>' +
+            '</div>' +
+            '<div class="thumb-tag">' + (idx === currentIndex ? 'Sedang ditampilkan' : 'Klik untuk membuka') + '</div>';
+          card.addEventListener('click', function () {
+            goToSlide(idx);
+            toggleGrid(false);
+          });
+          gridModalCards.appendChild(card);
+        });
+      }
+
+      function toggleGrid(forceState) {
+        gridOpen = typeof forceState === 'boolean' ? forceState : !gridOpen;
+        gridModal.classList.toggle('open', gridOpen);
+        if (gridOpen) renderGridCards();
+      }
+
+      function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            if (document.documentElement.requestFullscreen) {
+              document.documentElement.requestFullscreen();
+            } else {
+              showToast('Browser tidak mendukung Fullscreen otomatis.');
+            }
+          } else if (document.exitFullscreen) {
+            document.exitFullscreen();
+          }
+        } catch (err) {
+          showToast('Gunakan tombol layar penuh browser jika dibatasi iframe.');
+        }
+      }
+
+      // Slide 3 Interactive Multi-Cloud Zone Highlighting
+      const zoneDescriptions = {
+        all: '<strong style="color:#7DD3FC;">Topologi Multi-Cloud PRIMA:</strong> Seluruh komunikasi antar zona terenkripsi penuh menggunakan HTTPS/TLS dan TCP/SSL.',
+        client: '<strong style="color:#7DD3FC;">Zona 1 — Edge / Client:</strong> Web Admin Browser &amp; Mobile Flutter mengakses cloud via HTTPS-only; unggah selfie langsung ke Cloudinary CDN.',
+        vercel: '<strong style="color:#5EEAD4;">Zona 2 — Vercel Edge &amp; Serverless:</strong> Edge Network untuk Next.js 16 SSR &amp; Serverless Function untuk NestJS 11 API dengan auto-scaling.',
+        managed: '<strong style="color:#6EE7B7;">Zona 3 — Managed Cloud Services:</strong> Neon PostgreSQL 16 (DBaaS), Cloudinary (Object Storage &amp; CDN), dan Google Firebase FCM (Push Broker).',
+        devops: '<strong style="color:#C7D2FE;">Zona 4 — DevOps Cloud:</strong> GitHub Actions menjalankan audit keamanan (ubuntu-latest) &amp; build iOS IPA (macos-latest) otomatis.'
+      };
+
+      const zoneControls = document.getElementById('zoneControls');
+      const zoneInfoText = document.getElementById('zoneInfoText');
+      const zoneGroups = Array.from(document.querySelectorAll('.cloud-zone-group'));
+
+      function setCloudZone(zone) {
+        if (!zoneControls || !zoneInfoText) return;
+        const buttons = Array.from(zoneControls.querySelectorAll('.zone-btn'));
+        buttons.forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-zone') === zone);
+        });
+        zoneGroups.forEach(function (g) {
+          const isMatch = zone === 'all' || g.getAttribute('data-zone') === zone;
+          g.classList.toggle('dimmed', !isMatch);
+        });
+        zoneInfoText.innerHTML = zoneDescriptions[zone] || zoneDescriptions.all;
+      }
+
+      if (zoneControls) {
+        zoneControls.addEventListener('click', function (e) {
+          const btn = e.target.closest('.zone-btn');
+          if (!btn) return;
+          setCloudZone(btn.getAttribute('data-zone'));
+        });
+      }
+
+      zoneGroups.forEach(function (g) {
+        g.addEventListener('click', function () {
+          const zone = g.getAttribute('data-zone');
+          const activeBtn = zoneControls ? zoneControls.querySelector('.zone-btn.active') : null;
+          const currentZone = activeBtn ? activeBtn.getAttribute('data-zone') : 'all';
+          setCloudZone(currentZone === zone ? 'all' : zone);
+        });
+      });
+
+      // Controls
+      btnPrev.addEventListener('click', function () { goToSlide(currentIndex - 1); });
+      btnNext.addEventListener('click', function () { goToSlide(currentIndex + 1); });
+      btnGrid.addEventListener('click', function () { toggleGrid(); });
+      btnCloseGrid.addEventListener('click', function () { toggleGrid(false); });
+      btnFullscreen.addEventListener('click', toggleFullscreen);
+      btnPrint.addEventListener('click', function () {
+        showToast('Membuka dialog Print / Save as PDF (Landscape, 1 slide per halaman)...');
+        setTimeout(function () { window.print(); }, 180);
+      });
+
+      // Keyboard Shortcuts
+      document.addEventListener('keydown', function (e) {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const key = e.key;
+        if (key === 'Escape' && gridOpen) {
+          e.preventDefault();
+          toggleGrid(false);
+          return;
+        }
+        if (key === 'g' || key === 'G') {
+          e.preventDefault();
+          toggleGrid();
+          return;
+        }
+        if (key === 'f' || key === 'F') {
+          e.preventDefault();
+          toggleFullscreen();
+          return;
+        }
+        if (gridOpen) return;
+
+        if (key === 'ArrowRight' || key === ' ' || key === 'PageDown') {
+          e.preventDefault();
+          goToSlide(currentIndex + 1);
+        } else if (key === 'ArrowLeft' || key === 'PageUp') {
+          e.preventDefault();
+          goToSlide(currentIndex - 1);
+        } else if (key === 'Home') {
+          e.preventDefault();
+          goToSlide(0);
+        } else if (key === 'End') {
+          e.preventDefault();
+          goToSlide(totalSlides - 1);
+        }
+      });
+
+      // Touch Swipe
+      let touchStartX = 0;
+      deckViewport.addEventListener('touchstart', function (e) {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      deckViewport.addEventListener('touchend', function (e) {
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(dx) > 48 && !gridOpen) {
+          if (dx < 0) goToSlide(currentIndex + 1);
+          else goToSlide(currentIndex - 1);
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', scaleStage);
+      window.addEventListener('load', scaleStage);
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(scaleStage).observe(deckViewport);
+      }
+      scaleStage();
+      requestAnimationFrame(scaleStage);
+      goToSlide(0);
+    })();
+  </script>
+</body>
+</html>

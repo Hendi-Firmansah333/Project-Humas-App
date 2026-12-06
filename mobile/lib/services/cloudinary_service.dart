@@ -1,12 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:poli_humas/config/api_config.dart';
+import 'package:poli_humas/services/local_storage.dart';
 
 class CloudinaryService {
-  static const String cloudName = 'dcpne6otf';
-  static const String uploadPreset = 'humas_checkin';
+  static const String _tokenKey = 'auth_token';
 
-  /// Mengunggah gambar ke Cloudinary secara lintas-platform (Android, iOS, & Web) dan mengembalikan URL publik HTTPS.
+  /// Mengunggah gambar langsung ke server backend VPS (/api/uploads) dan mengembalikan URL publik.
   static Future<String?> uploadImage(String filePath) async {
     try {
       final file = XFile(filePath);
@@ -30,27 +31,46 @@ class CloudinaryService {
         multipartFile = await MultipartFile.fromFile(filePath, filename: fileName);
       }
 
+      final token = await LocalStorage.getString(_tokenKey);
+      final headers = <String, dynamic>{
+        'Accept': 'application/json',
+      };
+      if (token != null && token.isNotEmpty) {
+        headers['Authorization'] = 'Bearer $token';
+      }
+
       final dio = Dio(
         BaseOptions(
           connectTimeout: const Duration(seconds: 15),
           sendTimeout: const Duration(seconds: 45),
           receiveTimeout: const Duration(seconds: 30),
+          headers: headers,
         ),
       );
       final formData = FormData.fromMap({
         'file': multipartFile,
-        'upload_preset': uploadPreset,
       });
 
+      final baseUrl = ApiConfig.baseUrl.replaceAll(RegExp(r'/+$'), '');
       final response = await dio.post(
-        'https://api.cloudinary.com/v1_1/$cloudName/image/upload',
+        '$baseUrl/uploads',
         data: formData,
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        return response.data['secure_url'] as String?;
+        final raw = response.data;
+        if (raw is Map<String, dynamic>) {
+          final payload = raw['data'] is Map<String, dynamic>
+              ? raw['data'] as Map<String, dynamic>
+              : raw;
+          final url = (payload['url'] ?? payload['fileUrl'] ?? payload['secure_url']) as String?;
+          if (url != null && url.isNotEmpty) {
+            return url;
+          }
+        }
+        throw Exception('URL foto tidak diterima dari server.');
       } else {
-        throw Exception('Gagal mengunggah ke Cloudinary (Status: ${response.statusCode})');
+        throw Exception('Gagal mengunggah ke server (Status: ${response.statusCode})');
       }
     } on DioException catch (e) {
       if (e.type == DioExceptionType.connectionTimeout ||
@@ -60,9 +80,9 @@ class CloudinaryService {
           'Koneksi timeout saat mengunggah foto. Periksa sinyal internet Anda.',
         );
       }
-      throw Exception('Gagal mengunggah foto ke Cloud: ${e.message ?? e}');
+      throw Exception('Gagal mengunggah foto ke server: ${e.message ?? e}');
     } catch (e) {
-      throw Exception('Gagal mengunggah foto ke Cloud: $e');
+      throw Exception('Gagal mengunggah foto ke server: $e');
     }
   }
 }

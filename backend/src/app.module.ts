@@ -16,6 +16,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { IncomingLettersModule } from './incoming-letters/incoming-letters.module';
 import { EventsModule } from './events/events.module';
+import { UploadsModule } from './uploads/uploads.module';
 import { AuditLoggerMiddleware } from './common/middleware/audit-logger.middleware';
 
 @Module({
@@ -39,6 +40,7 @@ import { AuditLoggerMiddleware } from './common/middleware/audit-logger.middlewa
     NotificationsModule,
     DashboardModule,
     IncomingLettersModule,
+    UploadsModule,
   ],
   controllers: [AppController],
   providers: [

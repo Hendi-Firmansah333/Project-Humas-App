@@ -541,7 +541,7 @@ export class ActivitiesService {
       ...(((query.mobile && query.userId) || (query.role === 'USER' && query.userId))
         ? this.mobileActivityWhere(query.userId)
         : {}),
-    };
+    };  
 
     const [rows, total] = await Promise.all([
       this.prisma.activity.findMany({
