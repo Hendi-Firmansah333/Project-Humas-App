@@ -33,7 +33,8 @@ coverage/
 prisma/dev.db
 
 # uploads
-uploads/
+/uploads/
+/backend/uploads/
 
 # temp
 tmp/
