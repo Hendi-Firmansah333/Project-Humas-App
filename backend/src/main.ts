@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
@@ -35,6 +35,11 @@ async function bootstrap() {
   const uploadsDir = join(process.cwd(), 'uploads');
   mkdirSync(uploadsDir, { recursive: true });
   app.useStaticAssets(uploadsDir, { prefix: '/uploads/' });
+
+  const monitorDir = join(process.cwd(), '..', 'controller-Server');
+  if (existsSync(monitorDir)) {
+    app.useStaticAssets(monitorDir, { prefix: '/monitor/' });
+  }
 
   const allowedOrigins = getAllowedCorsOrigins();
   const isProd = process.env['NODE_ENV'] === 'production' || process.env['VERCEL'] === '1';

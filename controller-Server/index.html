@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Server Monitor — PRIMA Humas Polinela</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1a2336;
+      --border: #233049;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #16223a 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Login View */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .login-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .login-card h1 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .login-card p { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .field input:focus { border-color: var(--accent); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      padding: 12px 16px;
+      font-size: 14px;
+    }
+
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.24); }
+
+    .alert-error {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    /* Dashboard Layout */
+    .app { display: none; max-width: 1420px; margin: 0 auto; padding: 20px 22px 48px; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .pulse-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      animation: pulse 2s infinite;
+    }
+    .pulse-dot.paused { background: var(--amber); animation: none; }
+    .pulse-dot.down { background: var(--red); animation: none; }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    .brand h1 { font-size: 18px; font-weight: 800; }
+    .brand small { display: block; font-size: 12px; color: var(--muted); }
+
+    .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .pill.ok { color: #86efac; border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.12); }
+    .pill.warn { color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.12); }
+    .pill.err { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.12); }
+
+    /* Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 28px; font-weight: 800; margin: 8px 0 4px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    .resource-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+      background: linear-gradient(90deg, #38bdf8, #3b82f6);
+    }
+
+    .bar-fill.warn { background: linear-gradient(90deg, #f59e0b, #f97316); }
+    .bar-fill.danger { background: linear-gradient(90deg, #ef4444, #dc2626); }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .charts-grid, .two-col { grid-template-columns: 1fr; }
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .card-title h2 { font-size: 15px; font-weight: 700; }
+    .card-title span { font-size: 12px; color: var(--muted); }
+
+    .chart-box { position: relative; height: 260px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; max-height: 360px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 1;
+    }
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(35, 48, 73, 0.55);
+      vertical-align: middle;
+    }
+    tr:hover td { background: rgba(56, 189, 248, 0.04); }
+
+    .method {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      min-width: 52px;
+      text-align: center;
+    }
+    .m-GET { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+    .m-POST { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .m-PATCH, .m-PUT { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .m-DELETE { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+
+    .status-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .s-2xx { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .s-3xx { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+    .s-4xx { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .s-5xx { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+
+    .file-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .file-link:hover { text-decoration: underline; }
+
+    .empty { text-align: center; color: var(--muted); padding: 28px 12px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="login-wrap">
+    <form id="loginForm" class="login-card">
+      <div class="login-badge">● VPS Live Telemetry</div>
+      <h1>Server Traffic Monitor</h1>
+      <p>Masuk menggunakan akun <strong>Admin</strong> atau <strong>Super Admin</strong> untuk memantau trafik &amp; resource VPS secara real-time.</p>
+
+      <div id="loginError" class="alert-error"></div>
+
+      <div class="field">
+        <label for="serverUrl">URL Backend VPS</label>
+        <input id="serverUrl" type="url" required placeholder="https://web-yuda-154384.abyte.my.id" />
+      </div>
+      <div class="field">
+        <label for="username">Username / Email Admin</label>
+        <input id="username" type="text" required autocomplete="username" placeholder="contoh: kepala.humas" />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" required autocomplete="current-password" placeholder="••••••••" />
+      </div>
+
+      <button id="loginBtn" type="submit" class="btn btn-primary">Masuk &amp; Pantau Server</button>
+    </form>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <main id="appView" class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span id="liveDot" class="pulse-dot"></span>
+        <div>
+          <h1>PRIMA VPS Monitor</h1>
+          <small id="serverMeta" class="mono">Menghubungkan ke server...</small>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="dbPill" class="pill">DB: ...</span>
+        <span id="lastUpdated" class="pill mono">Update: --:--:--</span>
+        <button id="toggleAutoBtn" class="btn btn-ghost" type="button">Pause Auto (5s)</button>
+        <button id="refreshBtn" class="btn btn-ghost" type="button">Refresh</button>
+        <button id="logoutBtn" class="btn btn-danger" type="button">Logout</button>
+      </div>
+    </header>
+
+    <div id="fetchError" class="alert-error"></div>
+
+    <!-- KPI ROW -->
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Total Request (Sesi Ini)</div>
+        <div id="kpiTotalReq" class="kpi-value mono">0</div>
+        <div id="kpiStartedAt" class="kpi-sub">Sejak --</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Trafik 1 Menit Terakhir</div>
+        <div id="kpiReq1m" class="kpi-value mono">0</div>
+        <div id="kpiReq5m" class="kpi-sub">5 menit terakhir: 0 req</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Rata-Rata Latency</div>
+        <div id="kpiAvgMs" class="kpi-value mono">0 ms</div>
+        <div id="kpiDbLatency" class="kpi-sub">Ping DB: -- ms</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Error Rate (4xx + 5xx)</div>
+        <div id="kpiErrorRate" class="kpi-value mono">0%</div>
+        <div id="kpiErrorCounts" class="kpi-sub">4xx: 0 • 5xx: 0</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Data PostgreSQL</div>
+        <div id="kpiDbCounts" class="kpi-value mono">0</div>
+        <div id="kpiDbBreakdown" class="kpi-sub">User: 0 • Kegiatan: 0 • Surat: 0</div>
+      </div>
+    </section>
+
+    <!-- RESOURCE ROW -->
+    <section class="resource-grid">
+      <div class="card">
+        <div class="bar-head">
+          <span class="kpi-label">CPU Load</span>
+          <strong id="resCpuPct" class="mono">0%</strong>
+        </div>
+        <div class="bar-track"><div id="barCpu" class="bar-fill"></div></div>
+        <div id="resCpuSub" class="kpi-sub mono">Load: 0.00, 0.00, 0.00</div>
+      </div>
+
+      <div class="card">
+        <div class="bar-head">
+          <span class="kpi-label">RAM VPS</span>
+          <strong id="resRamPct" class="mono">0%</strong>
+        </div>
+        <div class="bar-track"><div id="barRam" class="bar-fill"></div></div>
+        <div id="resRamSub" class="kpi-sub mono">0 MB / 0 MB • Node RSS: 0 MB</div>
+      </div>
+
+      <div class="card">
+        <div class="bar-head">
+          <span class="kpi-label">Disk SSD VPS</span>
+          <strong id="resDiskPct" class="mono">0%</strong>
+        </div>
+        <div class="bar-track"><div id="barDisk" class="bar-fill"></div></div>
+        <div id="resDiskSub" class="kpi-sub mono">0 GB / 0 GB</div>
+      </div>
+
+      <div class="card">
+        <div class="bar-head">
+          <span class="kpi-label">Folder Uploads VPS</span>
+          <strong id="resUploadCount" class="mono">0 file</strong>
+        </div>
+        <div class="bar-track"><div id="barUploads" class="bar-fill" style="width: 100%; background: linear-gradient(90deg, #a78bfa, #6366f1);"></div></div>
+        <div id="resUploadSub" class="kpi-sub mono">Total ukuran: 0 KB • App uptime: 0m</div>
+      </div>
+    </section>
+
+    <!-- CHARTS ROW -->
+    <section class="charts-grid">
+      <div class="card">
+        <div class="card-title">
+          <h2>Grafik Trafik Request (20 Menit Terakhir — WIB)</h2>
+          <span>Total vs Error (4xx/5xx)</span>
+        </div>
+        <div class="chart-box"><canvas id="trafficChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <h2>Distribusi Status HTTP</h2>
+          <span>2xx / 3xx / 4xx / 5xx</span>
+        </div>
+        <div class="chart-box"><canvas id="statusChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- ENDPOINTS & UPLOADS ROW -->
+    <section class="two-col">
+      <div class="card">
+        <div class="card-title">
+          <h2>Endpoint Paling Sering Diakses</h2>
+          <span>Top 12</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Endpoint</th>
+                <th>Hit</th>
+                <th>Error</th>
+                <th>Avg</th>
+              </tr>
+            </thead>
+            <tbody id="endpointsBody">
+              <tr><td colspan="4" class="empty">Belum ada data trafik.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <h2>File Uploads Terbaru di VPS</h2>
+          <span>Folder /uploads</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama File</th>
+                <th>Ukuran</th>
+                <th>Waktu</th>
+              </tr>
+            </thead>
+            <tbody id="uploadsBody">
+              <tr><td colspan="3" class="empty">Belum ada file ter-upload.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE REQUEST LOG -->
+    <section class="card">
+      <div class="card-title">
+        <h2>Log Request HTTP Terbaru (Live)</h2>
+        <span>40 request terakhir</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Waktu (WIB)</th>
+              <th>Method</th>
+              <th>Status</th>
+              <th>Path</th>
+              <th>Latency</th>
+              <th>IP</th>
+            </tr>
+          </thead>
+          <tbody id="logsBody">
+            <tr><td colspan="6" class="empty">Menunggu request masuk...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_TOKEN_KEY = 'prima_monitor_token';
+    const STORAGE_URL_KEY = 'prima_monitor_url';
+    const DEFAULT_VPS_URL =
+      window.location.protocol.startsWith('http') && window.location.pathname.startsWith('/monitor')
+        ? window.location.origin
+        : 'https://web-yuda-154384.abyte.my.id';
+
+    let autoRefresh = true;
+    let pollTimer = null;
+    let trafficChart = null;
+    let statusChart = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function getBaseUrl() {
+      return (localStorage.getItem(STORAGE_URL_KEY) || DEFAULT_VPS_URL).replace(/\/+$/, '');
+    }
+
+    function getToken() {
+      return localStorage.getItem(STORAGE_TOKEN_KEY) || '';
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 B';
+      const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+      let i = 0;
+      let val = bytes;
+      while (val >= 1024 && i < units.length - 1) {
+        val /= 1024;
+        i += 1;
+      }
+      return `${val.toFixed(i >= 2 ? 2 : 1)} ${units[i]}`;
+    }
+
+    function formatUptime(sec) {
+      const d = Math.floor(sec / 86400);
+      const h = Math.floor((sec % 86400) / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      if (d > 0) return `${d}h ${h}j ${m}m`;
+      if (h > 0) return `${h}j ${m}m`;
+      return `${m}m ${sec % 60}d`;
+    }
+
+    function formatWibTime(iso) {
+      if (!iso) return '--';
+      try {
+        return new Date(iso).toLocaleTimeString('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        });
+      } catch {
+        return iso;
+      }
+    }
+
+    function setBar(elId, percent) {
+      const el = $(elId);
+      const clamped = Math.max(0, Math.min(100, percent || 0));
+      el.style.width = `${clamped}%`;
+      el.classList.remove('warn', 'danger');
+      if (clamped >= 85) el.classList.add('danger');
+      else if (clamped >= 65) el.classList.add('warn');
+    }
+
+    function statusClass(code) {
+      if (code >= 500) return 's-5xx';
+      if (code >= 400) return 's-4xx';
+      if (code >= 300) return 's-3xx';
+      return 's-2xx';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showLogin(errorMsg) {
+      stopPolling();
+      $('appView').style.display = 'none';
+      $('loginView').style.display = 'flex';
+      $('serverUrl').value = getBaseUrl();
+      if (errorMsg) {
+        $('loginError').textContent = errorMsg;
+        $('loginError').style.display = 'block';
+      } else {
+        $('loginError').style.display = 'none';
+      }
+    }
+
+    function showApp() {
+      $('loginView').style.display = 'none';
+      $('appView').style.display = 'block';
+      fetchMetrics();
+      startPolling();
+    }
+
+    function startPolling() {
+      stopPolling();
+      if (!autoRefresh) return;
+      pollTimer = setInterval(fetchMetrics, 5000);
+    }
+
+    function stopPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      $('loginError').style.display = 'none';
+      const btn = $('loginBtn');
+      btn.disabled = true;
+      btn.textContent = 'Menghubungkan...';
+
+      const baseUrl = $('serverUrl').value.trim().replace(/\/+$/, '');
+      const username = $('username').value.trim();
+      const password = $('password').value;
+
+      try {
+        const res = await fetch(`${baseUrl}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(json?.message || `Login gagal (HTTP ${res.status})`);
+        }
+        const payload = json.data || json;
+        const token = payload.access_token || payload.token;
+        if (!token) throw new Error('Token login tidak diterima dari server.');
+
+        const role = payload.user?.role;
+        if (role && role !== 'ADMIN' && role !== 'SUPER_ADMIN') {
+          throw new Error('Akses ditolak: hanya akun ADMIN atau SUPER_ADMIN yang dapat memantau server.');
+        }
+
+        localStorage.setItem(STORAGE_URL_KEY, baseUrl);
+        localStorage.setItem(STORAGE_TOKEN_KEY, token);
+        showApp();
+      } catch (err) {
+        $('loginError').textContent = err.message || 'Gagal terhubung ke server.';
+        $('loginError').style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk & Pantau Server';
+      }
+    }
+
+    async function fetchMetrics() {
+      const token = getToken();
+      if (!token) {
+        showLogin();
+        return;
+      }
+
+      try {
+        const res = await fetch(`${getBaseUrl()}/api/system/metrics`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.status === 401 || res.status === 403) {
+          localStorage.removeItem(STORAGE_TOKEN_KEY);
+          showLogin('Sesi berakhir atau tidak memiliki izin Admin. Silakan login kembali.');
+          return;
+        }
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error(json?.message || `HTTP ${res.status}`);
+        }
+        const data = json.data || json;
+        $('fetchError').style.display = 'none';
+        $('liveDot').classList.remove('down');
+        renderDashboard(data);
+      } catch (err) {
+        $('liveDot').classList.add('down');
+        $('fetchError').textContent = `Gagal mengambil metrik: ${err.message}`;
+        $('fetchError').style.display = 'block';
+      }
+    }
+
+    function renderDashboard(data) {
+      const { server, memory, disk, uploads, database, traffic } = data;
+
+      $('serverMeta').textContent = `${server.hostname} • ${server.platform} • Node ${server.nodeVersion}`;
+      $('lastUpdated').textContent = `Update: ${formatWibTime(data.collectedAt)}`;
+
+      const dbPill = $('dbPill');
+      dbPill.textContent = database.status === 'UP' ? `DB: UP (${database.latencyMs}ms)` : 'DB: DOWN';
+      dbPill.className = `pill ${database.status === 'UP' ? 'ok' : 'err'}`;
+
+      // KPIs
+      $('kpiTotalReq').textContent = traffic.totalRequests.toLocaleString('id-ID');
+      $('kpiStartedAt').textContent = `Sejak ${formatWibTime(traffic.startedAt)} WIB`;
+      $('kpiReq1m').textContent = `${traffic.requestsLast1m} req/m`;
+      $('kpiReq5m').textContent = `5 menit terakhir: ${traffic.requestsLast5m} req`;
+      $('kpiAvgMs').textContent = `${traffic.avgDurationMs} ms`;
+      $('kpiDbLatency').textContent = `Ping DB: ${database.latencyMs} ms`;
+      $('kpiErrorRate').textContent = `${traffic.errorRate}%`;
+      $('kpiErrorCounts').textContent = `4xx: ${traffic.statusBuckets.s4xx} • 5xx: ${traffic.statusBuckets.s5xx}`;
+
+      const totalRows =
+        database.counts.users +
+        database.counts.activities +
+        database.counts.incomingLetters +
+        database.counts.media;
+      $('kpiDbCounts').textContent = totalRows.toLocaleString('id-ID');
+      $('kpiDbBreakdown').textContent =
+        `User: ${database.counts.users} • Kegiatan: ${database.counts.activities} • Surat: ${database.counts.incomingLetters}`;
+
+      // Resources
+      $('resCpuPct').textContent = `${server.cpuLoadPercent}%`;
+      setBar('barCpu', server.cpuLoadPercent);
+      $('resCpuSub').textContent = `Load: ${server.loadAvg.join(', ')} • ${server.cpuCores} core`;
+
+      $('resRamPct').textContent = `${memory.usedPercent}%`;
+      setBar('barRam', memory.usedPercent);
+      $('resRamSub').textContent =
+        `${formatBytes(memory.usedBytes)} / ${formatBytes(memory.totalBytes)} • Node RSS: ${formatBytes(memory.processRssBytes)}`;
+
+      $('resDiskPct').textContent = `${disk.usedPercent}%`;
+      setBar('barDisk', disk.usedPercent);
+      $('resDiskSub').textContent = `${formatBytes(disk.usedBytes)} / ${formatBytes(disk.totalBytes)} (Free: ${formatBytes(disk.freeBytes)})`;
+
+      $('resUploadCount').textContent = `${uploads.fileCount} file`;
+      $('resUploadSub').textContent = `Total: ${formatBytes(uploads.totalBytes)} • App uptime: ${formatUptime(server.appUptimeSeconds)}`;
+
+      renderCharts(traffic);
+      renderEndpoints(traffic.topEndpoints);
+      renderUploads(uploads.recentFiles);
+      renderLogs(traffic.recentLogs);
+    }
+
+    function renderCharts(traffic) {
+      if (typeof Chart === 'undefined') return;
+      const labels = traffic.timeline.map((t) => t.label);
+      const totals = traffic.timeline.map((t) => t.total);
+      const errors = traffic.timeline.map((t) => t.errors);
+
+      if (!trafficChart) {
+        trafficChart = new Chart($('trafficChart'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Total Request',
+                data: totals,
+                borderColor: '#38bdf8',
+                backgroundColor: 'rgba(56, 189, 248, 0.16)',
+                fill: true,
+                tension: 0.35,
+                borderWidth: 2.5,
+                pointRadius: 2.5,
+              },
+              {
+                label: 'Error (4xx/5xx)',
+                data: errors,
+                borderColor: '#ef4444',
+                backgroundColor: 'rgba(239, 68, 68, 0.12)',
+                fill: true,
+                tension: 0.35,
+                borderWidth: 2,
+                pointRadius: 2,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 250 },
+            plugins: {
+              legend: { labels: { color: '#cbd5e1', font: { size: 12 } } },
+            },
+            scales: {
+              x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } },
+              y: { beginAtZero: true, ticks: { precision: 0, color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } },
+            },
+          },
+        });
+      } else {
+        trafficChart.data.labels = labels;
+        trafficChart.data.datasets[0].data = totals;
+        trafficChart.data.datasets[1].data = errors;
+        trafficChart.update('none');
+      }
+
+      const sb = traffic.statusBuckets;
+      const donutData = [sb.s2xx, sb.s3xx, sb.s4xx, sb.s5xx];
+      if (!statusChart) {
+        statusChart = new Chart($('statusChart'), {
+          type: 'doughnut',
+          data: {
+            labels: ['2xx OK', '3xx Redirect', '4xx Client Err', '5xx Server Err'],
+            datasets: [
+              {
+                data: donutData,
+                backgroundColor: ['#22c55e', '#38bdf8', '#f59e0b', '#ef4444'],
+                borderColor: '#111827',
+                borderWidth: 3,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+              legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { size: 12 } } },
+            },
+          },
+        });
+      } else {
+        statusChart.data.datasets[0].data = donutData;
+        statusChart.update('none');
+      }
+    }
+
+    function renderEndpoints(list) {
+      const tbody = $('endpointsBody');
+      if (!list || list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty">Belum ada data trafik.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list
+        .map(
+          (item) => `
+          <tr>
+            <td class="mono">${escapeHtml(item.endpoint)}</td>
+            <td class="mono"><strong>${item.hits}</strong></td>
+            <td class="mono" style="color:${item.errors > 0 ? '#fca5a5' : '#94a3b8'}">${item.errors}</td>
+            <td class="mono">${item.avgMs} ms</td>
+          </tr>`,
+        )
+        .join('');
+    }
+
+    function renderUploads(files) {
+      const tbody = $('uploadsBody');
+      if (!files || files.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" class="empty">Belum ada file ter-upload di VPS.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = files
+        .map(
+          (f) => `
+          <tr>
+            <td class="mono"><a class="file-link" href="${escapeHtml(f.url)}" target="_blank" rel="noopener">${escapeHtml(f.name)}</a></td>
+            <td class="mono">${formatBytes(f.size)}</td>
+            <td class="mono">${formatWibTime(f.modifiedAt)}</td>
+          </tr>`,
+        )
+        .join('');
+    }
+
+    function renderLogs(logs) {
+      const tbody = $('logsBody');
+      if (!logs || logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty">Menunggu request masuk...</td></tr>';
+        return;
+      }
+      tbody.innerHTML = logs
+        .map(
+          (log) => `
+          <tr>
+            <td class="mono">${formatWibTime(log.timestamp)}</td>
+            <td><span class="method m-${escapeHtml(log.method)}">${escapeHtml(log.method)}</span></td>
+            <td><span class="status-badge ${statusClass(log.statusCode)}">${log.statusCode}</span></td>
+            <td class="mono">${escapeHtml(log.path)}</td>
+            <td class="mono">${log.durationMs} ms</td>
+            <td class="mono" style="color:var(--muted)">${escapeHtml(log.ip)}</td>
+          </tr>`,
+        )
+        .join('');
+    }
+
+    // Event bindings
+    $('loginForm').addEventListener('submit', handleLogin);
+    $('refreshBtn').addEventListener('click', fetchMetrics);
+    $('toggleAutoBtn').addEventListener('click', () => {
+      autoRefresh = !autoRefresh;
+      $('toggleAutoBtn').textContent = autoRefresh ? 'Pause Auto (5s)' : 'Lanjut Auto (5s)';
+      $('liveDot').classList.toggle('paused', !autoRefresh);
+      if (autoRefresh) startPolling();
+      else stopPolling();
+    });
+    $('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_TOKEN_KEY);
+      showLogin();
+    });
+
+    // Init
+    if (getToken()) {
+      showApp();
+    } else {
+      showLogin();
+    }
+  </script>
+</body>
+</html>
