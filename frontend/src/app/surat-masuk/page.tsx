@@ -43,6 +43,7 @@ import {
 } from 'lucide-react';
 import { IncomingLetter, User } from '@/types';
 import { formatDateID } from '@/utils/formatters';
+import { uploadFileToServer } from '@/utils/cloudinary';
 import { toast } from 'sonner';
 import { incomingLetterService, userService } from '@/services';
 import { getStoredUser } from '@/utils/session';
@@ -956,22 +957,27 @@ export default function IncomingLettersPage() {
                   <label
                     htmlFor="surat-file-input"
                     ref={dropZoneRef}
-                    onDrop={(e) => {
+                    onDrop={async (e) => {
                       e.preventDefault();
                       setIsDraggingFile(false);
                       const file = e.dataTransfer.files?.[0];
                       if (!file) return;
-                      if (file.size > 5 * 1024 * 1024) {
-                        toast.error('Ukuran file maksimal 5 MB.');
+                      if (file.size > 10 * 1024 * 1024) {
+                        toast.error('Ukuran file maksimal 10 MB.');
                         return;
                       }
-                      const reader = new FileReader();
-                      reader.onload = () => {
-                        const base64 = reader.result as string;
-                        setUploadedFile({ name: file.name, base64 });
-                        updateFormField('fileUrl', base64);
-                      };
-                      reader.readAsDataURL(file);
+                      const toastId = toast.loading('Mengunggah berkas surat ke server VPS...');
+                      try {
+                        const uploadedUrl = await uploadFileToServer(file);
+                        setUploadedFile({ name: file.name, base64: uploadedUrl });
+                        updateFormField('fileUrl', uploadedUrl);
+                        toast.success('Berkas surat berhasil diunggah ke VPS.', { id: toastId });
+                      } catch (err) {
+                        toast.error(
+                          err instanceof Error ? err.message : 'Gagal mengunggah berkas surat.',
+                          { id: toastId },
+                        );
+                      }
                     }}
                     onDragOver={(e) => {
                       e.preventDefault();
@@ -989,20 +995,25 @@ export default function IncomingLettersPage() {
                       type="file"
                       accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
                       className="sr-only hidden"
-                      onChange={(e) => {
+                      onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (!file) return;
-                        if (file.size > 5 * 1024 * 1024) {
-                          toast.error('Ukuran file maksimal 5 MB.');
+                        if (file.size > 10 * 1024 * 1024) {
+                          toast.error('Ukuran file maksimal 10 MB.');
                           return;
                         }
-                        const reader = new FileReader();
-                        reader.onload = () => {
-                          const base64 = reader.result as string;
-                          setUploadedFile({ name: file.name, base64 });
-                          updateFormField('fileUrl', base64);
-                        };
-                        reader.readAsDataURL(file);
+                        const toastId = toast.loading('Mengunggah berkas surat ke server VPS...');
+                        try {
+                          const uploadedUrl = await uploadFileToServer(file);
+                          setUploadedFile({ name: file.name, base64: uploadedUrl });
+                          updateFormField('fileUrl', uploadedUrl);
+                          toast.success('Berkas surat berhasil diunggah ke VPS.', { id: toastId });
+                        } catch (err) {
+                          toast.error(
+                            err instanceof Error ? err.message : 'Gagal mengunggah berkas surat.',
+                            { id: toastId },
+                          );
+                        }
                       }}
                     />
                     <div className="w-9 h-9 rounded-full bg-[#E6F1F5] flex items-center justify-center shrink-0 pointer-events-none">
