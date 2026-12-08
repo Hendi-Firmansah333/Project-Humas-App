@@ -39,7 +39,7 @@ class ActivityHistoryScreen extends StatefulWidget {
 }
 
 class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
-  int _selectedTab = 0; // 0 = Log Kehadiran, 1 = Bukti Upload
+  int _selectedTab = 0; // 0 = Riwayat Kegiatan, 1 = Riwayat Konten
   bool _sortNewestFirst = true;
 
   static const _monthsId = [
@@ -140,51 +140,32 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
         .length;
     final attendanceRate = provider.profileStats.attendanceRate;
 
-    // Build upload proofs from activities with documentation & content plans with proof
-    final uploadProofs = <_UploadProofItem>[];
-    for (final act in allAttendanceLogs) {
-      final url = act.documentationUrl?.trim() ?? '';
-      if (url.isNotEmpty || act.docStatus == 'Sudah Unggah') {
-        uploadProofs.add(
-          _UploadProofItem(
-            id: 'act_${act.id}',
-            title: act.title,
-            categoryLabel: 'Foto Liputan',
-            isVideo: false,
-            fileMeta: 'Tautan Drive',
-            timestamp: _formatShortDateTime(act),
-            statusLabel: act.status == 'Selesai' ? 'Terverifikasi' : 'Terkirim',
-            thumbnailUrl: act.selfiePath,
-            fileUrl: url,
-            sortDate: act.scheduledAt ?? DateTime(2000),
-            activity: act,
-          ),
-        );
-      }
-    }
+    // Build riwayat konten (konten selesai atau sudah memiliki bukti unggahan)
+    final contentHistoryProofs = <_UploadProofItem>[];
     for (final plan in provider.contentPlansState.items) {
       final link = plan.videoLink?.trim() ?? '';
       final poster = plan.posterPath?.trim() ?? '';
-      if (link.isNotEmpty || poster.isNotEmpty) {
+      final isCompleted = plan.status == ContentPlanStatus.selesai;
+      if (isCompleted || link.isNotEmpty || poster.isNotEmpty) {
         final isVideo = plan.tags.any(
           (t) =>
               t.toLowerCase().contains('video') ||
               t.toLowerCase().contains('reels') ||
               t.toLowerCase().contains('tiktok'),
         );
-        uploadProofs.add(
+        contentHistoryProofs.add(
           _UploadProofItem(
             id: 'cp_${plan.id}',
             title: plan.title,
             categoryLabel: isVideo ? 'Video Reels' : 'Konten Publikasi',
             isVideo: isVideo,
-            fileMeta: link.isNotEmpty ? 'Tautan Konten' : 'Poster / Media',
+            fileMeta: link.isNotEmpty
+                ? 'Tautan Konten'
+                : (poster.isNotEmpty ? 'Poster / Media' : plan.pic),
             timestamp: plan.deadlineLabel.isNotEmpty
                 ? plan.deadlineLabel
                 : plan.deadline,
-            statusLabel: plan.status == ContentPlanStatus.selesai
-                ? 'Selesai'
-                : plan.statusLabel,
+            statusLabel: isCompleted ? 'Selesai' : plan.statusLabel,
             thumbnailUrl: poster.isNotEmpty ? poster : null,
             fileUrl: link.isNotEmpty ? link : poster,
             sortDate: DateTime.tryParse(plan.deadline) ?? DateTime(2000),
@@ -194,11 +175,22 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
       }
     }
 
-    uploadProofs.sort(
+    contentHistoryProofs.sort(
       (a, b) => _sortNewestFirst
           ? b.sortDate.compareTo(a.sortDate)
           : a.sortDate.compareTo(b.sortDate),
     );
+
+    final activityDocCount = allAttendanceLogs
+        .where(
+          (act) =>
+              (act.documentationUrl?.trim().isNotEmpty ?? false) ||
+              act.docStatus == 'Sudah Unggah',
+        )
+        .length;
+    final completedContentCount = contentHistoryProofs
+        .where((p) => p.statusLabel == 'Selesai')
+        .length;
 
     final bottomPadding = widget.isEmbeddedTab ? 112.0 : 28.0;
 
@@ -300,7 +292,7 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
                       children: [
                         Expanded(
                           child: _SegmentPillButton(
-                            label: 'Log Kehadiran',
+                            label: 'Riwayat Kegiatan',
                             icon: Icons.assignment_turned_in_outlined,
                             selected: _selectedTab == 0,
                             onTap: () {
@@ -311,8 +303,8 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
                         ),
                         Expanded(
                           child: _SegmentPillButton(
-                            label: 'Bukti Upload',
-                            icon: Icons.cloud_upload_outlined,
+                            label: 'Riwayat Konten',
+                            icon: Icons.video_library_outlined,
                             selected: _selectedTab == 1,
                             onTap: () {
                               HapticFeedback.selectionClick();
@@ -420,7 +412,7 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
                               Expanded(
                                 child: _BentoStatTile(
                                   topLabel: 'Dokumentasi',
-                                  value: '${uploadProofs.length}',
+                                  value: '$activityDocCount',
                                   bottomLabel: 'Arsip',
                                   bottomColor: const Color(0xFF41484C),
                                 ),
@@ -433,11 +425,11 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
 
                     const SizedBox(height: 18),
 
-                    // ── SECTION HEADER: RIWAYAT AKTIVITAS LIPUTAN ──
+                    // ── SECTION HEADER: RIWAYAT KEGIATAN ──
                     Row(
                       children: [
                         Text(
-                          'Riwayat Aktivitas Liputan',
+                          'Riwayat Kegiatan',
                           style: _pj(
                             16,
                             FontWeight.w700,
@@ -498,9 +490,9 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
                     if (allAttendanceLogs.isEmpty)
                       _EmptyArchiveBox(
                         icon: Icons.history_rounded,
-                        title: 'Belum Ada Riwayat Liputan',
+                        title: 'Belum Ada Riwayat Kegiatan',
                         subtitle:
-                            'Aktivitas yang sudah diikuti atau selesai akan muncul otomatis di sini.',
+                            'Kegiatan yang sudah diikuti atau selesai akan muncul otomatis di sini.',
                       )
                     else
                       ...allAttendanceLogs.asMap().entries.map((entry) {
@@ -529,17 +521,17 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
                         );
                       }),
                   ] else ...[
-                    // ── TAB 1: BUKTI UPLOAD (Figma 5441:4270) ──
+                    // ── TAB 1: RIWAYAT KONTEN ──
                     Row(
                       children: [
                         const Icon(
-                          Icons.cloud_done_outlined,
+                          Icons.video_library_outlined,
                           size: 18,
                           color: Color(0xFF006B5F),
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          'Ringkasan Penyimpanan',
+                          'Ringkasan Konten',
                           style: _pj(
                             14,
                             FontWeight.w600,
@@ -575,11 +567,11 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
                       children: [
                         Expanded(
                           child: _StorageSummaryCard(
-                            label: 'Total Berkas',
-                            icon: Icons.folder_outlined,
+                            label: 'Total Riwayat',
+                            icon: Icons.perm_media_outlined,
                             iconColor: const Color(0xFF002636),
-                            value: '${uploadProofs.length}',
-                            unit: 'Dokumen',
+                            value: '${contentHistoryProofs.length}',
+                            unit: 'Konten',
                             footerDotColor: const Color(0xFF006B5F),
                             footerText: 'Tersinkron',
                             footerTextColor: const Color(0xFF006B5F),
@@ -588,12 +580,12 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: _StorageSummaryCard(
-                            label: 'Cloud Storage',
-                            icon: Icons.cloud_outlined,
+                            label: 'Publikasi Selesai',
+                            icon: Icons.check_circle_outline_rounded,
                             iconColor: const Color(0xFF006B5F),
-                            value: '${uploadProofs.where((p) => p.statusLabel == 'Terverifikasi' || p.statusLabel == 'Selesai').length}',
-                            unit: '/ ${uploadProofs.length} Arsip',
-                            footerText: 'Tersimpan di Cloud',
+                            value: '$completedContentCount',
+                            unit: '/ ${contentHistoryProofs.length} Konten',
+                            footerText: 'Siap & Terpublikasi',
                             footerTextColor: const Color(0xFF71787D),
                           ),
                         ),
@@ -605,11 +597,26 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
                     Row(
                       children: [
                         Text(
-                          'Daftar Bukti Unggahan',
+                          'Riwayat Konten',
                           style: _pj(
-                            14,
-                            FontWeight.w600,
+                            16,
+                            FontWeight.w700,
                             const Color(0xFF002636),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          constraints: const BoxConstraints(minWidth: 22),
+                          height: 20,
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(9999),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            '${contentHistoryProofs.length}',
+                            style: _pj(10, FontWeight.w700, Colors.white),
                           ),
                         ),
                         const Spacer(),
@@ -620,14 +627,27 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
                               () => _sortNewestFirst = !_sortNewestFirst,
                             );
                           },
-                          child: Text(
-                            _sortNewestFirst ? 'Terbaru' : 'Terlama',
-                            style: _pj(
-                              11,
-                              FontWeight.w700,
-                              const Color(0xFF71787D),
-                              ls: 0.3,
-                            ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                _sortNewestFirst ? 'Urutkan' : 'Terlama',
+                                style: _pj(
+                                  11,
+                                  FontWeight.w700,
+                                  const Color(0xFF002636),
+                                  ls: 0.2,
+                                ),
+                              ),
+                              const SizedBox(width: 2),
+                              Icon(
+                                _sortNewestFirst
+                                    ? Icons.keyboard_arrow_down_rounded
+                                    : Icons.keyboard_arrow_up_rounded,
+                                size: 16,
+                                color: const Color(0xFF002636),
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -635,15 +655,15 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
 
                     const SizedBox(height: 12),
 
-                    if (uploadProofs.isEmpty)
+                    if (contentHistoryProofs.isEmpty)
                       _EmptyArchiveBox(
-                        icon: Icons.cloud_upload_outlined,
-                        title: 'Belum Ada Bukti Unggahan',
+                        icon: Icons.video_library_outlined,
+                        title: 'Belum Ada Riwayat Konten',
                         subtitle:
-                            'Dokumentasi kegiatan dan bukti konten yang telah diunggah akan tampil di sini.',
+                            'Konten yang sudah selesai dikerjakan atau memiliki bukti unggahan akan tampil otomatis di sini.',
                       )
                     else
-                      ...uploadProofs.asMap().entries.map((entry) {
+                      ...contentHistoryProofs.asMap().entries.map((entry) {
                         final proof = entry.value;
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 12),

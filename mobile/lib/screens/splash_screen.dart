@@ -233,6 +233,11 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _preInitApp() async {
     if (!AuthService.instance.isLoggedInWithApi) return;
+    if (await AuthService.instance.isSessionExpiredByInactivity()) {
+      await AuthService.instance.logoutRemote();
+      return;
+    }
+    await AuthService.instance.refreshSessionIfNeeded();
     final appData = context.read<AppDataProvider>();
     RealtimeSyncService.instance.bindProvider(appData);
     try {

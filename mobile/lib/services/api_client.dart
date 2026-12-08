@@ -104,9 +104,14 @@ class ApiClient {
             userFriendlyMessage = 'Terjadi gangguan internal pada server (500). Silakan coba lagi nanti.';
           } else if (e.type == DioExceptionType.connectionTimeout ||
               e.type == DioExceptionType.receiveTimeout ||
-              e.type == DioExceptionType.connectionError) {
+              e.type == DioExceptionType.sendTimeout ||
+              e.type == DioExceptionType.connectionError ||
+              e.type == DioExceptionType.badCertificate) {
             errorType = ApiErrorType.networkError;
-            userFriendlyMessage = 'Tidak dapat terhubung ke server. Periksa koneksi internet atau jaringan Anda.';
+            final rawErr = e.error?.toString();
+            userFriendlyMessage = rawErr != null && rawErr.isNotEmpty
+                ? 'Tidak dapat terhubung ke server (${e.type.name}): $rawErr'
+                : 'Tidak dapat terhubung ke server (${e.type.name}). Periksa koneksi internet Anda.';
           } else if (statusCode == 400) {
             errorType = ApiErrorType.badRequest;
             userFriendlyMessage = serverMessage ?? 'Permintaan data tidak valid.';

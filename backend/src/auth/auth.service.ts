@@ -86,6 +86,23 @@ export class AuthService implements OnModuleInit {
     };
   }
 
+  async refreshToken(userId: number) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user || user.deletedAt) {
+      throw new UnauthorizedException('Akun tidak ditemukan.');
+    }
+    if (user.status !== 'AKTIF') {
+      throw new UnauthorizedException('Akun Anda tidak aktif atau ditangguhkan.');
+    }
+    const payload = { sub: user.id, username: user.username, role: user.role };
+    const accessToken = this.jwtService.sign(payload);
+    return {
+      message: 'Sesi diperpanjang',
+      accessToken,
+      token: accessToken,
+    };
+  }
+
   async getProfile(userId: number) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },

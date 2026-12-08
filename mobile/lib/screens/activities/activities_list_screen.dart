@@ -82,6 +82,118 @@ class _ActivitiesListScreenState extends State<ActivitiesListScreen> {
     });
   }
 
+  void _openFilterSheet(BuildContext context) {
+    HapticFeedback.lightImpact();
+    final isDark = AppColors.isDark;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: isDark ? Colors.white24 : const Color(0xFFCBD5E1),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Filter Status Kegiatan',
+                      style: _pj(
+                        16,
+                        FontWeight.w700,
+                        isDark ? Colors.white : const Color(0xFF0F172A),
+                      ),
+                    ),
+                    if (_selectedFilter != 'Semua')
+                      TextButton(
+                        onPressed: () {
+                          Navigator.pop(sheetCtx);
+                          _onFilterSelected('Semua');
+                        },
+                        child: Text(
+                          'Reset',
+                          style: _pj(12, FontWeight.w600, const Color(0xFF0E7490)),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                for (final filter in _defaultFilters)
+                  ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    leading: Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: _filterDotColor(filter),
+                      ),
+                    ),
+                    title: Text(
+                      filter,
+                      style: _pj(
+                        14,
+                        filter == _selectedFilter ? FontWeight.w700 : FontWeight.w500,
+                        isDark ? Colors.white : const Color(0xFF0F172A),
+                      ),
+                    ),
+                    trailing: filter == _selectedFilter
+                        ? const Icon(
+                            Icons.check_circle_rounded,
+                            color: Color(0xFF0B2D52),
+                            size: 20,
+                          )
+                        : null,
+                    onTap: () {
+                      Navigator.pop(sheetCtx);
+                      if (filter != _selectedFilter) {
+                        _onFilterSelected(filter);
+                      }
+                    },
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Color _filterDotColor(String filter) {
+    switch (filter) {
+      case 'Sedang Berlangsung':
+        return const Color(0xFF047857);
+      case 'Akan Datang':
+        return const Color(0xFFB45309);
+      case 'Selesai':
+        return const Color(0xFF64748B);
+      case 'Dibatalkan':
+        return const Color(0xFFDC2626);
+      default:
+        return const Color(0xFF0B2D52);
+    }
+  }
+
   Future<void> _handleRefresh() async {
     final provider = context.read<AppDataProvider>();
     await Future.wait([
@@ -160,81 +272,82 @@ class _ActivitiesListScreenState extends State<ActivitiesListScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── 1. HEADER SECTION (Figma 5302:9513) ──
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(25, 12, 25, 14),
-              decoration: BoxDecoration(
-                color: bgColor,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
-                    blurRadius: 1,
-                    offset: const Offset(0, 1),
-                  ),
-                ],
-              ),
+            // ── 1. HEADER SECTION (Disamakan dengan halaman Konten) ──
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Kegiatan',
                     style: _pj(
-                      28,
-                      FontWeight.w800,
-                      isDark ? Colors.white : Colors.black,
-                      height: 1.2,
-                      ls: -0.4,
+                      22,
+                      FontWeight.w700,
+                      isDark ? Colors.white : const Color(0xFF0F172A),
+                      height: 28 / 22,
+                      ls: -0.3,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Jadwal liputan, rapat, dan agenda Tim Humas',
+                    'Jadwal liputan, rapat, dan agenda Tim Humas.',
                     style: _pj(
-                      12.5,
+                      12,
                       FontWeight.w400,
-                      isDark ? Colors.white70 : Colors.black,
+                      isDark ? Colors.white70 : const Color(0xFF0F172A),
+                      height: 16 / 12,
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
 
-                  // ── SEARCH BAR KAPSUL (Figma 5302:9519) ──
+                  // ── SEARCH INPUT PILL ──
                   Container(
-                    height: 46,
+                    height: 42,
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8F9FF),
-                      borderRadius: BorderRadius.circular(20),
+                      color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                      borderRadius: BorderRadius.circular(9999),
                       border: Border.all(
-                        color: isDark ? Colors.white12 : const Color(0xFFBBC9CB),
+                        color: isDark
+                            ? Colors.white12
+                            : const Color(0xFFE2E8F0),
                         width: 1,
                       ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(
+                            alpha: isDark ? 0.18 : 0.05,
+                          ),
+                          blurRadius: 2,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
                     ),
                     child: TextField(
                       controller: _searchController,
                       onChanged: _onSearchChanged,
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: isDark ? Colors.white : const Color(0xFF0B1B33),
+                      style: _pj(
+                        14,
+                        FontWeight.w500,
+                        isDark ? Colors.white : const Color(0xFF0F172A),
                       ),
                       decoration: InputDecoration(
-                        hintText: 'Cari kegiatan...',
-                        hintStyle: GoogleFonts.poppins(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                          color: const Color(0xFF6B7280),
+                        hintText: 'Cari kegiatan atau lokasi...',
+                        hintStyle: _pj(
+                          14,
+                          FontWeight.w400,
+                          const Color(0xFF64748B),
                         ),
                         prefixIcon: const Icon(
                           Icons.search_rounded,
                           size: 20,
-                          color: Color(0xFF6B7280),
+                          color: Color(0xFF64748B),
                         ),
                         suffixIcon: _searchQuery.isNotEmpty
                             ? IconButton(
                                 icon: const Icon(
                                   Icons.close_rounded,
                                   size: 18,
-                                  color: Color(0xFF6B7280),
+                                  color: Color(0xFF64748B),
                                 ),
                                 onPressed: () {
                                   _searchController.clear();
@@ -243,29 +356,80 @@ class _ActivitiesListScreenState extends State<ActivitiesListScreen> {
                               )
                             : null,
                         border: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                        contentPadding:
+                            const EdgeInsets.symmetric(vertical: 10),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
 
-                  // ── FILTER CHIPS ROW (Figma 5302:9525) ──
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
-                    child: Row(
-                      children: [
-                        for (int i = 0; i < _defaultFilters.length; i++) ...[
-                          if (i > 0) const SizedBox(width: 14),
-                          _FilterChipButton(
-                            label: _defaultFilters[i],
-                            isSelected: _defaultFilters[i] == _selectedFilter,
-                            isDark: isDark,
-                            onTap: () => _onFilterSelected(_defaultFilters[i]),
+                  // ── FILTER BUTTON + ACTIVE TAB PILL (Sama dengan halaman Konten) ──
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      InkWell(
+                        onTap: () => _openFilterSheet(context),
+                        borderRadius: BorderRadius.circular(10),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
                           ),
-                        ],
-                      ],
-                    ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(
+                                width: 24,
+                                height: 20,
+                                child: CustomPaint(
+                                  painter: _ActivityFilterSlidersPainter(
+                                    color: isDark ? Colors.white : Colors.black,
+                                    knobFillColor: bgColor,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Filter',
+                                style: _pj(
+                                  9,
+                                  FontWeight.w500,
+                                  isDark ? Colors.white70 : Colors.black,
+                                  height: 1.1,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          physics: const BouncingScrollPhysics(),
+                          child: Row(
+                            children: [
+                              _ActivityActiveFilterPill(
+                                label:
+                                    '$_selectedFilter (${filteredList.length})',
+                                isSelected: true,
+                                isDark: isDark,
+                                onTap: () => _openFilterSheet(context),
+                              ),
+                              if (_selectedFilter != 'Semua') ...[
+                                const SizedBox(width: 8),
+                                _ActivityActiveFilterPill(
+                                  label: 'Semua',
+                                  isSelected: false,
+                                  isDark: isDark,
+                                  onTap: () => _onFilterSelected('Semua'),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -303,8 +467,8 @@ class _ActivitiesListScreenState extends State<ActivitiesListScreen> {
   }
 }
 
-class _FilterChipButton extends StatelessWidget {
-  const _FilterChipButton({
+class _ActivityActiveFilterPill extends StatelessWidget {
+  const _ActivityActiveFilterPill({
     required this.label,
     required this.isSelected,
     required this.isDark,
@@ -324,34 +488,71 @@ class _FilterChipButton extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF003D58)
-              : (isDark ? const Color(0xFF1E293B) : const Color(0xFFF8F9FF)),
+              ? AppColors.primary
+              : (isDark ? const Color(0xFF1E293B) : Colors.white),
           borderRadius: BorderRadius.circular(9999),
-          border: Border.all(
-            color: isSelected
-                ? const Color(0xFF006971).withValues(alpha: 0.2)
-                : (isDark ? Colors.white12 : const Color(0xFFBBC9CB)),
-            width: 1,
-          ),
+          border: isSelected
+              ? null
+              : Border.all(
+                  color: isDark ? Colors.white12 : const Color(0xFFE2E8F0),
+                ),
         ),
         child: Text(
           label,
-          style: GoogleFonts.poppins(
-            fontSize: 15,
-            fontWeight: FontWeight.w500,
-            color: isSelected
+          style: _pj(
+            12,
+            FontWeight.w600,
+            isSelected
                 ? Colors.white
-                : (isDark ? Colors.white70 : const Color(0xFF3C494B)),
-            letterSpacing: 0.1,
-            height: 1.25,
+                : (isDark ? Colors.white70 : const Color(0xFF475569)),
+            height: 16 / 12,
+            ls: 0.1,
           ),
         ),
       ),
     );
   }
+}
+
+class _ActivityFilterSlidersPainter extends CustomPainter {
+  const _ActivityFilterSlidersPainter({
+    required this.color,
+    required this.knobFillColor,
+  });
+
+  final Color color;
+  final Color knobFillColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = Paint()
+      ..color = color
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    final fillBg = Paint()
+      ..color = knobFillColor
+      ..style = PaintingStyle.fill;
+
+    final ys = [size.height * 0.22, size.height * 0.52, size.height * 0.82];
+    final knobXs = [size.width * 0.32, size.width * 0.72, size.width * 0.45];
+    const r = 2.6;
+
+    for (int i = 0; i < 3; i++) {
+      final y = ys[i];
+      final kx = knobXs[i];
+      canvas.drawLine(Offset(2, y), Offset(size.width - 2, y), stroke);
+      canvas.drawCircle(Offset(kx, y), r, fillBg);
+      canvas.drawCircle(Offset(kx, y), r, stroke);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ActivityFilterSlidersPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.knobFillColor != knobFillColor;
 }
 
 // ══════════════════════════════════════════════

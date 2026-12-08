@@ -231,7 +231,33 @@ export function mapContentPlanForMobile(
   };
 }
 
+function resolveNotificationEntity(link?: string | null): {
+  relatedEntityType: string | null;
+  relatedEntityId: string | null;
+  type: string;
+} {
+  const clean = (link ?? '').trim();
+  const activity = clean.match(/^\/(?:activities|kegiatan)\/(\d+)/);
+  if (activity) {
+    return {
+      relatedEntityType: 'activity',
+      relatedEntityId: activity[1],
+      type: 'penugasan',
+    };
+  }
+  const content = clean.match(/^\/(?:content-plans|content-plan|konten)\/(\d+)/);
+  if (content) {
+    return {
+      relatedEntityType: 'content_plan',
+      relatedEntityId: content[1],
+      type: 'konten',
+    };
+  }
+  return { relatedEntityType: null, relatedEntityId: null, type: 'umum' };
+}
+
 export function mapNotificationForMobile(notification: Notification) {
+  const entity = resolveNotificationEntity(notification.link);
   return {
     id: String(notification.id),
     title: notification.title,
@@ -239,12 +265,16 @@ export function mapNotificationForMobile(notification: Notification) {
     time: formatRelativeTime(notification.createdAt),
     iconCodePoint: 0xe7f4,
     colorValue: 0xff3b82f6,
-    type: 'umum',
+    type: entity.type,
     isUnread: !notification.isRead,
     group: 'Hari Ini',
-    relatedEntityId: null,
-    relatedEntityType: null,
-    fcmPayload: {},
+    relatedEntityId: entity.relatedEntityId,
+    relatedEntityType: entity.relatedEntityType,
+    fcmPayload: {
+      link: notification.link ?? '',
+      entity_type: entity.relatedEntityType ?? '',
+      entity_id: entity.relatedEntityId ?? '',
+    },
     createdAt: notification.createdAt.toISOString(),
   };
 }

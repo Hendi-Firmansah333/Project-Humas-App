@@ -7,4 +7,5 @@ class AppNavigationService {
 
   VoidCallback? goHome;
   VoidCallback? goNotifications;
+  Future<void> Function(Map<String, dynamic> payload)? openNotificationPayload;
 }

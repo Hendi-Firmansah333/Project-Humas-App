@@ -96,13 +96,13 @@ class _AppMapViewState extends State<AppMapView> {
                 ),
               ),
               children: [
-                // Map Tiles (Mapbox Satellite Streets Hybrid with Esri Satellite fallback)
+                // Map Tiles (Google Maps Road — sama dengan Maps Web)
                 TileLayer(
-                  urlTemplate: ApiConfig.mapboxAccessToken.isNotEmpty
-                      ? 'https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/tiles/{z}/{x}/{y}@2x?access_token=${ApiConfig.mapboxAccessToken}'
-                      : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                  urlTemplate:
+                      'https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&key=${ApiConfig.googleMapsApiKey}',
+                  subdomains: const ['0', '1', '2', '3'],
                   userAgentPackageName: 'id.ac.polinela.humas.prima',
-                  maxZoom: 20,
+                  maxZoom: 21,
                 ),
 
                 // User Location Marker (Google Maps style blue pulsing location dot)

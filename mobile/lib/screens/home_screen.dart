@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:latlong2/latlong.dart' hide Path;
 import 'package:poli_humas/models/activity.dart';
 import 'package:poli_humas/models/duty_schedule.dart';
 import 'package:poli_humas/models/team_member.dart';
@@ -16,6 +17,7 @@ import 'package:poli_humas/services/user_profile_service.dart';
 import 'package:poli_humas/theme/app_colors.dart';
 import 'package:poli_humas/theme/rigid_scroll_behavior.dart';
 import 'package:poli_humas/utils/app_navigator.dart';
+import 'package:poli_humas/widgets/app_map_view.dart';
 import 'package:poli_humas/widgets/async_states.dart';
 import 'package:poli_humas/widgets/common_widgets.dart';
 import 'package:provider/provider.dart';
@@ -1179,13 +1181,29 @@ class _LiveLocationPreviewCard extends StatelessWidget {
 
     final leftLabel = pin2 != null
         ? '${pin2.name.split(' ').first} (${_shortLoc(pin2.location)})'
-        : 'Dimas (Rektorat)';
-    final fallbackSelfName = currentUserName.trim().isNotEmpty
-        ? currentUserName.trim().split(' ').first
-        : 'Yuda';
+        : null;
     final rightLabel = pin1 != null
         ? '${pin1.name.split(' ').first} (${_shortLoc(pin1.location)})'
-        : '$fallbackSelfName (GSG)';
+        : 'Area Kampus Polinela';
+
+    final validMembers = activeMembers
+        .where((m) => m.latitude != 0 && m.longitude != 0)
+        .toList();
+    final mapCenter = validMembers.isNotEmpty
+        ? LatLng(validMembers.first.latitude, validMembers.first.longitude)
+        : const LatLng(-5.3583, 105.2317);
+    final mapMarkers = validMembers
+        .take(5)
+        .map(
+          (m) => MapMarkerData(
+            id: m.id,
+            point: LatLng(m.latitude, m.longitude),
+            label: m.name,
+            initials: m.initials,
+            isActive: m.isOnDuty,
+          ),
+        )
+        .toList();
 
     final displayMembers = activeMembers.take(4).toList();
     final avatarInitials = displayMembers.isNotEmpty
@@ -1284,86 +1302,147 @@ class _LiveLocationPreviewCard extends StatelessWidget {
 
           const SizedBox(height: 12),
 
-          // Stylized Mint Map Preview Graphic (#5247:2216)
+          // Real Embedded Google Maps Preview
           GestureDetector(
             onTap: onOpenMap,
             child: Container(
-              height: 96,
+              height: 152,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: const Color(0xFFD7F1EE),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFCCFBF1)),
+                color: const Color(0xFFE2E8F0),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: const Color(0xFFCBD5E1)),
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(15),
+                borderRadius: BorderRadius.circular(17),
                 child: Stack(
-                  alignment: Alignment.center,
                   children: [
                     Positioned.fill(
-                      child: CustomPaint(
-                        painter: _MintMapGridPainter(),
+                      child: AbsorbPointer(
+                        child: AppMapView(
+                          center: mapCenter,
+                          zoom: 16.0,
+                          height: 152,
+                          markers: mapMarkers,
+                          interactive: false,
+                          showControls: false,
+                        ),
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          // Left White Pill
-                          Flexible(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.95),
-                                borderRadius: BorderRadius.circular(9999),
-                                border: Border.all(color: const Color(0xFF99F6E4)),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.05),
-                                    blurRadius: 2,
-                                    offset: const Offset(0, 1),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 8,
-                                    height: 8,
-                                    decoration: const BoxDecoration(
-                                      color: Color(0xFF3B82F6),
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Flexible(
-                                    child: Text(
-                                      leftLabel,
-                                      style: _pj(10, FontWeight.w700, const Color(0xFF334155)),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
+                    // Subtle bottom gradient for pill readability
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: 62,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.transparent,
+                              const Color(0xFF0B2F42).withValues(alpha: 0.55),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    // Top-left Live GPS badge
+                    Positioned(
+                      top: 10,
+                      left: 10,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0B2F42).withValues(alpha: 0.90),
+                          borderRadius: BorderRadius.circular(9999),
+                          border: Border.all(
+                            color: const Color(0xFF5EEAD4).withValues(alpha: 0.45),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFF34D399),
+                                shape: BoxShape.circle,
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          // Right Dark Navy Pill
+                            const SizedBox(width: 6),
+                            Text(
+                              'LIVE GPS • POLINELA',
+                              style: _pj(9.5, FontWeight.w800, Colors.white, ls: 0.4),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    // Bottom floating member pills
+                    Positioned(
+                      left: 10,
+                      right: 10,
+                      bottom: 10,
+                      child: Row(
+                        children: [
+                          if (leftLabel != null) ...[
+                            Flexible(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.96),
+                                  borderRadius: BorderRadius.circular(9999),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(alpha: 0.12),
+                                      blurRadius: 6,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 7,
+                                      height: 7,
+                                      decoration: const BoxDecoration(
+                                        color: Color(0xFF3B82F6),
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Flexible(
+                                      child: Text(
+                                        leftLabel,
+                                        style: _pj(10, FontWeight.w700, const Color(0xFF1E293B)),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                          ],
                           Flexible(
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF0C2F42),
+                                color: const Color(0xFF0C2F42).withValues(alpha: 0.94),
                                 borderRadius: BorderRadius.circular(9999),
-                                border: Border.all(color: const Color(0xFF2DD4BF)),
+                                border: Border.all(
+                                  color: const Color(0xFF2DD4BF).withValues(alpha: 0.7),
+                                ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.10),
+                                    color: Colors.black.withValues(alpha: 0.16),
                                     blurRadius: 6,
-                                    offset: const Offset(0, 4),
+                                    offset: const Offset(0, 2),
                                   ),
                                 ],
                               ),
@@ -1371,17 +1450,11 @@ class _LiveLocationPreviewCard extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Container(
-                                    width: 8,
-                                    height: 8,
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFF34D399),
+                                    width: 7,
+                                    height: 7,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFF34D399),
                                       shape: BoxShape.circle,
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: const Color(0xFF6EE7B7).withValues(alpha: 0.4),
-                                          spreadRadius: 2,
-                                        ),
-                                      ],
                                     ),
                                   ),
                                   const SizedBox(width: 6),

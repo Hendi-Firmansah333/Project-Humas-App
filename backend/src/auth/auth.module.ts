@@ -11,7 +11,8 @@ import { getJwtSecret } from './jwt-secret.util';
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.register({
       secret: getJwtSecret(),
-      signOptions: { expiresIn: '7d' },
+      // Sesi berlaku 30 hari; mobile memperpanjang otomatis via POST /api/auth/refresh
+      signOptions: { expiresIn: '30d' },
     }),
   ],
   controllers: [AuthController],

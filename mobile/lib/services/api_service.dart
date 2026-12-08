@@ -24,6 +24,10 @@ class ApiService {
     });
   }
 
+  Future<Map<String, dynamic>> refreshToken() async {
+    return ApiClient.instance.post('/auth/refresh');
+  }
+
   Future<AppDataSnapshot> fetchSnapshot() async {
     const mobileQuery = {'page': 1, 'pageSize': 50, 'mobile': '1'};
     final userId = UserProfileService.instance.profile.id;

@@ -16,10 +16,16 @@ class ApiConfig {
 
   static const String devUrl = String.fromEnvironment(
     'API_URL',
-    defaultValue: 'https://polihumas-api.vercel.app',
+    defaultValue: 'https://web-yuda-154384.abyte.my.id',
   );
 
   static const int devPort = 3001;
+
+  /// Google Maps Tile API Key (disamakan dengan maps web)
+  static const String googleMapsApiKey = String.fromEnvironment(
+    'GOOGLE_MAPS_API_KEY',
+    defaultValue: 'AIzaSyAspkC4V1-LjBsDLsWj06GrdkrPhXX2v8g',
+  );
 
   /// Mapbox Access Token - set via --dart-define=MAPBOX_TOKEN=... saat build
   /// Jangan hardcode token di sini, gunakan environment variable

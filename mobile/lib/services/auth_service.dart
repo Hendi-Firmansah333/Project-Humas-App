@@ -25,6 +25,10 @@ class AuthService {
   static const _loggedInKey = 'is_logged_in';
   static const _rememberMeKey = 'login_remember_me';
   static const _rememberedUsernameKey = 'login_remembered_username';
+  static const _lastActiveAtKey = 'session_last_active_at';
+  static const _lastRefreshAtKey = 'session_last_refresh_at';
+  static const Duration sessionInactivityLimit = Duration(days: 30);
+  static const Duration _tokenRefreshInterval = Duration(hours: 12);
 
   String _password = defaultPassword;
   bool _isLoggedIn = false;
@@ -32,6 +36,69 @@ class AuthService {
   Future<void> load() async {
     _password = await LocalStorage.getString(_passwordKey) ?? defaultPassword;
     _isLoggedIn = (await LocalStorage.getString(_loggedInKey)) == 'true';
+
+    // Cek masa tidak aktif 30 hari: jika melebihi 30 hari tidak dibuka, paksa login ulang
+    if (isLoggedIn) {
+      final expired = await isSessionExpiredByInactivity();
+      if (expired) {
+        await clearSessionLocal();
+      } else {
+        await touchSession();
+      }
+    }
+  }
+
+  Future<bool> isSessionExpiredByInactivity() async {
+    final raw = await LocalStorage.getString(_lastActiveAtKey);
+    if (raw == null || raw.isEmpty) {
+      // Sesi lama sebelum fitur ini ada: tandai aktif mulai sekarang
+      await touchSession();
+      return false;
+    }
+    final lastActive = DateTime.tryParse(raw);
+    if (lastActive == null) return false;
+    return DateTime.now().difference(lastActive) > sessionInactivityLimit;
+  }
+
+  /// Catat waktu terakhir aplikasi digunakan agar sesi tetap aktif selama dipakai dalam 30 hari.
+  Future<void> touchSession() async {
+    await LocalStorage.setString(
+      _lastActiveAtKey,
+      DateTime.now().toIso8601String(),
+    );
+  }
+
+  /// Perpanjang token JWT secara senyap jika sudah melewati interval refresh (sliding 30 hari).
+  Future<void> refreshSessionIfNeeded() async {
+    if (!ApiConfig.enabled || !ApiClient.instance.hasToken) return;
+    await touchSession();
+    final rawLast = await LocalStorage.getString(_lastRefreshAtKey);
+    final lastRefresh = rawLast != null ? DateTime.tryParse(rawLast) : null;
+    if (lastRefresh != null &&
+        DateTime.now().difference(lastRefresh) < _tokenRefreshInterval) {
+      return;
+    }
+    try {
+      final res = await ApiService.instance.refreshToken();
+      final newToken = (res['token'] ?? res['accessToken']) as String?;
+      if (newToken != null && newToken.isNotEmpty) {
+        await ApiClient.instance.setToken(newToken);
+        await LocalStorage.setString(
+          _lastRefreshAtKey,
+          DateTime.now().toIso8601String(),
+        );
+      }
+    } catch (_) {
+      // Biarkan token lama tetap dipakai jika sedang offline; 401 ditangani interceptor
+    }
+  }
+
+  Future<void> clearSessionLocal() async {
+    await ApiClient.instance.clearToken();
+    await UserProfileService.instance.clear();
+    await setLoggedIn(false);
+    await LocalStorage.setString(_lastActiveAtKey, '');
+    await LocalStorage.setString(_lastRefreshAtKey, '');
   }
 
   Future<({bool rememberMe, String username})> getRememberedCredentials() async {
@@ -87,6 +154,11 @@ class AuthService {
       }
       await UserProfileService.instance.syncFromApi(user);
       await setLoggedIn(true);
+      await touchSession();
+      await LocalStorage.setString(
+        _lastRefreshAtKey,
+        DateTime.now().toIso8601String(),
+      );
       await LocalStorage.setString('app_data_cache', '');
       LiveLocationSyncService.instance.start();
       await FcmService.instance.syncTokenWithBackend();
@@ -103,9 +175,10 @@ class AuthService {
       if (data is Map && data['message'] is String) {
         return data['message'] as String;
       }
-      return 'Tidak dapat terhubung ke server. Periksa koneksi dan pastikan backend berjalan.';
-    } catch (_) {
-      return 'Login gagal. Periksa koneksi jaringan.';
+      final detail = e.error?.toString() ?? e.message ?? e.type.name;
+      return 'Tidak dapat terhubung ke server (${e.type.name}): $detail';
+    } catch (e) {
+      return 'Login gagal: $e';
     }
   }
 
@@ -121,6 +194,8 @@ class AuthService {
     }
     await UserProfileService.instance.clear();
     await setLoggedIn(false);
+    await LocalStorage.setString(_lastActiveAtKey, '');
+    await LocalStorage.setString(_lastRefreshAtKey, '');
   }
 
   PasswordValidationResult validateNewPassword({

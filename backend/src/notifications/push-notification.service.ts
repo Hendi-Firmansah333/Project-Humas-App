@@ -257,6 +257,16 @@ export class PushNotificationService {
     ]);
   }
 
+  /** Ubah link backend (mis. /activities/12) menjadi entity untuk navigasi mobile. */
+  private resolveEntityFromLink(link?: string | null): { type: string; id: string } {
+    const clean = (link ?? '').trim();
+    const activity = clean.match(/^\/(?:activities|kegiatan)\/(\d+)/);
+    if (activity) return { type: 'activity', id: activity[1] };
+    const content = clean.match(/^\/(?:content-plans|content-plan|konten)\/(\d+)/);
+    if (content) return { type: 'content_plan', id: content[1] };
+    return { type: '', id: '' };
+  }
+
   private async sendMulticast(
     tokens: string[],
     payload: PushNotificationPayload,
@@ -266,6 +276,7 @@ export class PushNotificationService {
     const invalidTokens: string[] = [];
     let successCount = 0;
     let failureCount = 0;
+    const entity = this.resolveEntityFromLink(payload.link);
 
     // FCM multicast limit is 500 tokens per batch
     for (let i = 0; i < tokens.length; i += 500) {
@@ -279,8 +290,10 @@ export class PushNotificationService {
           },
           android: {
             priority: 'high',
+            ttl: 7 * 24 * 60 * 60 * 1000,
             notification: {
               channelId: 'prima_notifications',
+              clickAction: 'FLUTTER_NOTIFICATION_CLICK',
               sound: 'default',
               priority: 'high',
               defaultSound: true,
@@ -299,6 +312,9 @@ export class PushNotificationService {
             body: payload.message,
             type: payload.type ?? 'INFO',
             link: payload.link ?? '',
+            entity_type: entity.type,
+            entity_id: entity.id,
+            click_action: 'FLUTTER_NOTIFICATION_CLICK',
           },
         });
 

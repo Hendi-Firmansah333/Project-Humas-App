@@ -20,9 +20,13 @@ class LiveLocationSyncService {
 
   static const _syncInterval = Duration(seconds: 30);
   static const _consentKey = 'user_location_consent_pdp';
+  static const _consentVersionKey = 'user_location_consent_pdp_version';
+  /// Naikkan versi ini HANYA jika ada pembaruan ketentuan UU PDP yang mewajibkan persetujuan ulang.
+  static const String currentConsentVersion = '1.0';
 
   Timer? _timer;
   bool _syncing = false;
+  bool _isPrompting = false;
   late bool _lastLocationEnabled;
   double? _lastLatitude;
   double? _lastLongitude;
@@ -41,87 +45,128 @@ class LiveLocationSyncService {
     }
   }
 
-  /// Memeriksa status persetujuan pelacakan lokasi (UU PDP)
+  /// Memeriksa status persetujuan pelacakan lokasi (UU PDP) untuk versi ketentuan aktif.
   Future<bool> hasConsent() async {
     final consent = await LocalStorage.getBool(_consentKey);
-    return consent == true;
+    if (consent != true) return false;
+    final savedVersion = await LocalStorage.getString(_consentVersionKey);
+    // Migrasi otomatis pengguna lama yang sudah menyetujui sebelumnya
+    if (savedVersion == null || savedVersion.isEmpty) {
+      await LocalStorage.setString(_consentVersionKey, currentConsentVersion);
+      return true;
+    }
+    return savedVersion == currentConsentVersion;
   }
 
-  /// Menyimpan status persetujuan pengguna
+  /// Menyimpan status persetujuan pengguna beserta versi ketentuan UU PDP.
   Future<void> setConsent(bool consent) async {
     await LocalStorage.setBool(_consentKey, consent);
-    if (!consent) {
+    if (consent) {
+      await LocalStorage.setString(_consentVersionKey, currentConsentVersion);
+    } else {
+      await LocalStorage.setString(_consentVersionKey, '');
       await stop(markOffline: true);
     }
   }
 
-  /// Menampilkan dialog persetujuan (Consent) resmi UU PDP jika belum pernah disetujui
+  /// Menampilkan dialog persetujuan (Consent) resmi UU PDP hanya 1x pada login pertama
+  /// atau ketika versi ketentuan [currentConsentVersion] diperbarui.
   Future<bool> ensureConsent(BuildContext context, {bool forcePromptIfDenied = false}) async {
+    if (await hasConsent()) return true;
+
     final existing = await LocalStorage.getBool(_consentKey);
-    if (existing == true) return true;
-    if (existing == false && !forcePromptIfDenied) return false;
+    final savedVersion = await LocalStorage.getString(_consentVersionKey);
+    final isOutdatedVersion =
+        savedVersion != null && savedVersion.isNotEmpty && savedVersion != currentConsentVersion;
 
-    if (!context.mounted) return false;
-
-    final agreed = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
-          children: [
-            Icon(Icons.security, color: AppColors.primary),
-            SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'Persetujuan Privasi Lokasi',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-            ),
-          ],
-        ),
-        content: const Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Berdasarkan UU Perlindungan Data Pribadi (UU PDP No. 27/2022 Pasal 20):',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
-            ),
-            SizedBox(height: 8),
-            Text(
-              'Aplikasi HUMAS POLINELA membutuhkan izin Anda untuk memantau koordinat lokasi tim secara berkala (tiap 30 detik) secara real-time.\n\n'
-              'Tujuan Pemrosesan:\n'
-              '• Monitoring keamanan & koordinasi tugas liputan aktif.\n'
-              '• Validasi kehadiran saat penugasan lapangan di lingkungan kampus.\n\n'
-              'Data lokasi hanya dapat diakses oleh Admin Humas & Kepala Humas Polinela selama penugasan dan tidak dibagikan ke pihak ketiga.',
-              style: TextStyle(fontSize: 12, color: Colors.black54, height: 1.4),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Tolak', style: TextStyle(color: Colors.grey)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Setuju & Izinkan', style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
-
-    final result = agreed ?? false;
-    await setConsent(result);
-    if (!result) {
-      await AppSettingsService.instance.setLocation(false);
+    if (existing == false && !forcePromptIfDenied && !isOutdatedVersion) {
+      return false;
     }
-    return result;
+
+    if (_isPrompting || !context.mounted) return false;
+    _isPrompting = true;
+
+    try {
+      final agreed = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: const Row(
+            children: [
+              Icon(Icons.security, color: AppColors.primary),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Persetujuan Privasi Lokasi',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (isOutdatedVersion) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  margin: const EdgeInsets.only(bottom: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE0F2FE),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Text(
+                    'Terdapat pembaruan ketentuan privasi (v$currentConsentVersion). Mohon tinjau dan setujui kembali.',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF0369A1),
+                    ),
+                  ),
+                ),
+              ],
+              const Text(
+                'Berdasarkan UU Perlindungan Data Pribadi (UU PDP No. 27/2022 Pasal 20):',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Aplikasi HUMAS POLINELA membutuhkan izin Anda untuk memantau koordinat lokasi tim secara berkala (tiap 30 detik) secara real-time.\n\n'
+                'Tujuan Pemrosesan:\n'
+                '• Monitoring keamanan & koordinasi tugas liputan aktif.\n'
+                '• Validasi kehadiran saat penugasan lapangan di lingkungan kampus.\n\n'
+                'Data lokasi hanya dapat diakses oleh Admin Humas & Kepala Humas Polinela selama penugasan dan tidak dibagikan ke pihak ketiga.',
+                style: TextStyle(fontSize: 12, color: Colors.black54, height: 1.4),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Tolak', style: TextStyle(color: Colors.grey)),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Setuju & Izinkan', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        ),
+      );
+
+      final result = agreed ?? false;
+      await setConsent(result);
+      if (!result) {
+        await AppSettingsService.instance.setLocation(false);
+      }
+      return result;
+    } finally {
+      _isPrompting = false;
+    }
   }
 
   /// Memulai sinkronisasi lokasi dengan validasi consent dan preferensi pengaturan

@@ -315,39 +315,42 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                           // Row Actions (Remember Me) Staggered
                           _buildStaggeredItem(
                             animation: _actionsAnim,
-                            child: InkWell(
-                              onTap: _isLoading
-                                  ? null
-                                  : () => setState(() => _ingatSaya = !_ingatSaya),
-                              borderRadius: BorderRadius.circular(8),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 2),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    SizedBox(
-                                      width: 24,
-                                      height: 24,
-                                      child: Checkbox(
-                                        value: _ingatSaya,
-                                        onChanged: _isLoading
-                                            ? null
-                                            : (val) => setState(() => _ingatSaya = val ?? false),
-                                        activeColor: AppColors.brand600,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(6),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: InkWell(
+                                onTap: _isLoading
+                                    ? null
+                                    : () => setState(() => _ingatSaya = !_ingatSaya),
+                                borderRadius: BorderRadius.circular(8),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 2),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      SizedBox(
+                                        width: 24,
+                                        height: 24,
+                                        child: Checkbox(
+                                          value: _ingatSaya,
+                                          onChanged: _isLoading
+                                              ? null
+                                              : (val) => setState(() => _ingatSaya = val ?? false),
+                                          activeColor: AppColors.brand600,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(6),
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      T.t('remember_me'),
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        color: Color(0xFF4B5563),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        T.t('remember_me'),
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          color: Color(0xFF4B5563),
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),

@@ -10,7 +10,10 @@ import 'package:poli_humas/services/fcm_service.dart';
 import 'package:poli_humas/services/live_location_sync_service.dart';
 import 'package:poli_humas/services/realtime_sync_service.dart';
 import 'package:poli_humas/screens/activities/activities_list_screen.dart';
+import 'package:poli_humas/screens/activities/activity_detail_screen.dart';
+import 'package:poli_humas/screens/activities/activity_history_detail_screen.dart';
 import 'package:poli_humas/screens/activities/activity_history_screen.dart';
+import 'package:poli_humas/screens/content/content_plan_detail_screen.dart';
 import 'package:poli_humas/screens/content/content_plan_screen.dart';
 import 'package:poli_humas/screens/home_screen.dart';
 import 'package:poli_humas/screens/notifications_screen.dart';
@@ -43,6 +46,8 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       if (!mounted) return;
       pushSmooth(context, const NotificationsScreen());
     };
+    AppNavigationService.instance.openNotificationPayload =
+        _openFromNotificationPayload;
     final appData = context.read<AppDataProvider>();
     _appData = appData;
     FcmService.instance.bindProvider(appData);
@@ -57,7 +62,19 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
             action: SnackBarAction(
               label: 'Lihat',
               textColor: Colors.white,
-              onPressed: () => pushSmooth(context, const NotificationsScreen()),
+              onPressed: () {
+                if (notification.relatedEntityId != null &&
+                    notification.relatedEntityType != null) {
+                  unawaited(
+                    _openFromNotificationPayload({
+                      'entity_type': notification.relatedEntityType,
+                      'entity_id': notification.relatedEntityId,
+                    }),
+                  );
+                } else {
+                  pushSmooth(context, const NotificationsScreen());
+                }
+              },
             ),
           ),
         );
@@ -69,7 +86,10 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         AuthService.instance.isLoggedInWithApi) {
       unawaited(appData.refreshAll(simulateNetwork: false));
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) => _initLocationConsent());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initLocationConsent();
+      FcmService.instance.consumePendingNavigation();
+    });
   }
 
   @override
@@ -80,6 +100,8 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     } else if (state == AppLifecycleState.resumed) {
       RealtimeSyncService.instance.onAppResumed();
       if (ApiConfig.enabled && AuthService.instance.isLoggedInWithApi) {
+        unawaited(AuthService.instance.refreshSessionIfNeeded());
+        unawaited(FcmService.instance.syncTokenWithBackend());
         LiveLocationSyncService.instance.start();
       }
     }
@@ -95,11 +117,77 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _openFromNotificationPayload(Map<String, dynamic> payload) async {
+    if (!mounted) return;
+    final appData = _appData ?? context.read<AppDataProvider>();
+
+    String entityType =
+        (payload['entity_type'] ?? payload['relatedEntityType'] ?? '')
+            .toString()
+            .trim()
+            .toLowerCase();
+    String entityId =
+        (payload['entity_id'] ?? payload['relatedEntityId'] ?? '')
+            .toString()
+            .trim();
+
+    if (entityType.isEmpty || entityId.isEmpty) {
+      final link = (payload['link'] ?? '').toString().trim();
+      final actMatch = RegExp(r'^/(?:activities|kegiatan)/(\d+)').firstMatch(link);
+      final cpMatch =
+          RegExp(r'^/(?:content-plans|content-plan|konten)/(\d+)').firstMatch(link);
+      if (actMatch != null) {
+        entityType = 'activity';
+        entityId = actMatch.group(1)!;
+      } else if (cpMatch != null) {
+        entityType = 'content_plan';
+        entityId = cpMatch.group(1)!;
+      }
+    }
+
+    if (entityType == 'activity' && entityId.isNotEmpty) {
+      var activity = appData.activityById(entityId);
+      if (activity == null) {
+        await appData.refreshAll(simulateNetwork: false);
+        if (!mounted) return;
+        activity = appData.activityById(entityId);
+      }
+      if (activity != null && mounted) {
+        final isDone = activity.isHistory ||
+            activity.status == 'Selesai' ||
+            activity.status == 'Dibatalkan';
+        pushSmooth(
+          context,
+          isDone
+              ? ActivityHistoryDetailScreen(activity: activity)
+              : ActivityDetailScreen(activity: activity),
+        );
+        return;
+      }
+    } else if (entityType == 'content_plan' && entityId.isNotEmpty) {
+      var plan = appData.contentPlanById(entityId);
+      if (plan == null) {
+        await appData.refreshAll(simulateNetwork: false);
+        if (!mounted) return;
+        plan = appData.contentPlanById(entityId);
+      }
+      if (plan != null && mounted) {
+        pushSmooth(context, ContentPlanDetailScreen(item: plan));
+        return;
+      }
+    }
+
+    if (mounted) {
+      pushSmooth(context, const NotificationsScreen());
+    }
+  }
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     AppNavigationService.instance.goHome = null;
     AppNavigationService.instance.goNotifications = null;
+    AppNavigationService.instance.openNotificationPayload = null;
     if (_appData != null) {
       _appData!.onNewNotification = null;
     }

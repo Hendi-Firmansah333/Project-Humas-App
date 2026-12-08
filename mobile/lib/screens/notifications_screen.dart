@@ -4,6 +4,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:poli_humas/models/notification_item.dart';
 import 'package:poli_humas/providers/app_data_provider.dart';
+import 'package:poli_humas/screens/activities/activity_detail_screen.dart';
+import 'package:poli_humas/screens/activities/activity_history_detail_screen.dart';
+import 'package:poli_humas/screens/content/content_plan_detail_screen.dart';
 import 'package:poli_humas/screens/notification_detail_screen.dart';
 import 'package:poli_humas/services/app_settings_service.dart';
 import 'package:poli_humas/theme/app_colors.dart';
@@ -57,6 +60,50 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       await provider.markNotificationRead(item.id);
     }
     if (!mounted) return;
+
+    final entityType = item.relatedEntityType;
+    final entityId = item.relatedEntityId;
+    if (entityType == 'activity' && entityId != null && entityId.isNotEmpty) {
+      var activity = provider.activityById(entityId);
+      if (activity == null) {
+        await provider.refreshAll(simulateNetwork: false);
+        if (!mounted) return;
+        activity = provider.activityById(entityId);
+      }
+      if (activity != null && mounted) {
+        final isDone = activity.isHistory ||
+            activity.status == 'Selesai' ||
+            activity.status == 'Dibatalkan';
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => isDone
+                ? ActivityHistoryDetailScreen(activity: activity!)
+                : ActivityDetailScreen(activity: activity!),
+          ),
+        );
+        return;
+      }
+    } else if (entityType == 'content_plan' &&
+        entityId != null &&
+        entityId.isNotEmpty) {
+      var plan = provider.contentPlanById(entityId);
+      if (plan == null) {
+        await provider.refreshAll(simulateNetwork: false);
+        if (!mounted) return;
+        plan = provider.contentPlanById(entityId);
+      }
+      if (plan != null && mounted) {
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ContentPlanDetailScreen(item: plan!),
+          ),
+        );
+        return;
+      }
+    }
+
     await Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => NotificationDetailScreen(notification: item)),

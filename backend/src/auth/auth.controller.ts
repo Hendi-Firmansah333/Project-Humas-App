@@ -21,6 +21,14 @@ export class AuthController {
     return this.authService.login(loginDto);
   }
 
+  @Post('refresh')
+  @UseGuards(AuthGuard('jwt'))
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Perpanjang sesi login (sliding session 30 hari)' })
+  async refresh(@Request() req: any) {
+    return this.authService.refreshToken(req.user.id);
+  }
+
   @Get('profile')
   @UseGuards(AuthGuard('jwt'))
   @ApiBearerAuth()
