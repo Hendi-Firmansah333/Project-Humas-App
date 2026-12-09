@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:poli_humas/providers/app_data_provider.dart';
+import 'package:poli_humas/screens/legal_consent_screen.dart';
 import 'package:poli_humas/screens/login_screen.dart';
+import 'package:poli_humas/screens/main_shell.dart';
 import 'package:poli_humas/screens/splash_screen.dart';
 import 'package:poli_humas/config/api_config.dart';
 import 'package:poli_humas/services/api_client.dart';
@@ -10,6 +12,7 @@ import 'package:poli_humas/services/app_settings_service.dart';
 import 'package:poli_humas/services/auth_service.dart';
 import 'package:poli_humas/services/connectivity_service.dart';
 import 'package:poli_humas/services/fcm_service.dart';
+import 'package:poli_humas/services/legal_consent_service.dart';
 import 'package:poli_humas/services/local_storage.dart';
 import 'package:poli_humas/services/live_location_sync_service.dart';
 import 'package:poli_humas/services/realtime_sync_service.dart';
@@ -56,7 +59,22 @@ Future<void> main() async {
   RealtimeSyncService.instance.bindProvider(appData);
   FcmService.instance.bindProvider(appData);
   await FcmService.instance.initialize();
-  runApp(MyApp(appData: appData));
+
+  // Jika sudah login, langsung buka halaman utama / persetujuan tanpa menampilkan SplashScreen lagi
+  Widget initialHome = const SplashScreen();
+  if (AuthService.instance.isLoggedIn) {
+    final hasPolicyConsent =
+        await LegalConsentService.instance.hasAcceptedCurrentPolicy();
+    if (hasPolicyConsent) {
+      initialHome = const MainShell();
+    } else {
+      final isPolicyUpdate =
+          await LegalConsentService.instance.isPolicyUpdateRequired();
+      initialHome = LegalConsentScreen(isPolicyUpdate: isPolicyUpdate);
+    }
+  }
+
+  runApp(MyApp(appData: appData, initialHome: initialHome));
 }
 
 ThemeData _buildTheme(Brightness brightness) {
@@ -84,9 +102,10 @@ ThemeData _buildTheme(Brightness brightness) {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, required this.appData});
+  const MyApp({super.key, required this.appData, required this.initialHome});
 
   final AppDataProvider appData;
+  final Widget initialHome;
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +121,7 @@ class MyApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             themeMode: ThemeMode.light,
             theme: _buildTheme(Brightness.light),
-            home: const SplashScreen(),
+            home: initialHome,
           );
         },
       ),

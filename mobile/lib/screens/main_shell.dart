@@ -11,6 +11,7 @@ import 'package:poli_humas/services/fcm_service.dart';
 import 'package:poli_humas/services/legal_consent_service.dart';
 import 'package:poli_humas/services/live_location_sync_service.dart';
 import 'package:poli_humas/services/realtime_sync_service.dart';
+import 'package:poli_humas/services/user_profile_service.dart';
 import 'package:poli_humas/screens/activities/activities_list_screen.dart';
 import 'package:poli_humas/screens/activities/activity_detail_screen.dart';
 import 'package:poli_humas/screens/activities/activity_history_detail_screen.dart';
@@ -90,7 +91,13 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       unawaited(appData.refreshAll(simulateNetwork: false));
     }
     if (ApiConfig.enabled && AuthService.instance.isLoggedInWithApi) {
-      unawaited(AuthService.instance.touchSession());
+      unawaited(AuthService.instance.refreshSessionIfNeeded());
+      unawaited(
+        ApiService.instance
+            .fetchProfile()
+            .then((p) => UserProfileService.instance.syncFromApi(p))
+            .catchError((_) {}),
+      );
       unawaited(FcmService.instance.syncTokenWithBackend());
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
