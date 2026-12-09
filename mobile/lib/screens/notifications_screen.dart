@@ -7,7 +7,9 @@ import 'package:poli_humas/providers/app_data_provider.dart';
 import 'package:poli_humas/screens/activities/activity_detail_screen.dart';
 import 'package:poli_humas/screens/activities/activity_history_detail_screen.dart';
 import 'package:poli_humas/screens/content/content_plan_detail_screen.dart';
+import 'package:poli_humas/screens/live_location_screen.dart';
 import 'package:poli_humas/screens/notification_detail_screen.dart';
+import 'package:poli_humas/services/api_service.dart';
 import 'package:poli_humas/services/app_settings_service.dart';
 import 'package:poli_humas/theme/app_colors.dart';
 import 'package:poli_humas/widgets/paginated_refresh_list.dart';
@@ -70,16 +72,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         if (!mounted) return;
         activity = provider.activityById(entityId);
       }
+      activity ??= await ApiService.instance.fetchActivityById(entityId);
       if (activity != null && mounted) {
-        final isDone = activity.isHistory ||
-            activity.status == 'Selesai' ||
-            activity.status == 'Dibatalkan';
+        final targetActivity = activity;
+        final isDone = targetActivity.isHistory ||
+            targetActivity.status == 'Selesai' ||
+            targetActivity.status == 'Dibatalkan';
         await Navigator.push(
           context,
           MaterialPageRoute(
             builder: (_) => isDone
-                ? ActivityHistoryDetailScreen(activity: activity!)
-                : ActivityDetailScreen(activity: activity!),
+                ? ActivityHistoryDetailScreen(activity: targetActivity)
+                : ActivityDetailScreen(activity: targetActivity),
           ),
         );
         return;
@@ -93,15 +97,23 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         if (!mounted) return;
         plan = provider.contentPlanById(entityId);
       }
+      plan ??= await ApiService.instance.fetchContentPlanById(entityId);
       if (plan != null && mounted) {
+        final targetPlan = plan;
         await Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => ContentPlanDetailScreen(item: plan!),
+            builder: (_) => ContentPlanDetailScreen(item: targetPlan),
           ),
         );
         return;
       }
+    } else if (entityType == 'location' && mounted) {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const LiveLocationScreen()),
+      );
+      return;
     }
 
     await Navigator.push(

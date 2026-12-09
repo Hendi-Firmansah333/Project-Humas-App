@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:poli_humas/providers/app_data_provider.dart';
+import 'package:poli_humas/services/api_client.dart';
 import 'package:poli_humas/services/app_settings_service.dart';
 import 'package:poli_humas/services/auth_service.dart';
+import 'package:poli_humas/services/legal_consent_service.dart';
 import 'package:poli_humas/services/live_location_sync_service.dart';
 import 'package:poli_humas/services/local_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -64,6 +66,40 @@ void main() {
 
       await LiveLocationSyncService.instance.start();
       expect(LiveLocationSyncService.instance.isRunning, isFalse);
+    });
+
+    test('persistent session survives restart within 30 days and expires after 31 days inactive', () async {
+      await ApiClient.instance.setToken('jwt_test_token_123');
+      await AuthService.instance.setLoggedIn(true);
+      await LocalStorage.setString(
+        'session_last_active_at',
+        DateTime.now().subtract(const Duration(days: 29)).toIso8601String(),
+      );
+
+      await ApiClient.instance.init();
+      await AuthService.instance.load();
+      expect(ApiClient.instance.hasToken, isTrue);
+      expect(AuthService.instance.isLoggedIn, isTrue);
+
+      await LocalStorage.setString(
+        'session_last_active_at',
+        DateTime.now().subtract(const Duration(days: 31)).toIso8601String(),
+      );
+      await ApiClient.instance.init();
+      await AuthService.instance.load();
+      expect(ApiClient.instance.hasToken, isFalse);
+      expect(AuthService.instance.isLoggedIn, isFalse);
+    });
+
+    test('UU PDP legal consent remains valid across restarts for current version', () async {
+      await LegalConsentService.instance.acceptCurrentPolicy();
+      expect(await LegalConsentService.instance.hasAcceptedCurrentPolicy(), isTrue);
+      expect(await LiveLocationSyncService.instance.hasConsent(), isTrue);
+      expect(
+        await LocalStorage.getString('legal_consent_version'),
+        equals(LegalConsentService.currentPolicyVersion),
+      );
+      expect(await LegalConsentService.instance.isPolicyUpdateRequired(), isFalse);
     });
   });
 }

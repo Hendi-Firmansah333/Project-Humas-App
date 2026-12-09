@@ -51,9 +51,6 @@ Future<void> main() async {
   await UserProfileService.instance.load();
   await AppSettingsService.instance.load();
   await AuthService.instance.load();
-  if (ApiConfig.enabled && AuthService.instance.isLoggedInWithApi) {
-    LiveLocationSyncService.instance.start();
-  }
   final appData = AppDataProvider();
   await appData.initCacheOnly();
   RealtimeSyncService.instance.bindProvider(appData);

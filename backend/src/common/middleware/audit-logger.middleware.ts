@@ -21,7 +21,7 @@ export class AuditLoggerMiddleware implements NestMiddleware {
     const { method, originalUrl, ip } = req;
     const safeUrl = this.sanitizeUrl(originalUrl);
     const userAgent = req.get('user-agent') || '';
-    const forwardedFor = (req.headers['x-forwarded-for'] as string | undefined)
+    const forwardedFor = (req.headers?.['x-forwarded-for'] as string | undefined)
       ?.split(',')[0]
       ?.trim();
     const clientIp = forwardedFor || ip || '-';

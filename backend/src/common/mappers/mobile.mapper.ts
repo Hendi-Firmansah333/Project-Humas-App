@@ -253,6 +253,18 @@ function resolveNotificationEntity(link?: string | null): {
       type: 'konten',
     };
   }
+  if (clean.startsWith('/schedules') || clean.startsWith('/jadwal')) {
+    return { relatedEntityType: 'schedule', relatedEntityId: 'piket', type: 'jadwal' };
+  }
+  if (clean.startsWith('/team-locations') || clean.startsWith('/live-location')) {
+    return { relatedEntityType: 'location', relatedEntityId: 'tim', type: 'lokasi' };
+  }
+  if (clean.startsWith('/activities') || clean.startsWith('/kegiatan')) {
+    return { relatedEntityType: 'activity_list', relatedEntityId: 'list', type: 'kegiatan' };
+  }
+  if (clean.startsWith('/content-plans') || clean.startsWith('/konten')) {
+    return { relatedEntityType: 'content_plan_list', relatedEntityId: 'list', type: 'konten' };
+  }
   return { relatedEntityType: null, relatedEntityId: null, type: 'umum' };
 }
 

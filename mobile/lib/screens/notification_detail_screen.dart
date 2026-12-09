@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 import 'package:poli_humas/models/notification_item.dart';
 import 'package:poli_humas/providers/app_data_provider.dart';
 import 'package:poli_humas/screens/activities/activity_detail_screen.dart';
+import 'package:poli_humas/screens/activities/activity_history_detail_screen.dart';
 import 'package:poli_humas/screens/content/content_plan_detail_screen.dart';
+import 'package:poli_humas/services/api_service.dart';
 import 'package:poli_humas/theme/app_colors.dart';
 
 class NotificationDetailScreen extends StatelessWidget {
@@ -168,30 +170,43 @@ class NotificationDetailScreen extends StatelessWidget {
     }
   }
 
-  void _navigateToRelated(BuildContext context) {
+  Future<void> _navigateToRelated(BuildContext context) async {
     final provider = context.read<AppDataProvider>();
     final entityId = notification.relatedEntityId!;
 
     switch (notification.relatedEntityType) {
       case 'activity':
-        final activity = provider.activityById(entityId);
+        var activity = provider.activityById(entityId);
+        activity ??= await ApiService.instance.fetchActivityById(entityId);
+        if (!context.mounted) return;
         if (activity == null) {
           _showNotFound(context);
           return;
         }
+        final targetActivity = activity;
+        final isDone = targetActivity.isHistory ||
+            targetActivity.status == 'Selesai' ||
+            targetActivity.status == 'Dibatalkan';
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => ActivityDetailScreen(activity: activity)),
+          MaterialPageRoute(
+            builder: (_) => isDone
+                ? ActivityHistoryDetailScreen(activity: targetActivity)
+                : ActivityDetailScreen(activity: targetActivity),
+          ),
         );
       case 'content_plan':
-        final contentPlan = provider.contentPlanById(entityId);
+        var contentPlan = provider.contentPlanById(entityId);
+        contentPlan ??= await ApiService.instance.fetchContentPlanById(entityId);
+        if (!context.mounted) return;
         if (contentPlan == null) {
           _showNotFound(context);
           return;
         }
+        final targetPlan = contentPlan;
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => ContentPlanDetailScreen(item: contentPlan)),
+          MaterialPageRoute(builder: (_) => ContentPlanDetailScreen(item: targetPlan)),
         );
       default:
         _showNotFound(context);

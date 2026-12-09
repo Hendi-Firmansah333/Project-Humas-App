@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:poli_humas/providers/app_data_provider.dart';
+import 'package:poli_humas/screens/legal_consent_screen.dart';
 import 'package:poli_humas/screens/login_screen.dart';
 import 'package:poli_humas/screens/main_shell.dart';
 import 'package:poli_humas/services/api_client.dart';
 import 'package:poli_humas/services/api_service.dart';
 import 'package:poli_humas/services/auth_service.dart';
+import 'package:poli_humas/services/legal_consent_service.dart';
 import 'package:poli_humas/services/live_location_sync_service.dart';
 import 'package:poli_humas/services/realtime_sync_service.dart';
 import 'package:poli_humas/services/user_profile_service.dart';
@@ -268,11 +270,25 @@ class _SplashScreenState extends State<SplashScreen>
     if (_navigating || !mounted) return;
     _navigating = true;
 
-    await _initFuture;
+    await _initFuture.timeout(
+      const Duration(seconds: 3),
+      onTimeout: () {},
+    );
 
-    final nextScreen = AuthService.instance.isLoggedIn
-        ? const MainShell()
-        : const LoginScreen();
+    Widget nextScreen;
+    if (!AuthService.instance.isLoggedIn) {
+      nextScreen = const LoginScreen();
+    } else {
+      final hasPolicyConsent =
+          await LegalConsentService.instance.hasAcceptedCurrentPolicy();
+      if (hasPolicyConsent) {
+        nextScreen = const MainShell();
+      } else {
+        final isPolicyUpdate =
+            await LegalConsentService.instance.isPolicyUpdateRequired();
+        nextScreen = LegalConsentScreen(isPolicyUpdate: isPolicyUpdate);
+      }
+    }
 
     if (!mounted) return;
 

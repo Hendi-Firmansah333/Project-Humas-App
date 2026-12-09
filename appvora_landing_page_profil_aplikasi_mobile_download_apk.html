@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AppVora — Landing Page Profil Aplikasi Mobile &amp; Download APK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#EDF7F2',
+              100: '#D4ECE1',
+              500: '#107E5B',
+              600: '#0D6A4C',
+              700: '#09523B',
+              800: '#063E2C',
+              900: '#04291D',
+              950: '#041610',
+            },
+            peach: {
+              50: '#FDF3EC',
+              100: '#FCE4D4',
+              500: '#D97757',
+            },
+          },
+          boxShadow: {
+            soft: '0 10px 35px -10px rgba(6, 62, 44, 0.08)',
+            phone: '0 28px 60px -16px rgba(4, 22, 16, 0.24)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      color: #111827;
+      background-color: #ffffff;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+    .phone-frame {
+      border: 8px solid #121716;
+      border-radius: 34px;
+      background: #ffffff;
+      box-shadow: 0 28px 60px -16px rgba(4, 22, 16, 0.24), inset 0 0 0 1px rgba(255,255,255,0.6);
+    }
+    .phone-notch {
+      width: 68px;
+      height: 16px;
+      background: #121716;
+      border-radius: 999px;
+      margin: 8px auto 0;
+    }
+    .orbit-ring {
+      border: 1.5px dashed rgba(16, 126, 91, 0.2);
+      border-radius: 9999px;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes floatDelayed {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(8px); }
+    }
+    .animate-float-slow {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+    .animate-float-delayed {
+      animation: floatDelayed 6s ease-in-out infinite;
+    }
+    .nav-link.active {
+      color: #0D6A4C;
+      font-weight: 600;
+    }
+    .nav-link.active::after {
+      content: '';
+      display: block;
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: #0D6A4C;
+      margin: 4px auto 0;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- ================= NAVBAR ================= -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-gray-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <!-- Brand Logo -->
+        <a href="#beranda" class="flex items-center gap-2.5 group">
+          <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center shadow-sm group-hover:bg-brand-700 transition-colors">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+              <path d="M12 8v8"></path>
+              <path d="M8.5 13.5 12 17l3.5-3.5"></path>
+            </svg>
+          </div>
+          <span class="font-display font-extrabold text-xl tracking-tight text-gray-900" data-brand-name>APPVORA</span>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600" aria-label="Navigasi Utama">
+          <a href="#beranda" class="nav-link active hover:text-brand-600 transition-colors">Beranda</a>
+          <a href="#fitur" class="nav-link hover:text-brand-600 transition-colors">Fitur</a>
+          <a href="#keunggulan" class="nav-link hover:text-brand-600 transition-colors">Keunggulan</a>
+          <a href="#video-demo" class="nav-link hover:text-brand-600 transition-colors">Video Demo</a>
+          <a href="#cara-install" class="nav-link hover:text-brand-600 transition-colors">Cara Install</a>
+        </nav>
+
+        <!-- Right CTA -->
+        <div class="flex items-center gap-2.5">
+          <button type="button" id="openConfigBtn" title="Atur Link APK &amp; Video" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+            <span>Atur Link</span>
+          </button>
+          <a href="#cara-install" id="navDownloadBtn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-800 hover:bg-brand-700 text-white text-sm font-semibold transition-all shadow-sm">
+            <span>Download APK</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+          <button type="button" id="mobileMenuBtn" aria-label="Buka menu navigasi" class="md:hidden p-2 rounded-xl text-gray-600 hover:bg-gray-100">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Menu -->
+      <div id="mobileMenu" class="hidden md:hidden pb-4 border-t border-gray-100 pt-3 space-y-1">
+        <a href="#beranda" class="block px-3 py-2 rounded-lg text-sm font-medium text-brand-700 bg-brand-50">Beranda</a>
+        <a href="#fitur" class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50">Fitur</a>
+        <a href="#keunggulan" class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50">Keunggulan</a>
+        <a href="#video-demo" class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50">Video Demo</a>
+        <a href="#cara-install" class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50">Cara Install</a>
+        <button type="button" id="mobileConfigBtn" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-brand-700 hover:bg-brand-50">
+          Atur Link APK &amp; Video
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= HERO SECTION ================= -->
+    <section id="beranda" class="relative pt-10 pb-20 lg:pt-16 lg:pb-24 overflow-hidden">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+
+          <!-- Left Hero Copy -->
+          <div class="lg:col-span-6 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50 border border-brand-100 text-brand-800 text-xs font-semibold tracking-wide uppercase">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-brand-600"></i>
+              <span data-apk-badge>VERIFIED ANDROID APK • V2.4.0</span>
+            </div>
+
+            <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-[52px] leading-[1.12] tracking-tight text-gray-900">
+              Aplikasi mobile<br />
+              <span class="text-brand-600">cerdas &amp; ringan</span><br />
+              untuk harimu.
+            </h1>
+
+            <p class="text-gray-500 text-base sm:text-lg leading-relaxed max-w-lg" data-app-tagline>
+              Kelola aktivitas, pantau progres secara real-time, dan nikmati pengalaman mobile yang cepat. Unduh file APK resmi dan install langsung di perangkat Android kamu.
+            </p>
+
+            <!-- Social Proof & Spec Strip -->
+            <div class="flex flex-wrap items-center gap-4 pt-1">
+              <div class="flex -space-x-2.5">
+                <div class="w-9 h-9 rounded-full ring-2 ring-white bg-brand-700 text-white text-xs font-bold flex items-center justify-center">AR</div>
+                <div class="w-9 h-9 rounded-full ring-2 ring-white bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">DN</div>
+                <div class="w-9 h-9 rounded-full ring-2 ring-white bg-teal-700 text-white text-xs font-bold flex items-center justify-center">SF</div>
+                <div class="w-9 h-9 rounded-full ring-2 ring-white bg-peach-500 text-white text-xs font-bold flex items-center justify-center">RP</div>
+                <div class="w-9 h-9 rounded-full ring-2 ring-white bg-brand-600 text-white text-sm font-bold flex items-center justify-center">+</div>
+              </div>
+              <div>
+                <div class="font-display font-extrabold text-gray-900 text-lg leading-tight">25K+</div>
+                <div class="text-xs text-gray-500">Unduhan Aktif • <span data-apk-size>28.4 MB</span></div>
+              </div>
+            </div>
+
+            <!-- Dual Action Buttons -->
+            <div class="flex flex-wrap items-center gap-3.5 pt-2">
+              <button type="button" data-trigger-download class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-soft transition-all">
+                <span>Download APK</span>
+                <i data-lucide="download" class="w-4 h-4"></i>
+              </button>
+              <button type="button" id="heroWatchVideoBtn" class="inline-flex items-center gap-3 px-5 py-3 rounded-xl bg-white hover:bg-gray-50 border border-gray-200 text-gray-800 transition-all shadow-sm">
+                <span class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-brand-700">
+                  <i data-lucide="play" class="w-3.5 h-3.5 fill-brand-700 ml-0.5"></i>
+                </span>
+                <span class="text-left leading-tight">
+                  <span class="block text-sm font-semibold text-gray-900">Tonton Video</span>
+                  <span class="block text-[11px] text-gray-500">Demo 2 menit</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Hero Dual Phone Mockup (Inspired by Reference) -->
+          <div class="lg:col-span-6 relative flex items-center justify-center min-h-[430px] sm:min-h-[480px]">
+            <!-- Soft background glow & dashed orbital ring -->
+            <div class="absolute w-80 h-80 sm:w-[420px] sm:h-[420px] rounded-full bg-gradient-to-tr from-brand-50 via-white to-peach-50 blur-xl opacity-90"></div>
+            <div class="orbit-ring absolute w-72 h-72 sm:w-96 sm:h-96"></div>
+
+            <!-- Floating Accent Badge Top-Right (Peach) -->
+            <div class="animate-float-slow absolute top-4 right-4 sm:right-6 z-20 w-14 h-14 rounded-full bg-gradient-to-br from-orange-300 to-peach-500 shadow-lg flex items-center justify-center text-white border-2 border-white">
+              <i data-lucide="smartphone" class="w-6 h-6"></i>
+            </div>
+
+            <!-- Floating Accent Badge Mid-Left (Mint/Emerald) -->
+            <div class="animate-float-delayed absolute bottom-20 left-2 sm:left-4 z-20 w-14 h-14 rounded-full bg-gradient-to-br from-emerald-400 to-brand-600 shadow-lg flex items-center justify-center text-white border-2 border-white">
+              <i data-lucide="zap" class="w-6 h-6"></i>
+            </div>
+
+            <!-- Back Phone (Right, tilted +7deg) -->
+            <div class="phone-frame relative z-10 w-[205px] sm:w-[228px] p-3.5 translate-x-14 sm:translate-x-24 translate-y-6 rotate-[7deg]">
+              <div class="phone-notch mb-3"></div>
+              <div class="flex items-center justify-between text-[10px] text-gray-400 mb-2">
+                <span class="font-semibold text-gray-800 flex items-center gap-1">
+                  <span class="w-3.5 h-3.5 rounded-full bg-peach-500 inline-block"></span>
+                  Statistik Live
+                </span>
+                <span class="text-brand-600 font-semibold">+18.4%</span>
+              </div>
+              <div class="font-display font-extrabold text-lg text-gray-900 mb-2">98.6% Skor</div>
+              <!-- Mini SVG Chart -->
+              <div class="bg-gray-50 rounded-xl p-2.5 mb-3 border border-gray-100">
+                <svg viewBox="0 0 180 76" class="w-full h-16">
+                  <defs>
+                    <linearGradient id="miniGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#107E5B" stop-opacity="0.28"/>
+                      <stop offset="100%" stop-color="#107E5B" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 58 Q25 46, 45 50 T90 32 T135 24 T180 12 L180 76 L0 76 Z" fill="url(#miniGrad)"/>
+                  <path d="M0 58 Q25 46, 45 50 T90 32 T135 24 T180 12" fill="none" stroke="#107E5B" stroke-width="2.5" stroke-linecap="round"/>
+                  <circle cx="135" cy="24" r="3.5" fill="#D97757" stroke="#fff" stroke-width="1.5"/>
+                </svg>
+                <div class="flex justify-between text-[9px] text-gray-400 mt-1 font-medium">
+                  <span>1H</span>
+                  <span class="px-1.5 py-0.5 rounded bg-brand-600 text-white">1M</span>
+                  <span>1B</span>
+                  <span>1T</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 mb-2">
+                <div class="py-1.5 rounded-lg bg-brand-600 text-white text-[10px] font-semibold text-center">Mulai</div>
+                <div class="py-1.5 rounded-lg bg-peach-500 text-white text-[10px] font-semibold text-center">Bagikan</div>
+              </div>
+              <div class="text-[9px] text-gray-400 flex items-center justify-between pt-1 border-t border-gray-100">
+                <span>Status Sinkronisasi</span>
+                <span class="text-brand-600 font-semibold">Aktif</span>
+              </div>
+            </div>
+
+            <!-- Front Phone (Left, tilted -5deg) -->
+            <div class="phone-frame absolute z-20 w-[215px] sm:w-[242px] p-3.5 -translate-x-12 sm:-translate-x-16 -translate-y-4 -rotate-[5deg]">
+              <div class="phone-notch mb-3"></div>
+              <div class="flex items-center justify-between mb-2">
+                <div>
+                  <div class="text-[9px] text-gray-400 uppercase tracking-wider">Dashboard Utama</div>
+                  <div class="font-display font-extrabold text-xl text-gray-900">128 Tugas</div>
+                </div>
+                <div class="w-7 h-7 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center">
+                  <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+                </div>
+              </div>
+              <div class="text-[10px] text-brand-600 font-semibold mb-3">+24% lebih cepat minggu ini</div>
+
+              <!-- Quick Action Row -->
+              <div class="grid grid-cols-2 gap-2 mb-3">
+                <div class="flex items-center justify-center gap-1 py-1.5 rounded-lg bg-brand-600 text-white text-[10px] font-semibold">
+                  <i data-lucide="plus" class="w-3 h-3"></i> Tambah
+                </div>
+                <div class="flex items-center justify-center gap-1 py-1.5 rounded-lg bg-gray-100 text-gray-700 text-[10px] font-semibold">
+                  <i data-lucide="scan-line" class="w-3 h-3"></i> Pindai
+                </div>
+              </div>
+
+              <!-- Feature Cards Inside Phone -->
+              <div class="space-y-2 mb-3">
+                <div class="flex items-center justify-between p-2 rounded-xl bg-gray-50 border border-gray-100">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                    </span>
+                    <div>
+                      <div class="text-[10px] font-bold text-gray-800">Sinkronisasi Cloud</div>
+                      <div class="text-[8px] text-gray-400">Otomatis &amp; aman</div>
+                    </div>
+                  </div>
+                  <span class="text-[9px] font-semibold text-brand-600">On</span>
+                </div>
+                <div class="flex items-center justify-between p-2 rounded-xl bg-gray-50 border border-gray-100">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-peach-100 text-peach-500 flex items-center justify-center">
+                      <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    </span>
+                    <div>
+                      <div class="text-[10px] font-bold text-gray-800">Mode Offline</div>
+                      <div class="text-[8px] text-gray-400">Akses tanpa kuota</div>
+                    </div>
+                  </div>
+                  <span class="text-[9px] font-semibold text-brand-600">Siap</span>
+                </div>
+                <div class="flex items-center justify-between p-2 rounded-xl bg-gray-50 border border-gray-100">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-emerald-100 text-brand-700 flex items-center justify-center">
+                      <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    </span>
+                    <div>
+                      <div class="text-[10px] font-bold text-gray-800">Kunci Biometrik</div>
+                      <div class="text-[8px] text-gray-400">Sidik jari aktif</div>
+                    </div>
+                  </div>
+                  <span class="text-[9px] font-semibold text-gray-500">Aman</span>
+                </div>
+              </div>
+
+              <!-- Phone Bottom Tab Bar -->
+              <div class="flex items-center justify-around pt-2 border-t border-gray-100 text-gray-400">
+                <i data-lucide="home" class="w-3.5 h-3.5 text-brand-600"></i>
+                <i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i>
+                <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                <i data-lucide="user" class="w-3.5 h-3.5"></i>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CORE FEATURES (4-CARD ROW) ================= -->
+    <section id="fitur" class="py-16 bg-white">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-end mb-12">
+          <div class="md:col-span-6">
+            <h2 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-gray-900 leading-tight">
+              Partner aplikasi <span class="text-brand-600">terpercaya</span><br />di genggamanmu.
+            </h2>
+          </div>
+          <div class="md:col-span-6">
+            <p class="text-gray-500 text-sm sm:text-base leading-relaxed">
+              Kami menggabungkan teknologi mobile terbaru dengan desain minimalis untuk menghadirkan aplikasi yang stabil, hemat baterai, dan mudah dipasang langsung melalui file APK.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="p-6 rounded-2xl bg-[#F7F8F7] border border-gray-100 hover:border-brand-100 hover:shadow-soft transition-all">
+            <div class="w-11 h-11 rounded-full bg-brand-700 text-white flex items-center justify-center mb-5">
+              <i data-lucide="shield" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-display font-bold text-gray-900 text-base mb-2">Keamanan Teruji</h3>
+            <p class="text-xs sm:text-sm text-gray-500 leading-relaxed">
+              File APK ditandatangani secara resmi dengan enkripsi data modern agar selalu aman dipasang.
+            </p>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-[#F7F8F7] border border-gray-100 hover:border-brand-100 hover:shadow-soft transition-all">
+            <div class="w-11 h-11 rounded-full bg-brand-700 text-white flex items-center justify-center mb-5">
+              <i data-lucide="check-circle" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-display font-bold text-gray-900 text-base mb-2">Transparan &amp; Stabil</h3>
+            <p class="text-xs sm:text-sm text-gray-500 leading-relaxed">
+              Tanpa izin tersembunyi, bebas iklan mengganggu, dan diuji di berbagai versi Android.
+            </p>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-[#F7F8F7] border border-gray-100 hover:border-brand-100 hover:shadow-soft transition-all">
+            <div class="w-11 h-11 rounded-full bg-brand-700 text-white flex items-center justify-center mb-5">
+              <i data-lucide="headphones" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-display font-bold text-gray-900 text-base mb-2">Selalu Siap Bantu</h3>
+            <p class="text-xs sm:text-sm text-gray-500 leading-relaxed">
+              Panduan instalasi lengkap dan dukungan tim pengembang jika kamu menemukan kendala.
+            </p>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-[#F7F8F7] border border-gray-100 hover:border-brand-100 hover:shadow-soft transition-all">
+            <div class="w-11 h-11 rounded-full bg-brand-700 text-white flex items-center justify-center mb-5">
+              <i data-lucide="zap" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-display font-bold text-gray-900 text-base mb-2">Cepat &amp; Ringan</h3>
+            <p class="text-xs sm:text-sm text-gray-500 leading-relaxed">
+              Ukuran paket kecil sehingga cepat diunduh, hemat penyimpanan, dan responsif saat dibuka.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3 NUMBERED BENTO CARDS (01, 02, 03) ================= -->
+    <section id="keunggulan" class="py-8 pb-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+          <!-- 01 Soft Mint Card -->
+          <div class="relative overflow-hidden p-7 rounded-3xl bg-brand-50 border border-brand-100/70 flex flex-col justify-between min-h-[270px]">
+            <div>
+              <div class="flex items-start justify-between mb-4">
+                <span class="font-display font-extrabold text-3xl text-brand-700">01.</span>
+                <span class="w-10 h-10 rounded-xl bg-white/90 text-brand-700 flex items-center justify-center shadow-sm">
+                  <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                </span>
+              </div>
+              <h3 class="font-display font-bold text-xl text-gray-900 mb-2.5">Desain Intuitif di Setiap Layar</h3>
+              <p class="text-sm text-gray-600 leading-relaxed relative z-10">
+                Antarmuka bersih dan terstruktur memudahkanmu mengakses semua fitur utama dalam satu sentuhan jari.
+              </p>
+            </div>
+            <!-- Subtle bottom decorative chart line -->
+            <svg viewBox="0 0 280 65" class="w-full h-14 mt-4 opacity-50" preserveAspectRatio="none">
+              <path d="M0 55 L45 48 L80 52 L120 34 L160 40 L205 18 L240 24 L280 6" fill="none" stroke="#107E5B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <!-- 02 Deep Forest Green Featured Card -->
+          <div class="relative overflow-hidden p-7 rounded-3xl bg-brand-800 text-white flex flex-col justify-between min-h-[270px] shadow-soft">
+            <div>
+              <div class="flex items-start justify-between mb-4">
+                <span class="font-display font-extrabold text-3xl text-emerald-200">02.</span>
+                <span class="w-10 h-10 rounded-xl bg-white/10 text-emerald-200 flex items-center justify-center border border-white/10">
+                  <i data-lucide="star" class="w-5 h-5"></i>
+                </span>
+              </div>
+              <h3 class="font-display font-bold text-xl text-white mb-2.5">Install Langsung File APK</h3>
+              <p class="text-sm text-emerald-100/85 leading-relaxed">
+                Cukup satu klik untuk mengunduh file instalasi resmi yang siap dipasang langsung di smartphone Android kamu.
+              </p>
+            </div>
+            <button type="button" data-trigger-download class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-emerald-200 transition-colors w-fit">
+              <span>Unduh Sekarang</span>
+              <span class="w-6 h-6 rounded-full bg-white/15 flex items-center justify-center">
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </span>
+            </button>
+          </div>
+
+          <!-- 03 Soft Peach Card -->
+          <div class="relative overflow-hidden p-7 rounded-3xl bg-peach-50 border border-peach-100 flex flex-col justify-between min-h-[270px]">
+            <div>
+              <div class="flex items-start justify-between mb-4">
+                <span class="font-display font-extrabold text-3xl text-peach-500">03.</span>
+                <span class="w-10 h-10 rounded-xl bg-white/90 text-peach-500 flex items-center justify-center shadow-sm">
+                  <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </span>
+              </div>
+              <h3 class="font-display font-bold text-xl text-gray-900 mb-2.5">Privasi &amp; Data Terjaga</h3>
+              <p class="text-sm text-gray-600 leading-relaxed">
+                Dilengkapi proteksi berlapis dan verifikasi checksum SHA-256 agar kamu tenang saat mengunduh dan menggunakan aplikasi.
+              </p>
+            </div>
+            <div class="mt-6 inline-flex items-center gap-2 text-xs font-semibold text-peach-500">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+              <span>100% Aman &amp; Terverifikasi</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIDEO SHOWCASE & APP OVERVIEW (DARK CARD + RIGHT INFO) ================= -->
+    <section id="video-demo" class="py-14">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+
+          <!-- Left Dark Video Showcase Card (Matching Reference's Dark Overview Box) -->
+          <div class="lg:col-span-6">
+            <div class="rounded-3xl bg-brand-950 text-white p-5 sm:p-6 shadow-phone border border-brand-800/60">
+              <!-- Card Top Header -->
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span class="text-xs font-semibold text-emerald-100 tracking-wide">Video Profil &amp; Demo APK</span>
+                </div>
+                <button type="button" id="openFullscreenVideoBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-medium text-emerald-100 transition-colors">
+                  <span>Layar Penuh</span>
+                  <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+
+              <!-- Video Viewport Container -->
+              <div id="inlineVideoContainer" class="relative rounded-2xl overflow-hidden bg-[#062219] border border-white/10 aspect-video">
+                <!-- Built-in Interactive Demo Canvas/Preview (Default when no external video URL is set) -->
+                <div id="demoVideoPlayer" class="absolute inset-0 flex flex-col justify-between p-4 sm:p-5 bg-gradient-to-br from-[#072B20] via-[#041B14] to-[#020E0A]">
+                  <div class="flex items-center justify-between">
+                    <span id="demoSceneBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-semibold border border-emerald-400/20">
+                      Bagian 1 • Tampilan Utama
+                    </span>
+                    <span id="demoTimerText" class="text-xs font-mono text-emerald-200/80">00:00 / 02:00</span>
+                  </div>
+
+                  <!-- Center Animated Preview Graphic -->
+                  <div class="flex items-center justify-center my-auto py-2">
+                    <div class="text-center max-w-xs">
+                      <button type="button" id="toggleDemoPlayBtn" aria-label="Putar atau jeda video demo" class="mx-auto mb-3 w-14 h-14 rounded-full bg-brand-500 hover:bg-brand-600 text-white flex items-center justify-center shadow-lg transition-transform hover:scale-105">
+                        <i data-lucide="play" id="demoPlayIcon" class="w-6 h-6 fill-white ml-0.5"></i>
+                      </button>
+                      <h4 id="demoSceneTitle" class="font-display font-bold text-base sm:text-lg text-white">Jelajahi Antarmuka Modern</h4>
+                      <p id="demoSceneDesc" class="text-xs text-emerald-100/75 mt-1">
+                        Klik Putar untuk melihat preview interaktif, atau masukkan URL YouTube / MP4 kamu lewat tombol Atur Link.
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- Progress Bar -->
+                  <div class="space-y-2">
+                    <div id="demoProgressTrack" class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden cursor-pointer">
+                      <div id="demoProgressFill" class="h-full bg-gradient-to-r from-emerald-400 to-lime-300 rounded-full transition-all duration-300" style="width: 12%;"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- External YouTube / MP4 Embed Target (Hidden until user configures a video URL) -->
+                <div id="customVideoMount" class="hidden absolute inset-0 bg-black"></div>
+              </div>
+
+              <!-- 3 Video Chapter Pills (Echoing Reference's Bottom 3 Ticker Items) -->
+              <div class="grid grid-cols-3 gap-2.5 mt-4">
+                <button type="button" data-chapter="0" class="chapter-btn text-left p-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-emerald-400/30 transition-colors">
+                  <div class="text-[10px] font-semibold text-emerald-300">00:00</div>
+                  <div class="text-xs font-semibold text-white truncate">Tampilan Utama</div>
+                </button>
+                <button type="button" data-chapter="1" class="chapter-btn text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 transition-colors">
+                  <div class="text-[10px] font-semibold text-emerald-300">00:45</div>
+                  <div class="text-xs font-semibold text-white truncate">Fitur Unggulan</div>
+                </button>
+                <button type="button" data-chapter="2" class="chapter-btn text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 transition-colors">
+                  <div class="text-[10px] font-semibold text-peach-500">01:30</div>
+                  <div class="text-xs font-semibold text-white truncate">Cara Install</div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right App Overview Info -->
+          <div class="lg:col-span-6 space-y-5">
+            <h2 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-gray-900 leading-tight">
+              <span class="text-brand-600">Aplikasi andal</span><br />kapan saja &amp; di mana saja.
+            </h2>
+
+            <div class="flex items-center gap-2.5">
+              <div class="flex items-center gap-0.5 text-brand-600">
+                <i data-lucide="star" class="w-4 h-4 fill-brand-600"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-brand-600"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-brand-600"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-brand-600"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-brand-600"></i>
+              </div>
+              <span class="text-xs sm:text-sm font-medium text-gray-600">4.9 / 5 dari 12K+ pengguna</span>
+            </div>
+
+            <p class="text-gray-500 text-sm sm:text-base leading-relaxed">
+              <span class="font-semibold text-gray-800" data-brand-name>AppVora</span> dirancang sebagai solusi mobile serba cepat dengan ekosistem fitur yang ringan, aman, dan bisa langsung kamu pasang melalui file APK resmi tanpa proses rumit.
+            </p>
+
+            <!-- 3 Mini Badges -->
+            <div class="grid grid-cols-3 gap-3 pt-1">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="package-check" class="w-4 h-4"></i>
+                </span>
+                <div class="leading-tight">
+                  <div class="text-xs font-bold text-gray-900" data-apk-version>Versi 2.4.0</div>
+                  <div class="text-[11px] text-gray-500">Rilis Stabil</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="hard-drive" class="w-4 h-4"></i>
+                </span>
+                <div class="leading-tight">
+                  <div class="text-xs font-bold text-gray-900" data-apk-size>28.4 MB</div>
+                  <div class="text-[11px] text-gray-500">Android 8.0+</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="globe" class="w-4 h-4"></i>
+                </span>
+                <div class="leading-tight">
+                  <div class="text-xs font-bold text-gray-900">100% Gratis</div>
+                  <div class="text-[11px] text-gray-500">Direct APK</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Row -->
+            <div class="flex flex-wrap items-center gap-4 pt-3">
+              <button type="button" data-trigger-download class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-soft transition-all">
+                <span>Download APK Sekarang</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+              <a href="#cara-install" class="inline-flex items-center gap-2 text-sm font-semibold text-gray-700 hover:text-brand-700 transition-colors">
+                <i data-lucide="help-circle" class="w-4 h-4 text-brand-600"></i>
+                <span>Panduan Install?</span>
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DIRECT APK DOWNLOAD & INSTALL GUIDE ================= -->
+    <section id="cara-install" class="py-12">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl bg-[#F7F9F8] border border-brand-100/80 p-6 sm:p-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- APK File Card -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-gray-100 shadow-soft space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-2xl bg-brand-600 text-white flex items-center justify-center">
+                    <i data-lucide="smartphone-nfc" class="w-6 h-6"></i>
+                  </div>
+                  <div>
+                    <div class="font-display font-bold text-gray-900 text-base" data-apk-filename>appvora-v2.4.0.apk</div>
+                    <div class="text-xs text-gray-500">Paket Instalasi Android Resmi</div>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 text-[11px] font-bold">APK</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 text-xs bg-gray-50 rounded-xl p-3.5 border border-gray-100">
+                <div>
+                  <span class="text-gray-400 block">Versi</span>
+                  <span class="font-semibold text-gray-800" data-apk-version>Versi 2.4.0</span>
+                </div>
+                <div>
+                  <span class="text-gray-400 block">Ukuran File</span>
+                  <span class="font-semibold text-gray-800" data-apk-size>28.4 MB</span>
+                </div>
+                <div>
+                  <span class="text-gray-400 block">Minimal OS</span>
+                  <span class="font-semibold text-gray-800">Android 8.0+</span>
+                </div>
+                <div>
+                  <span class="text-gray-400 block">Status</span>
+                  <span class="font-semibold text-brand-600">Terverifikasi</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <button type="button" data-trigger-download class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold transition-all">
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  <span>Install File APK</span>
+                </button>
+                <button type="button" id="copyApkLinkBtn" class="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold transition-colors">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                  <span>Salin Link</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3-Step Installation Guide -->
+            <div class="lg:col-span-7 space-y-5">
+              <div>
+                <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-gray-900">
+                  Cara Install <span class="text-brand-600">APK Langsung</span> di Android
+                </h2>
+                <p class="text-sm text-gray-500 mt-1">Ikuti 3 langkah singkat berikut setelah file selesai diunduh.</p>
+              </div>
+
+              <div class="space-y-3.5">
+                <div class="flex items-start gap-4 p-4 rounded-2xl bg-white border border-gray-100">
+                  <span class="w-8 h-8 rounded-full bg-brand-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0">1</span>
+                  <div>
+                    <h3 class="font-semibold text-gray-900 text-sm">Unduh File APK</h3>
+                    <p class="text-xs text-gray-500 mt-0.5">Ketuk tombol <strong>Download APK</strong> dan tunggu proses pengunduhan selesai.</p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-4 p-4 rounded-2xl bg-white border border-gray-100">
+                  <span class="w-8 h-8 rounded-full bg-brand-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0">2</span>
+                  <div>
+                    <h3 class="font-semibold text-gray-900 text-sm">Izinkan Sumber Tidak Dikenal</h3>
+                    <p class="text-xs text-gray-500 mt-0.5">Buka file yang terunduh, lalu aktifkan opsi <em>Izinkan dari sumber ini</em> jika diminta Android.</p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-4 p-4 rounded-2xl bg-white border border-gray-100">
+                  <span class="w-8 h-8 rounded-full bg-brand-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0">3</span>
+                  <div>
+                    <h3 class="font-semibold text-gray-900 text-sm">Install &amp; Jalankan Aplikasi</h3>
+                    <p class="text-xs text-gray-500 mt-0.5">Ketuk <strong>Install</strong>, tunggu beberapa detik, dan aplikasi langsung siap digunakan.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BOTTOM 4-ITEM TRUST STRIP (MATCHING REFERENCE) ================= -->
+    <section class="py-8 pb-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="rounded-2xl bg-[#F8F9F8] border border-gray-100 px-6 py-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <div class="text-xs font-bold text-gray-900">Keamanan Berlapis</div>
+              <div class="text-[11px] text-gray-500">Bebas virus &amp; malware</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-full bg-peach-50 text-peach-500 flex items-center justify-center shrink-0">
+              <i data-lucide="rocket" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <div class="text-xs font-bold text-gray-900">Unduhan Cepat</div>
+              <div class="text-[11px] text-gray-500">Server direct link stabil</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+              <i data-lucide="play-circle" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <div class="text-xs font-bold text-gray-900">Video Panduan</div>
+              <div class="text-[11px] text-gray-500">Demo fitur lengkap</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-full bg-peach-50 text-peach-500 flex items-center justify-center shrink-0">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <div class="text-xs font-bold text-gray-900">Update Berkala</div>
+              <div class="text-[11px] text-gray-500">Selalu versi terbaru</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="border-t border-gray-100 py-8 bg-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold text-gray-900" data-brand-name>APPVORA</span>
+        <span>&copy; 2026. Semua hak dilindungi.</span>
+      </div>
+      <div class="flex items-center gap-5">
+        <a href="#beranda" class="hover:text-brand-600 transition-colors">Beranda</a>
+        <a href="#fitur" class="hover:text-brand-600 transition-colors">Fitur</a>
+        <a href="#video-demo" class="hover:text-brand-600 transition-colors">Video</a>
+        <a href="#cara-install" class="hover:text-brand-600 transition-colors">Download APK</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= MODAL: DOWNLOAD APK ================= -->
+  <div id="downloadModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-gray-100">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center">
+            <i data-lucide="download-cloud" class="w-5 h-5"></i>
+          </span>
+          <div>
+            <h3 class="font-display font-bold text-gray-900 text-base">Unduh File APK</h3>
+            <p class="text-xs text-gray-500" data-apk-filename>appvora-v2.4.0.apk</p>
+          </div>
+        </div>
+        <button type="button" data-close-modal="downloadModal" class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <p class="text-sm text-gray-600 leading-relaxed mb-4">
+        Klik tombol di bawah untuk mengunduh langsung paket instalasi Android. Setelah selesai, ketuk file dari notifikasi untuk langsung menginstall.
+      </p>
+
+      <div class="rounded-xl bg-brand-50 border border-brand-100 p-3.5 mb-5 text-xs">
+        <div class="text-brand-800 font-semibold mb-1">Link Unduhan Aktif:</div>
+        <div id="modalApkUrlText" class="font-mono text-[11px] text-brand-700 break-all">https://example.com/downloads/appvora-v2.4.0.apk</div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <a id="directApkAnchor" href="https://example.com/downloads/appvora-v2.4.0.apk" download="appvora-v2.4.0.apk" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition-colors">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Mulai Download</span>
+        </a>
+        <button type="button" id="modalOpenConfigBtn" class="px-4 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold transition-colors">
+          Ganti Link
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: FULLSCREEN VIDEO ================= -->
+  <div id="videoModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-brand-950 rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl border border-brand-800/70">
+      <div class="flex items-center justify-between mb-4">
+        <div class="text-white font-display font-bold text-base">Video Demo <span data-brand-name>AppVora</span></div>
+        <button type="button" data-close-modal="videoModal" class="p-1.5 rounded-lg text-emerald-200 hover:bg-white/10">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modalVideoStage" class="rounded-2xl overflow-hidden bg-black aspect-video flex items-center justify-center">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CONFIGURE APK & VIDEO LINK ================= -->
+  <div id="configModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-gray-100">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-display font-bold text-gray-900 text-lg">Atur Profil, Link APK &amp; Video</h3>
+          <p class="text-xs text-gray-500">Perubahan langsung diterapkan ke halaman ini secara real-time.</p>
+        </div>
+        <button type="button" data-close-modal="configModal" class="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="configForm" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="inputAppName" class="block text-xs font-semibold text-gray-700 mb-1">Nama Aplikasi</label>
+            <input id="inputAppName" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="Contoh: Kopi Nusantara" />
+          </div>
+          <div>
+            <label for="inputAppVersion" class="block text-xs font-semibold text-gray-700 mb-1">Versi &amp; Ukuran</label>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="inputAppVersion" type="text" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="v2.4.0" />
+              <input id="inputAppSize" type="text" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="28.4 MB" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="inputApkUrl" class="block text-xs font-semibold text-gray-700 mb-1">Link Download File APK (.apk / Drive / GitHub Release)</label>
+          <input id="inputApkUrl" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="https://example.com/app-release.apk" />
+        </div>
+
+        <div>
+          <label for="inputVideoUrl" class="block text-xs font-semibold text-gray-700 mb-1">Link Video Demo (YouTube URL atau Link File .mp4)</label>
+          <input id="inputVideoUrl" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="https://www.youtube.com/watch?v=... atau https://.../demo.mp4" />
+          <p class="text-[11px] text-gray-400 mt-1">Kosongkan jika ingin memakai player demo bawaan.</p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" data-close-modal="configModal" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= TOAST NOTIFICATION ================= -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-brand-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastText">Berhasil disalin!</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI UTAMA (Ubah nilai di bawah ini dengan data APK & Video asli)
+    // =========================================================================
+    const APP_CONFIG = {
+      appName: 'AppVora',
+      version: '2.4.0',
+      size: '28.4 MB',
+      apkFilename: 'appvora-v2.4.0.apk',
+      // Ganti dengan link direct download file .apk kamu (GitHub Releases / Hosting / Google Drive direct link)
+      apkUrl: 'https://example.com/downloads/appvora-v2.4.0.apk',
+      // Isi dengan link YouTube (https://youtu.be/... atau https://www.youtube.com/watch?v=...) atau file .mp4
+      // Jika dikosongkan (''), halaman menampilkan Interactive Demo Player bawaan.
+      videoUrl: '',
+    };
+
+    const DEMO_CHAPTERS = [
+      {
+        badge: 'Bagian 1 • Tampilan Utama',
+        time: '00:00 / 02:00',
+        progress: 18,
+        title: 'Jelajahi Antarmuka Modern',
+        desc: 'Dashboard bersih dengan akses cepat ke seluruh menu utama, statistik harian, dan notifikasi real-time.',
+      },
+      {
+        badge: 'Bagian 2 • Fitur Unggulan',
+        time: '00:45 / 02:00',
+        progress: 56,
+        title: 'Sinkronisasi Cloud & Mode Offline',
+        desc: 'Tetap produktif walau tanpa koneksi internet; data otomatis tersinkronisasi begitu perangkat kembali online.',
+      },
+      {
+        badge: 'Bagian 3 • Cara Install APK',
+        time: '01:30 / 02:00',
+        progress: 92,
+        title: 'Pasang Langsung dalam 30 Detik',
+        desc: 'Unduh paket APK resmi, izinkan pemasangan dari sumber tepercaya, dan aplikasi langsung siap dipakai.',
+      },
+    ];
+
+    let currentChapter = 0;
+    let isDemoPlaying = false;
+    let demoInterval = null;
+    let demoSeconds = 0;
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      toastText.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function parseYouTubeEmbed(url) {
+      if (!url) return null;
+      const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/);
+      return ytMatch ? `https://www.youtube.com/embed/${ytMatch[1]}?rel=0` : null;
+    }
+
+    function renderVideoTarget(containerEl, isModal) {
+      const url = (APP_CONFIG.videoUrl || '').trim();
+      const ytEmbed = parseYouTubeEmbed(url);
+      if (ytEmbed) {
+        containerEl.innerHTML = `<iframe src="${ytEmbed}" title="Video Demo Aplikasi" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        return true;
+      }
+      if (url) {
+        containerEl.innerHTML = `<video src="${url}" controls class="w-full h-full object-cover bg-black">Browser kamu tidak mendukung pemutar video HTML5.</video>`;
+        return true;
+      }
+      if (isModal) {
+        const ch = DEMO_CHAPTERS[currentChapter];
+        containerEl.innerHTML = `
+          <div class="w-full h-full flex flex-col items-center justify-center text-center p-8 bg-gradient-to-br from-[#072B20] via-[#041B14] to-[#020E0A] text-white">
+            <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold mb-4">${ch.badge}</span>
+            <h4 class="font-display font-bold text-2xl mb-2">${ch.title}</h4>
+            <p class="text-sm text-emerald-100/80 max-w-md mb-6">${ch.desc}</p>
+            <button type="button" id="modalSetVideoUrlBtn" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition-colors">
+              Masukkan Link YouTube / MP4 Asli
+            </button>
+          </div>
+        `;
+        const btn = document.getElementById('modalSetVideoUrlBtn');
+        if (btn) {
+          btn.addEventListener('click', () => {
+            closeModal('videoModal');
+            openConfigModal();
+          });
+        }
+      }
+      return false;
+    }
+
+    function applyConfigToDOM() {
+      document.querySelectorAll('[data-brand-name]').forEach((el) => {
+        el.textContent = el.tagName === 'SPAN' && el.closest('header')
+          ? APP_CONFIG.appName.toUpperCase()
+          : APP_CONFIG.appName;
+      });
+      document.querySelectorAll('[data-apk-badge]').forEach((el) => {
+        el.textContent = `VERIFIED ANDROID APK • V${APP_CONFIG.version}`;
+      });
+      document.querySelectorAll('[data-apk-version]').forEach((el) => {
+        el.textContent = `Versi ${APP_CONFIG.version}`;
+      });
+      document.querySelectorAll('[data-apk-size]').forEach((el) => {
+        el.textContent = APP_CONFIG.size;
+      });
+      const slug = APP_CONFIG.appName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'aplikasi';
+      APP_CONFIG.apkFilename = `${slug}-v${APP_CONFIG.version}.apk`;
+      document.querySelectorAll('[data-apk-filename]').forEach((el) => {
+        el.textContent = APP_CONFIG.apkFilename;
+      });
+
+      const directAnchor = document.getElementById('directApkAnchor');
+      const modalUrlText = document.getElementById('modalApkUrlText');
+      if (directAnchor) {
+        directAnchor.href = APP_CONFIG.apkUrl;
+        directAnchor.setAttribute('download', APP_CONFIG.apkFilename);
+      }
+      if (modalUrlText) {
+        modalUrlText.textContent = APP_CONFIG.apkUrl;
+      }
+
+      const customMount = document.getElementById('customVideoMount');
+      const demoPlayer = document.getElementById('demoVideoPlayer');
+      if (APP_CONFIG.videoUrl.trim()) {
+        renderVideoTarget(customMount, false);
+        customMount.classList.remove('hidden');
+        demoPlayer.classList.add('hidden');
+        stopDemoPlayback();
+      } else {
+        customMount.innerHTML = '';
+        customMount.classList.add('hidden');
+        demoPlayer.classList.remove('hidden');
+      }
+    }
+
+    function updateChapterUI(index) {
+      currentChapter = index;
+      const ch = DEMO_CHAPTERS[index];
+      document.getElementById('demoSceneBadge').textContent = ch.badge;
+      document.getElementById('demoTimerText').textContent = ch.time;
+      document.getElementById('demoSceneTitle').textContent = ch.title;
+      document.getElementById('demoSceneDesc').textContent = ch.desc;
+      document.getElementById('demoProgressFill').style.width = `${ch.progress}%`;
+
+      document.querySelectorAll('.chapter-btn').forEach((btn, idx) => {
+        if (idx === index) {
+          btn.classList.add('bg-white/10', 'border-emerald-400/30');
+          btn.classList.remove('bg-white/5', 'border-white/10');
+        } else {
+          btn.classList.remove('bg-white/10', 'border-emerald-400/30');
+          btn.classList.add('bg-white/5', 'border-white/10');
+        }
+      });
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s} / 02:00`;
+    }
+
+    function stopDemoPlayback() {
+      isDemoPlaying = false;
+      clearInterval(demoInterval);
+      demoInterval = null;
+      const btn = document.getElementById('toggleDemoPlayBtn');
+      if (btn) {
+        btn.innerHTML = '<i data-lucide="play" class="w-6 h-6 fill-white ml-0.5"></i>';
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    function toggleDemoPlayback() {
+      if (isDemoPlaying) {
+        stopDemoPlayback();
+        return;
+      }
+      isDemoPlaying = true;
+      const btn = document.getElementById('toggleDemoPlayBtn');
+      btn.innerHTML = '<i data-lucide="pause" class="w-6 h-6 fill-white"></i>';
+      if (window.lucide) lucide.createIcons();
+
+      clearInterval(demoInterval);
+      demoInterval = setInterval(() => {
+        demoSeconds = (demoSeconds + 1) % 121;
+        const pct = Math.min(100, Math.round((demoSeconds / 120) * 100));
+        document.getElementById('demoProgressFill').style.width = `${pct}%`;
+        document.getElementById('demoTimerText').textContent = formatTime(demoSeconds);
+        if (demoSeconds === 45) updateChapterUI(1);
+        else if (demoSeconds === 90) updateChapterUI(2);
+        else if (demoSeconds === 0) updateChapterUI(0);
+      }, 1000);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+      if (id === 'videoModal') {
+        document.getElementById('modalVideoStage').innerHTML = '';
+      }
+    }
+
+    function openConfigModal() {
+      document.getElementById('inputAppName').value = APP_CONFIG.appName;
+      document.getElementById('inputAppVersion').value = APP_CONFIG.version;
+      document.getElementById('inputAppSize').value = APP_CONFIG.size;
+      document.getElementById('inputApkUrl').value = APP_CONFIG.apkUrl;
+      document.getElementById('inputVideoUrl').value = APP_CONFIG.videoUrl;
+      openModal('configModal');
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Link APK berhasil disalin!');
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Link APK berhasil disalin!');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      applyConfigToDOM();
+      updateChapterUI(0);
+
+      // Mobile menu toggle
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+      mobileMenu.querySelectorAll('a').forEach((a) => {
+        a.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      });
+
+      // Nav active state on click
+      const navLinks = document.querySelectorAll('.nav-link');
+      navLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          navLinks.forEach((l) => l.classList.remove('active'));
+          link.classList.add('active');
+        });
+      });
+
+      // Download triggers
+      document.querySelectorAll('[data-trigger-download]').forEach((btn) => {
+        btn.addEventListener('click', () => openModal('downloadModal'));
+      });
+
+      // Video modal triggers
+      const openVideoModal = () => {
+        renderVideoTarget(document.getElementById('modalVideoStage'), true);
+        openModal('videoModal');
+      };
+      document.getElementById('heroWatchVideoBtn').addEventListener('click', openVideoModal);
+      document.getElementById('openFullscreenVideoBtn').addEventListener('click', openVideoModal);
+
+      // Inline demo player controls
+      document.getElementById('toggleDemoPlayBtn').addEventListener('click', toggleDemoPlayback);
+      document.querySelectorAll('.chapter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-chapter'));
+          demoSeconds = idx === 0 ? 0 : idx === 1 ? 45 : 90;
+          updateChapterUI(idx);
+        });
+      });
+      document.getElementById('demoProgressTrack').addEventListener('click', (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        demoSeconds = Math.round(ratio * 120);
+        document.getElementById('demoProgressFill').style.width = `${Math.round(ratio * 100)}%`;
+        document.getElementById('demoTimerText').textContent = formatTime(demoSeconds);
+      });
+
+      // Copy APK link
+      document.getElementById('copyApkLinkBtn').addEventListener('click', () => {
+        copyText(APP_CONFIG.apkUrl);
+      });
+
+      // Config modal triggers
+      document.getElementById('openConfigBtn').addEventListener('click', openConfigModal);
+      document.getElementById('mobileConfigBtn').addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        openConfigModal();
+      });
+      document.getElementById('modalOpenConfigBtn').addEventListener('click', () => {
+        closeModal('downloadModal');
+        openConfigModal();
+      });
+
+      // Save config form
+      document.getElementById('configForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        APP_CONFIG.appName = document.getElementById('inputAppName').value.trim() || 'AppVora';
+        APP_CONFIG.version = document.getElementById('inputAppVersion').value.trim() || '2.4.0';
+        APP_CONFIG.size = document.getElementById('inputAppSize').value.trim() || '28.4 MB';
+        APP_CONFIG.apkUrl = document.getElementById('inputApkUrl').value.trim() || 'https://example.com/downloads/appvora-v2.4.0.apk';
+        APP_CONFIG.videoUrl = document.getElementById('inputVideoUrl').value.trim();
+        applyConfigToDOM();
+        closeModal('configModal');
+        showToast('Profil, link APK & video diperbarui!');
+      });
+
+      // Close modals via close buttons or backdrop click
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+      });
+      ['downloadModal', 'videoModal', 'configModal'].forEach((id) => {
+        const modal = document.getElementById(id);
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal(id);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:poli_humas/config/api_config.dart';
 import 'package:poli_humas/providers/app_data_provider.dart';
+import 'package:poli_humas/services/api_service.dart';
 import 'package:poli_humas/services/app_navigation_service.dart';
 import 'package:poli_humas/services/app_settings_service.dart';
 import 'package:poli_humas/services/auth_service.dart';
 import 'package:poli_humas/services/fcm_service.dart';
+import 'package:poli_humas/services/legal_consent_service.dart';
 import 'package:poli_humas/services/live_location_sync_service.dart';
 import 'package:poli_humas/services/realtime_sync_service.dart';
 import 'package:poli_humas/screens/activities/activities_list_screen.dart';
@@ -16,6 +18,7 @@ import 'package:poli_humas/screens/activities/activity_history_screen.dart';
 import 'package:poli_humas/screens/content/content_plan_detail_screen.dart';
 import 'package:poli_humas/screens/content/content_plan_screen.dart';
 import 'package:poli_humas/screens/home_screen.dart';
+import 'package:poli_humas/screens/live_location_screen.dart';
 import 'package:poli_humas/screens/notifications_screen.dart';
 import 'package:poli_humas/screens/profile_screen.dart';
 import 'package:poli_humas/theme/app_colors.dart';
@@ -86,6 +89,10 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         AuthService.instance.isLoggedInWithApi) {
       unawaited(appData.refreshAll(simulateNetwork: false));
     }
+    if (ApiConfig.enabled && AuthService.instance.isLoggedInWithApi) {
+      unawaited(AuthService.instance.touchSession());
+      unawaited(FcmService.instance.syncTokenWithBackend());
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _initLocationConsent();
       FcmService.instance.consumePendingNavigation();
@@ -111,8 +118,10 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     if (!mounted) return;
     if (!ApiConfig.enabled || !AuthService.instance.isLoggedInWithApi) return;
     if (!AppSettingsService.instance.locationEnabled) return;
-    final agreed = await LiveLocationSyncService.instance.ensureConsent(context);
-    if (agreed && AppSettingsService.instance.locationEnabled) {
+    final hasPolicyConsent =
+        await LegalConsentService.instance.hasAcceptedCurrentPolicy();
+    if (!hasPolicyConsent) return;
+    if (await LegalConsentService.instance.hasAndroidLocationPermission()) {
       await LiveLocationSyncService.instance.start();
     }
   }
@@ -142,6 +151,14 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       } else if (cpMatch != null) {
         entityType = 'content_plan';
         entityId = cpMatch.group(1)!;
+      } else if (link.startsWith('/schedules') || link.startsWith('/jadwal')) {
+        entityType = 'schedule';
+      } else if (link.startsWith('/team-locations') || link.startsWith('/live-location')) {
+        entityType = 'location';
+      } else if (link.startsWith('/activities') || link.startsWith('/kegiatan')) {
+        entityType = 'activity_list';
+      } else if (link.startsWith('/content-plans') || link.startsWith('/konten')) {
+        entityType = 'content_plan_list';
       }
     }
 
@@ -152,6 +169,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         if (!mounted) return;
         activity = appData.activityById(entityId);
       }
+      activity ??= await ApiService.instance.fetchActivityById(entityId);
       if (activity != null && mounted) {
         final isDone = activity.isHistory ||
             activity.status == 'Selesai' ||
@@ -171,10 +189,23 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         if (!mounted) return;
         plan = appData.contentPlanById(entityId);
       }
+      plan ??= await ApiService.instance.fetchContentPlanById(entityId);
       if (plan != null && mounted) {
         pushSmooth(context, ContentPlanDetailScreen(item: plan));
         return;
       }
+    } else if (entityType == 'activity_list') {
+      switchTab(1);
+      return;
+    } else if (entityType == 'content_plan_list') {
+      switchTab(2);
+      return;
+    } else if (entityType == 'schedule') {
+      switchTab(0);
+      return;
+    } else if (entityType == 'location') {
+      pushSmooth(context, const LiveLocationScreen());
+      return;
     }
 
     if (mounted) {

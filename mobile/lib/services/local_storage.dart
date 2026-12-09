@@ -12,15 +12,17 @@ class LocalStorage {
   static bool _initialized = false;
 
   static Future<void> init() async {
-    if (_initialized) return;
+    if (_initialized && (_prefs != null || _useWebStorage)) return;
 
     try {
       _prefs = await SharedPreferences.getInstance();
+      _initialized = true;
     } catch (_) {
-      if (kIsWeb) _useWebStorage = true;
+      if (kIsWeb) {
+        _useWebStorage = true;
+        _initialized = true;
+      }
     }
-
-    _initialized = true;
   }
 
   static Future<String?> getString(String key) async {

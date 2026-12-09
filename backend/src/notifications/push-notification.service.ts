@@ -1,4 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { existsSync, readFileSync } from 'node:fs';
+import { isAbsolute, join } from 'node:path';
 import { cert, getApps, initializeApp, type ServiceAccount } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
 import { PrismaService } from '../prisma/prisma.service';
@@ -67,6 +69,28 @@ export class PushNotificationService {
         this.firebaseReady = true;
         this.logger.log('Firebase Admin initialized from FIREBASE_SERVICE_ACCOUNT_JSON.');
         return true;
+      }
+
+      const configuredPath = process.env['FIREBASE_SERVICE_ACCOUNT_PATH']?.trim();
+      const candidatePaths = [
+        configuredPath
+          ? (isAbsolute(configuredPath)
+              ? configuredPath
+              : join(process.cwd(), configuredPath))
+          : null,
+        join(process.cwd(), 'firebase-service-account.json'),
+      ].filter((p): p is string => Boolean(p));
+
+      for (const filePath of candidatePaths) {
+        if (existsSync(filePath)) {
+          const parsed = JSON.parse(readFileSync(filePath, 'utf8')) as ServiceAccount;
+          initializeApp({
+            credential: cert(parsed),
+          });
+          this.firebaseReady = true;
+          this.logger.log(`Firebase Admin initialized from file: ${filePath}`);
+          return true;
+        }
       }
 
       const projectId = process.env['FIREBASE_PROJECT_ID']?.trim();
@@ -264,6 +288,18 @@ export class PushNotificationService {
     if (activity) return { type: 'activity', id: activity[1] };
     const content = clean.match(/^\/(?:content-plans|content-plan|konten)\/(\d+)/);
     if (content) return { type: 'content_plan', id: content[1] };
+    if (clean.startsWith('/schedules') || clean.startsWith('/jadwal')) {
+      return { type: 'schedule', id: '' };
+    }
+    if (clean.startsWith('/team-locations') || clean.startsWith('/live-location')) {
+      return { type: 'location', id: '' };
+    }
+    if (clean.startsWith('/activities') || clean.startsWith('/kegiatan')) {
+      return { type: 'activity_list', id: '' };
+    }
+    if (clean.startsWith('/content-plans') || clean.startsWith('/konten')) {
+      return { type: 'content_plan_list', id: '' };
+    }
     return { type: '', id: '' };
   }
 

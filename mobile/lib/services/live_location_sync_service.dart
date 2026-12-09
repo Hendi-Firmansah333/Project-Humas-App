@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:poli_humas/config/api_config.dart';
 import 'package:poli_humas/services/api_client.dart';
 import 'package:poli_humas/services/api_service.dart';
 import 'package:poli_humas/services/app_settings_service.dart';
+import 'package:poli_humas/services/legal_consent_service.dart';
 import 'package:poli_humas/services/location_service.dart';
 import 'package:poli_humas/services/local_storage.dart';
 import 'package:poli_humas/theme/app_colors.dart';
@@ -47,15 +49,7 @@ class LiveLocationSyncService {
 
   /// Memeriksa status persetujuan pelacakan lokasi (UU PDP) untuk versi ketentuan aktif.
   Future<bool> hasConsent() async {
-    final consent = await LocalStorage.getBool(_consentKey);
-    if (consent != true) return false;
-    final savedVersion = await LocalStorage.getString(_consentVersionKey);
-    // Migrasi otomatis pengguna lama yang sudah menyetujui sebelumnya
-    if (savedVersion == null || savedVersion.isEmpty) {
-      await LocalStorage.setString(_consentVersionKey, currentConsentVersion);
-      return true;
-    }
-    return savedVersion == currentConsentVersion;
+    return LegalConsentService.instance.hasAcceptedCurrentPolicy();
   }
 
   /// Menyimpan status persetujuan pengguna beserta versi ketentuan UU PDP.
@@ -63,16 +57,24 @@ class LiveLocationSyncService {
     await LocalStorage.setBool(_consentKey, consent);
     if (consent) {
       await LocalStorage.setString(_consentVersionKey, currentConsentVersion);
+      await LegalConsentService.instance.acceptCurrentPolicy();
     } else {
       await LocalStorage.setString(_consentVersionKey, '');
       await stop(markOffline: true);
     }
   }
 
-  /// Menampilkan dialog persetujuan (Consent) resmi UU PDP hanya 1x pada login pertama
-  /// atau ketika versi ketentuan [currentConsentVersion] diperbarui.
+  /// Menampilkan dialog persetujuan UU PDP hanya jika belum pernah disetujui.
+  /// Jika kebijakan sudah disetujui, hanya memeriksa/meminta izin lokasi Android (status terpisah).
   Future<bool> ensureConsent(BuildContext context, {bool forcePromptIfDenied = false}) async {
-    if (await hasConsent()) return true;
+    if (await hasConsent()) {
+      if (forcePromptIfDenied) {
+        final perm = await LegalConsentService.instance.requestLocationPermission();
+        return perm == LocationPermission.whileInUse ||
+            perm == LocationPermission.always;
+      }
+      return true;
+    }
 
     final existing = await LocalStorage.getBool(_consentKey);
     final savedVersion = await LocalStorage.getString(_consentVersionKey);
@@ -177,6 +179,11 @@ class LiveLocationSyncService {
     final consent = await hasConsent();
     if (!consent) {
       // Pelacakan tidak aktif jika pengguna belum memberikan persetujuan (UU PDP)
+      return;
+    }
+
+    // Cek izin lokasi Android tanpa mengulang dialog persetujuan undang-undang
+    if (!await LegalConsentService.instance.hasAndroidLocationPermission()) {
       return;
     }
 

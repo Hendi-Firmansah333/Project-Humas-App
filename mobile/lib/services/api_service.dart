@@ -342,6 +342,26 @@ class ApiService {
     });
   }
 
+  Future<ActivityItem?> fetchActivityById(String id) async {
+    try {
+      final data = await ApiClient.instance.get('/activities/$id', query: {'mobile': '1'});
+      if (data.isEmpty) return null;
+      return _activityFromApi(data);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<ContentPlanItem?> fetchContentPlanById(String id) async {
+    try {
+      final data = await ApiClient.instance.get('/content-plans/$id', query: {'mobile': '1'});
+      if (data.isEmpty) return null;
+      return ContentPlanItem.fromJson(data);
+    } catch (_) {
+      return null;
+    }
+  }
+
   ActivityItem _activityFromApi(Map<String, dynamic> json) {
     final timeline = (json['timeline'] as List<dynamic>? ?? [])
         .map((e) => TimelineItem.fromJson(e as Map<String, dynamic>))

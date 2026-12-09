@@ -38,8 +38,10 @@ class ApiClient {
   String? _token;
   Future<void> Function()? onUnauthorized;
   bool _isHandlingUnauthorized = false;
+  Future<bool>? _refreshInFlight;
 
   Future<void> init() async {
+    await LocalStorage.init();
     _token = await LocalStorage.getString(_tokenKey);
     _dio = Dio(
       BaseOptions(
@@ -81,7 +83,28 @@ class ApiClient {
             final path = e.requestOptions.path;
             final isAuthEndpoint =
                 path.contains('/auth/login') || path.contains('/auth/logout');
+            final isRefreshEndpoint = path.contains('/auth/refresh');
+            final alreadyRetried = e.requestOptions.extra['_retried401'] == true;
+
             if (!isAuthEndpoint) {
+              // Coba perpanjang token terlebih dahulu sebelum menganggap sesi hangus
+              if (!isRefreshEndpoint && !alreadyRetried && hasToken) {
+                final refreshed = await _tryRefreshToken();
+                if (refreshed && _token != null && _token!.isNotEmpty) {
+                  try {
+                    final retryOptions = e.requestOptions;
+                    retryOptions.extra['_retried401'] = true;
+                    retryOptions.headers['Authorization'] = 'Bearer $_token';
+                    final retryResponse = await dio.fetch<dynamic>(retryOptions);
+                    return handler.resolve(retryResponse);
+                  } on DioException catch (retryErr) {
+                    if (retryErr.response?.statusCode != 401) {
+                      return handler.reject(retryErr);
+                    }
+                  } catch (_) {}
+                }
+              }
+
               final hadToken = hasToken;
               await clearToken();
               if (hadToken && !_isHandlingUnauthorized && onUnauthorized != null) {
@@ -138,6 +161,43 @@ class ApiClient {
         },
       ),
     );
+  }
+
+  Future<bool> _tryRefreshToken() {
+    if (_refreshInFlight != null) return _refreshInFlight!;
+    final future = _doRefreshToken().whenComplete(() {
+      _refreshInFlight = null;
+    });
+    _refreshInFlight = future;
+    return future;
+  }
+
+  Future<bool> _doRefreshToken() async {
+    if (_dio == null || !hasToken) return false;
+    try {
+      final refreshDio = Dio(
+        BaseOptions(
+          baseUrl: _dio!.options.baseUrl,
+          connectTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 10),
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $_token',
+          },
+        ),
+      );
+      final res = await refreshDio.post<dynamic>('/auth/refresh');
+      final unwrapped = _unwrap(res.data);
+      final newToken = (unwrapped['token'] ?? unwrapped['accessToken']) as String?;
+      if (newToken != null && newToken.isNotEmpty) {
+        await setToken(newToken);
+        return true;
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
   }
 
   Dio get dio {

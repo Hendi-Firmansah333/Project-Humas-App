@@ -6,6 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:poli_humas/config/api_config.dart';
 import 'package:poli_humas/models/notification_item.dart';
 import 'package:poli_humas/providers/app_data_provider.dart';
@@ -26,6 +27,13 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   } catch (e) {
     debugPrint('FCM background init skipped: $e');
   }
+
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getString('settings_notifications') == 'false') {
+      return;
+    }
+  } catch (_) {}
 
   // Jika pesan FCM hanya membawa data (tanpa blok notification), tampilkan notifikasi lokal secara manual.
   // Jika blok notification ada, Android OS otomatis menampilkannya di channel prima_notifications.
@@ -108,7 +116,7 @@ class FcmService {
     try {
       FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
       await _initLocalNotifications();
-      await _requestPermissions();
+      await requestPermissions();
 
       await FirebaseMessaging.instance
           .setForegroundNotificationPresentationOptions(
@@ -195,13 +203,22 @@ class FcmService {
     await androidPlugin?.requestNotificationsPermission();
   }
 
-  Future<void> _requestPermissions() async {
-    await FirebaseMessaging.instance.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-      provisional: false,
-    );
+  Future<void> requestPermissions() async {
+    if (kIsWeb || !_firebaseReady) return;
+    try {
+      await FirebaseMessaging.instance.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+        provisional: false,
+      );
+      final androidPlugin = _localNotifications
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>();
+      await androidPlugin?.requestNotificationsPermission();
+    } catch (e) {
+      debugPrint('Notification permission request error: $e');
+    }
   }
 
   Future<void> syncTokenWithBackend() async {

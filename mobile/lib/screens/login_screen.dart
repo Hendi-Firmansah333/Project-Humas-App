@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:poli_humas/config/api_config.dart';
 import 'package:poli_humas/providers/app_data_provider.dart';
+import 'package:poli_humas/screens/legal_consent_screen.dart';
 import 'package:poli_humas/screens/main_shell.dart';
 import 'package:poli_humas/services/auth_service.dart';
+import 'package:poli_humas/services/legal_consent_service.dart';
 import 'package:poli_humas/theme/app_colors.dart';
 import 'package:poli_humas/utils/translation_helper.dart';
 import 'package:poli_humas/widgets/logo_painter.dart';
@@ -132,9 +134,18 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
       );
       await AuthService.instance.setLoggedIn(true);
 
+      final hasPolicyConsent =
+          await LegalConsentService.instance.hasAcceptedCurrentPolicy();
+      final isPolicyUpdate =
+          await LegalConsentService.instance.isPolicyUpdateRequired();
+
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const MainShell()),
+        MaterialPageRoute(
+          builder: (_) => hasPolicyConsent
+              ? const MainShell()
+              : LegalConsentScreen(isPolicyUpdate: isPolicyUpdate),
+        ),
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);
