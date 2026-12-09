@@ -1440,17 +1440,6 @@
           width: auto;
         }
       }
-      @media (prefers-reduced-motion: reduce) {
-        * {
-          animation: none !important;
-          transition: none !important;
-        }
-        .rv {
-          opacity: 1;
-          transform: none;
-        }
-      }
-
       nav {
         background: rgba(255, 255, 255, 0.8) !important;
         color: var(--navy) !important;
@@ -3521,5 +3510,257 @@ nav .menu a:hover {
 @media (max-width: 700px) {
   .hero {
     background-position: 35% center !important;
+  }
+}
+
+/* ==========================================================================
+   PENYEMPURNAAN — animasi lebih halus & tata letak lebih responsif
+   ========================================================================== */
+
+/* ---------- Dasar ---------- */
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+a,
+button,
+[role="button"],
+[tabindex] {
+  touch-action: manipulation;
+}
+img,
+svg,
+video,
+iframe {
+  max-width: 100%;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+
+/* ---------- Navigasi ---------- */
+nav {
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.burger {
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+.burger:active {
+  transform: scale(0.94);
+}
+nav.open .mob {
+  animation: mobIn 0.28s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  max-height: calc(100vh - 90px);
+  max-height: calc(100dvh - 90px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+@keyframes mobIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+body.menu-open {
+  overflow: hidden;
+}
+
+/* ---------- Hero masuk halus ---------- */
+.hero h1 {
+  animation: heroRise 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) 0.05s both;
+}
+.hero p {
+  animation: heroRise 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) 0.12s both;
+}
+.hero .ctas {
+  animation: heroRise 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) 0.18s both;
+}
+.hero .phones {
+  animation: heroRise 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) 0.24s both;
+}
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Reveal saat digulir ---------- */
+.rv {
+  transition:
+    opacity 0.75s cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: opacity, transform;
+}
+.rv.in {
+  will-change: auto;
+}
+
+/* ---------- Tab fitur & panel alur kerja ---------- */
+.bento.on {
+  animation: bentoIn 0.36s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes bentoIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.panel.swap {
+  animation: panelSwap 0.32s ease;
+}
+@keyframes panelSwap {
+  from {
+    opacity: 0.45;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- FAQ ---------- */
+.q .a {
+  transition: grid-template-rows 0.34s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* ---------- Mockup ponsel ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .phones .ph {
+    transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .phones .ph:hover {
+    transform: translateY(-8px);
+  }
+}
+
+/* ---------- Penyesuaian tablet: 3 ponsel tetap muat tanpa terpotong ---------- */
+@media (max-width: 900px) and (min-width: 701px) {
+  .ph.sm {
+    width: 186px !important;
+  }
+  .ph.mid {
+    width: 238px !important;
+  }
+}
+
+/* ---------- Penyesuaian mobile ---------- */
+@media (max-width: 700px) {
+  .wrap {
+    padding-inline: 20px;
+  }
+  .head {
+    margin-bottom: 34px;
+  }
+  .ctas {
+    gap: 10px;
+  }
+  .phones {
+    margin-top: 40px !important;
+  }
+  .ph.mid {
+    width: min(320px, calc(100vw - 48px)) !important;
+  }
+  .ph.c {
+    width: min(320px, calc(100vw - 44px)) !important;
+  }
+  /* Section Sorotan: biarkan tinggi mengikuti isi agar tidak terpotong */
+  .orbit {
+    height: auto !important;
+    align-items: center;
+    padding-bottom: 8px;
+  }
+  .orbit .ph.c {
+    align-self: center !important;
+    margin: 0 auto 10px !important;
+  }
+  .stats .wrap {
+    transform: translateY(-30px) !important;
+  }
+  .panel {
+    gap: 18px;
+  }
+  .panel .big {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+  }
+  .panel .big svg {
+    width: 30px;
+    height: 30px;
+  }
+  .panel h3 {
+    font-size: 19px;
+  }
+  .dl h3 {
+    font-size: 24px;
+  }
+  .qr {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .qr svg {
+    width: 96px;
+    height: 96px;
+  }
+}
+@media (max-width: 420px) {
+  .wrap {
+    padding-inline: 16px;
+  }
+  .hero h1 {
+    font-size: clamp(28px, 8.8vw, 38px);
+  }
+  .lead {
+    font-size: 15.5px;
+  }
+  .spec {
+    grid-template-columns: 1fr;
+  }
+  .pn {
+    flex-direction: column;
+  }
+  .pn .btn {
+    width: 100%;
+  }
+}
+
+/* ---------- Aman untuk area notch / gesture bar ---------- */
+@supports (padding: max(0px)) {
+  .mob {
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+  .toast {
+    bottom: calc(28px + env(safe-area-inset-bottom));
   }
 }

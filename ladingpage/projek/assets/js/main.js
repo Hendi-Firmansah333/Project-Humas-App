@@ -21,10 +21,124 @@
       $("#ss").textContent = CONFIG.apkSize;
       $("#sa").textContent = CONFIG.minAndroid;
       $("#sd").textContent = CONFIG.releaseDate;
-      $("#burger").onclick = () => $("#nav").classList.toggle("open");
+      // Menu mobile: animasi, status aksesibilitas, Esc, klik luar, dan kunci gulir
+      const navEl = $("#nav"),
+        burger = $("#burger");
+      const setMenu = (open) => {
+        navEl.classList.toggle("open", open);
+        burger.setAttribute("aria-expanded", String(open));
+        burger.setAttribute("aria-label", open ? "Tutup menu" : "Buka menu");
+        document.body.classList.toggle("menu-open", open);
+      };
+      burger.setAttribute("aria-expanded", "false");
+      burger.onclick = () => setMenu(!navEl.classList.contains("open"));
       $$(".mob a").forEach((a) =>
-        a.addEventListener("click", () => $("#nav").classList.remove("open")),
+        a.addEventListener("click", () => setMenu(false)),
       );
+      addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && navEl.classList.contains("open")) setMenu(false);
+      });
+      addEventListener(
+        "resize",
+        () => {
+          if (innerWidth > 1060 && navEl.classList.contains("open"))
+            setMenu(false);
+        },
+        { passive: true },
+      );
+      document.addEventListener("click", (e) => {
+        if (navEl.classList.contains("open") && !navEl.contains(e.target))
+          setMenu(false);
+      });
+      // Gulir beranimasi untuk semua tautan jangkar (navbar, footer, CTA).
+      // Arah otomatis: ke atas untuk #beranda, ke bawah untuk section lain.
+      (() => {
+        if (!("requestAnimationFrame" in window)) return;
+        const getOffset = () => {
+          const v = parseFloat(
+            getComputedStyle(document.documentElement).scrollPaddingTop,
+          );
+          if (Number.isFinite(v)) return v;
+          const bar = document.querySelector("nav");
+          return (bar ? bar.getBoundingClientRect().height : 0) + 20;
+        };
+        const easeInOut = (t) =>
+          t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        let animId = 0,
+          raf = 0;
+        const cancel = () => {
+          if (raf) cancelAnimationFrame(raf);
+          raf = 0;
+        };
+        const animateTo = (targetY) => {
+          cancel();
+          const id = ++animId;
+          const startY = window.scrollY || window.pageYOffset || 0;
+          const maxY = Math.max(
+            0,
+            Math.max(
+              document.documentElement.scrollHeight,
+              document.body.scrollHeight,
+            ) - window.innerHeight,
+          );
+          const endY = Math.min(Math.max(0, targetY), maxY);
+          const delta = endY - startY;
+          if (Math.abs(delta) < 2) {
+            window.scrollTo(0, endY);
+            return;
+          }
+          const duration = Math.min(
+            1200,
+            Math.max(420, Math.abs(delta) * 0.55),
+          );
+          const t0 = performance.now();
+          const step = (now) => {
+            if (id !== animId) return;
+            const p = Math.min(1, (now - t0) / duration);
+            window.scrollTo(0, startY + delta * easeInOut(p));
+            if (p < 1) {
+              raf = requestAnimationFrame(step);
+            } else {
+              raf = 0;
+            }
+          };
+          raf = requestAnimationFrame(step);
+        };
+        // Biarkan pengguna mengambil alih: gulir manual menghentikan animasi.
+        ["wheel", "touchstart", "keydown"].forEach((ev) =>
+          addEventListener(
+            ev,
+            () => {
+              if (raf) {
+                animId++;
+                cancel();
+              }
+            },
+            { passive: true },
+          ),
+        );
+        $$('a[href^="#"]').forEach((a) => {
+          a.addEventListener("click", (e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
+              return;
+            const href = a.getAttribute("href");
+            if (!href || href === "#") return;
+            const target = document.getElementById(href.slice(1));
+            if (!target) return;
+            e.preventDefault();
+            try {
+              history.pushState(null, "", href);
+            } catch (err) {
+              /* file:// atau mode terbatas: abaikan pembaruan hash */
+            }
+            animateTo(
+              target.getBoundingClientRect().top +
+                (window.scrollY || window.pageYOffset || 0) -
+                getOffset(),
+            );
+          });
+        });
+      })();
       // download
       const dl = $("#dlbtn");
       if (CONFIG.apkDownloadUrl) {
@@ -199,25 +313,25 @@
           "bell",
           "Push Notification langsung ke HP",
           "Anggota menerima Push Notification FCM di HP, meski aplikasi tertutup. Satu ketukan langsung membuka Detail Tugas.",
-          "Mobile â€¢ Anggota Tim",
+          "Mobile • Anggota Tim",
         ],
         [
           "pin",
           "Check-In GPS + Swafoto di lokasi",
           "Anggota datang ke lokasi. Sistem memeriksa radius dan mendeteksi lokasi tiruan sebelum swafoto check-in diterima.",
-          "Mobile â€¢ Geofencing + anti-Fake GPS",
+          "Mobile • Geofencing + anti-Fake GPS",
         ],
         [
           "up",
           "Unggah Dokumentasi / Hasil Konten",
           "Anggota mengunggah dokumentasi, tautan draf, dan bukti publikasi langsung ke server.",
-          "Mobile â€¢ Arsip server VPS",
+          "Mobile • Arsip server VPS",
         ],
         [
           "check",
           "Verifikasi &amp; Laporan",
           "Kepala atau Admin Humas memverifikasi hasil kegiatan, lalu mencetak laporan dalam format PDF atau Excel.",
-          "Web Admin â€¢ Kepala &amp; Admin Humas",
+          "Web Admin • Kepala &amp; Admin Humas",
         ],
       ];
       const sw = $("#steps");
@@ -229,16 +343,22 @@
       );
       let cur = 0;
       function step(i) {
-        cur = (i + 5) % 5;
+        cur = (i + S.length) % S.length;
         $$(".st").forEach((e, j) => {
           e.classList.toggle("on", j === cur);
           e.classList.toggle("done", j < cur);
         });
-        $("#prog").style.width = (80 * cur) / 4 + "%";
+        $("#prog").style.width =
+          (80 * cur) / Math.max(1, S.length - 1) + "%";
         $("#pi").innerHTML = `<use href="#${S[cur][0]}"/>`;
         $("#pt").innerHTML = `${cur + 1}. ${S[cur][1]}`;
         $("#pd").innerHTML = S[cur][2];
         $("#pw").innerHTML = S[cur][3];
+        // Mainkan ulang animasi panel agar pergantian langkah terasa halus
+        const panel = $("#panel");
+        panel.classList.remove("swap");
+        void panel.offsetWidth;
+        panel.classList.add("swap");
       }
       $$(".st").forEach((e) => {
         e.onclick = () => step(+e.dataset.i);
@@ -293,32 +413,53 @@
             }
           }),
       );
-      // reveal
-      const io = new IntersectionObserver(
-        (es) =>
-          es.forEach((e) => {
-            if (e.isIntersecting) {
-              e.target.classList.add("in");
-              io.unobserve(e.target);
-            }
-          }),
-        { threshold: 0.12 },
-      );
-      $$(".rv").forEach((e) => io.observe(e));
-      // Navbar transparan: teks terang saat berada di atas section gelap
+      // reveal — muncul berurutan (stagger) agar tidak serentak
+      const rvEls = $$(".rv");
+      const rvIndex = new Map();
+      rvEls.forEach((e) => {
+        const parent = e.parentElement;
+        const i = rvIndex.get(parent) || 0;
+        if (i > 0)
+          e.style.transitionDelay = Math.min(i * 70, 280) + "ms";
+        rvIndex.set(parent, i + 1);
+      });
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver(
+          (es) =>
+            es.forEach((e) => {
+              if (e.isIntersecting) {
+                e.target.classList.add("in");
+                io.unobserve(e.target);
+              }
+            }),
+          { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+        );
+        rvEls.forEach((e) => io.observe(e));
+      } else {
+        rvEls.forEach((e) => e.classList.add("in"));
+      }
+      // Navbar transparan: teks terang saat berada di atas section gelap.
+      // Dibatasi satu pembaruan per frame agar gulir tetap mulus.
       (() => {
-        const navEl = document.querySelector("nav");
-        if (!navEl) return;
+        const navBar = document.querySelector("nav");
+        if (!navBar) return;
         const darks = [...document.querySelectorAll(".dark, footer")];
+        let ticking = false;
         const update = () => {
+          ticking = false;
           const y = 84;
           const on = darks.some((el) => {
             const r = el.getBoundingClientRect();
             return r.top <= y && r.bottom > y;
           });
-          navEl.classList.toggle("on-dark", on);
+          navBar.classList.toggle("on-dark", on);
         };
-        addEventListener("scroll", update, { passive: true });
-        addEventListener("resize", update);
+        const request = () => {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(update);
+        };
+        addEventListener("scroll", request, { passive: true });
+        addEventListener("resize", request, { passive: true });
         update();
       })();
