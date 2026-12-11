@@ -7,7 +7,6 @@ import {
   Bell,
   Menu,
   User as UserIcon,
-  Settings,
   LogOut,
   ChevronRight,
   CheckCircle2,
@@ -760,16 +759,6 @@ export default function Navbar({ title = 'TIM HUMAS POLINELA', onOpenMobileMenu 
               >
                 <UserIcon className="w-4 h-4 text-slate-400" />
                 <span>Lihat Profil</span>
-              </button>
-              <button
-                onClick={() => {
-                  setShowProfileMenu(false);
-                  router.push('/profil');
-                }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
-              >
-                <Settings className="w-4 h-4 text-slate-400" />
-                <span>Pengaturan Akun</span>
               </button>
               <div className="border-t border-slate-100 my-1" />
               <button
