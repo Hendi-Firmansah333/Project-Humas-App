@@ -51,9 +51,9 @@ Sistem PRIMA menggunakan arsitektur **3-tier cloud** yang di-deploy di atas satu
 | Provider | Abyte Cloud |
 | OS | Ubuntu |
 | Domain | `web-yuda-154384.abyte.my.id` |
-| CPU | 2 vCPU |
-| RAM | 4 GB |
-| Storage | 80 GB SSD |
+| CPU | 0.5 vCPU |
+| RAM | 1 GB |
+| Storage | 10 GB SSD |
 
 ### Containerization (Docker)
 
