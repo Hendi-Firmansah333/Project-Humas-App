@@ -9,8 +9,6 @@ import CustomModal from '@/components/common/CustomModal';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [splashVisible, setSplashVisible] = useState(true);
-  const [splashRendered, setSplashRendered] = useState(true);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(false);
@@ -30,19 +28,6 @@ export default function LoginPage() {
     title: '',
     message: '',
   });
-
-  // Splash screen lifecycle: display gracefully when entering login page
-  useEffect(() => {
-    const timerFade = setTimeout(() => {
-      setSplashVisible(false);
-      const timerUnmount = setTimeout(() => {
-        setSplashRendered(false);
-      }, 650);
-      return () => clearTimeout(timerUnmount);
-    }, 1400);
-
-    return () => clearTimeout(timerFade);
-  }, []);
 
   useEffect(() => {
     // If already logged in with valid web admin credentials, redirect to dashboard
@@ -195,31 +180,6 @@ export default function LoginPage() {
         background: 'linear-gradient(0deg, #002B70, #002B70), #FFFFFF',
       }}
     >
-      {/* ═══════════════════════════════════════════════════════════════ */}
-      {/* ── SPLASH SCREEN (PRIMA LOGO + SLEEK TRANSITION) ──────────── */}
-      {/* ═══════════════════════════════════════════════════════════════ */}
-      {splashRendered && (
-        <div
-          className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#F8FAFC] transition-opacity duration-500 ease-in-out select-none ${
-            splashVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
-          }`}
-        >
-          <div className="flex flex-col items-center justify-center gap-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/logo-prima.png"
-              alt="Logo PRIMA"
-              className="w-24 h-24 sm:w-28 sm:h-28 object-contain drop-shadow-sm animate-pulse"
-            />
-            <div className="flex items-center gap-2.5 mt-2">
-              <div className="w-5 h-5 border-2 border-[#003D58] border-t-transparent rounded-full animate-spin" />
-              <span className="text-xs font-semibold text-slate-500 tracking-wider uppercase">
-                Memuat...
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
       {/* ═══════════════════════════════════════════════════════════════ */}
       {/* ── BACKGROUND LAYER: Figma Organic Flow & Ribbons Layer ─────── */}
       {/* ═══════════════════════════════════════════════════════════════ */}
