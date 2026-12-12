@@ -62,3 +62,6 @@ mobile/macos/Flutter/ephemeral/
 
 # Generated code proof screenshots (local report exports)
 bukti-kode/
+
+# Backup database lokal
+backups/
