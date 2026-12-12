@@ -610,14 +610,14 @@ Mobile A                       Backend (VPS)                    Mobile B / Web
 
 | Layanan | Spesifikasi | Biaya/Bulan | Keterangan |
 |---------|-------------|-------------|------------|
-| VPS | 2 vCPU, 4 GB RAM, 80 GB SSD | Rp 150.000 | Provider: Abyte Cloud |
+| NAT VPS (LXC) | 0.5 vCPU, 1 GB RAM, 10 GB SSD (Ubuntu 26.04 LTS) | Rp 10.000 | Provider: Abyte Cloud (NAT Port 49500-49599, IPv6) |
 | Domain | Subdomain | Rp 0 | web-yuda-154384.abyte.my.id |
 | SSL Certificate | Let's Encrypt | Rp 0 | Auto-renew |
 | Firebase FCM | Unlimited push | Rp 0 | Free tier |
 | Cloudinary | 10 GB storage + 25 GB bandwidth | Rp 0 | Free tier |
 | GitHub Actions | 2000 menit/bulan | Rp 0 | Free tier |
 | Google Maps API | $200 credit/bulan | Rp 0 | Free tier |
-| **TOTAL** | | **Rp 150.000** | Untuk <1000 user |
+| **TOTAL** | | **Rp 10.000** | Untuk <1000 user |
 
 ---
 
