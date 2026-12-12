@@ -7,7 +7,6 @@ import {
   Bell,
   Menu,
   User as UserIcon,
-  Settings,
   LogOut,
   ChevronRight,
   CheckCircle2,
@@ -215,10 +214,12 @@ export default function Navbar({ title = 'TIM HUMAS POLINELA', onOpenMobileMenu 
 
   const loadNotifications = useCallback(async () => {
     try {
-      const result = await notificationService.getAll({ pageSize: 10 });
+      // Hanya notifikasi yang belum dibaca yang masuk dropdown, supaya
+      // notifikasi yang sudah diklik/dibaca tidak muncul lagi (menumpuk).
+      const result = await notificationService.getAll({ pageSize: 10, filter: 'Belum Dibaca' });
       const items = (result?.items ?? []) as Notification[];
       setNotifications(items);
-      setUnreadCount(items.filter((n) => !n.isRead).length);
+      setUnreadCount(result?.total ?? items.length);
     } catch {
       // Silently fail — notifications are non-critical
     }
@@ -228,7 +229,7 @@ export default function Navbar({ title = 'TIM HUMAS POLINELA', onOpenMobileMenu 
     try {
       await notificationService.markAllRead();
       setUnreadCount(0);
-      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      setNotifications([]);
     } catch {
       // ignore
     }
@@ -237,9 +238,8 @@ export default function Navbar({ title = 'TIM HUMAS POLINELA', onOpenMobileMenu 
   const handleMarkRead = async (id: number) => {
     try {
       await notificationService.markRead(id);
-      setNotifications((prev) =>
-        prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
-      );
+      // Hilangkan dari list agar tidak menumpuk di dropdown.
+      setNotifications((prev) => prev.filter((n) => n.id !== id));
       setUnreadCount((c) => Math.max(0, c - 1));
     } catch {
       // ignore
@@ -305,7 +305,10 @@ export default function Navbar({ title = 'TIM HUMAS POLINELA', onOpenMobileMenu 
 
   const handleNotificationClick = (n: Notification) => {
     if (!n.isRead) {
+      // Menandai dibaca sekaligus menghilangkan item dari dropdown.
       handleMarkRead(n.id);
+    } else {
+      setNotifications((prev) => prev.filter((item) => item.id !== n.id));
     }
     setShowNotifs(false);
     const targetUrl = getNotificationLink(n);
@@ -760,16 +763,6 @@ export default function Navbar({ title = 'TIM HUMAS POLINELA', onOpenMobileMenu 
               >
                 <UserIcon className="w-4 h-4 text-slate-400" />
                 <span>Lihat Profil</span>
-              </button>
-              <button
-                onClick={() => {
-                  setShowProfileMenu(false);
-                  router.push('/profil');
-                }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
-              >
-                <Settings className="w-4 h-4 text-slate-400" />
-                <span>Pengaturan Akun</span>
               </button>
               <div className="border-t border-slate-100 my-1" />
               <button

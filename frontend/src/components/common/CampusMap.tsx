@@ -17,6 +17,7 @@ export interface CampusMapProps {
   zoomOutTrigger?: number;
   onRefresh?: () => void;
   refreshing?: boolean;
+  compactPopup?: boolean;
 }
 
 // Dynamically import MapLibre inner map only when activated
@@ -42,6 +43,7 @@ export default function CampusMap({
   zoomOutTrigger,
   onRefresh,
   refreshing,
+  compactPopup = false,
 }: CampusMapProps) {
   const [mapReady, setMapReady] = useState(false);
 
@@ -92,6 +94,7 @@ export default function CampusMap({
           zoomOutTrigger={zoomOutTrigger}
           onRefresh={onRefresh}
           refreshing={refreshing}
+          compactPopup={compactPopup}
         />
       ) : (
         <div className="w-full h-full relative overflow-hidden select-none cursor-pointer bg-[#E8EEF5]">

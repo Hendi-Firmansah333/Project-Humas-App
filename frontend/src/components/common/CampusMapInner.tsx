@@ -24,6 +24,9 @@ interface CampusMapInnerProps {
   zoomOutTrigger?: number;
   onRefresh?: () => void;
   refreshing?: boolean;
+  // Popup ringkas untuk map pendek (mis. dashboard): semua informasi tetap
+  // ditampilkan, tetapi dipadatkan agar tidak terpotong tepi map.
+  compactPopup?: boolean;
 }
 
 // Helper to normalize coordinates to [longitude, latitude] for MapLibre GL
@@ -50,12 +53,14 @@ function MapController({
   recenterTrigger,
   zoomInTrigger,
   zoomOutTrigger,
+  focusOffset,
 }: {
   center: [number, number];
   zoom: number;
   recenterTrigger?: number;
   zoomInTrigger?: number;
   zoomOutTrigger?: number;
+  focusOffset?: [number, number];
 }) {
   const { map } = useMap();
   const prevRecenterRef = useRef<number | undefined>(recenterTrigger);
@@ -76,6 +81,7 @@ function MapController({
         pitch: 0,
         duration: 900,
         essential: true,
+        ...(focusOffset ? { offset: focusOffset } : {}),
       });
       return;
     }
@@ -106,9 +112,10 @@ function MapController({
         zoom: zoom ?? 16,
         duration: 800,
         essential: true,
+        ...(focusOffset ? { offset: focusOffset } : {}),
       });
     }
-  }, [center, zoom, recenterTrigger, zoomInTrigger, zoomOutTrigger, map]);
+  }, [center, zoom, recenterTrigger, zoomInTrigger, zoomOutTrigger, focusOffset, map]);
 
   return null;
 }
@@ -124,6 +131,7 @@ export default function CampusMapInner({
   zoomOutTrigger,
   onRefresh,
   refreshing,
+  compactPopup = false,
 }: CampusMapInnerProps) {
   const normalizedCenter = toLngLat(center);
 
@@ -132,6 +140,7 @@ export default function CampusMapInner({
       <Map
         center={normalizedCenter}
         zoom={zoom}
+        maxZoom={20}
         cooperativeGestures={false}
         theme="light"
         styles={{
@@ -147,6 +156,11 @@ export default function CampusMapInner({
                   "https://mt3.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&key=AIzaSyAspkC4V1-LjBsDLsWj06GrdkrPhXX2v8g",
                 ],
                 tileSize: 256,
+                // Tile Google vt hanya berisi data jalan s/d z19 di area kampus.
+                // Batasi source di z19: MapLibre akan meng-overzoom (memperbesar)
+                // tile terakhir ini saat di-zoom lebih dekat, bukan meminta tile
+                // kosong z20+ yang membuat jalan hilang.
+                maxzoom: 19,
               },
             },
             layers: [
@@ -155,7 +169,8 @@ export default function CampusMapInner({
                 type: "raster",
                 source: "google-maps",
                 minzoom: 0,
-                maxzoom: 21,
+                // Jangan sembunyikan layer di zoom dalam; batasnya mengikuti maxZoom peta.
+                maxzoom: 22,
               },
             ],
           } as any,
@@ -168,6 +183,7 @@ export default function CampusMapInner({
           recenterTrigger={recenterTrigger}
           zoomInTrigger={zoomInTrigger}
           zoomOutTrigger={zoomOutTrigger}
+          focusOffset={compactPopup ? [0, -60] : undefined}
         />
 
         <MapControls
@@ -190,6 +206,14 @@ export default function CampusMapInner({
             : 'HM';
 
           const waUrl = formatWhatsAppUrl(loc.user?.phone);
+          const addressText =
+            !loc.address ||
+            loc.address.trim().toLowerCase() === 'tidak aktif' ||
+            loc.address.trim().toLowerCase() === 'offline'
+              ? loc.isOnline
+                ? 'Area Kampus Polinela'
+                : 'Area Kampus Polinela (GPS Standby)'
+              : loc.address;
 
           return (
             <MapMarker
@@ -252,8 +276,91 @@ export default function CampusMapInner({
               {/* Popup on click - completely borderless */}
               <MarkerPopup
                 closeButton
-                className="w-72 sm:w-80 p-4.5 rounded-2xl border-0 border-none shadow-[0_12px_40px_rgba(0,0,0,0.14)] bg-white text-[#202938]"
+                className={
+                  compactPopup
+                    ? 'w-64 max-h-[168px] overflow-y-auto overscroll-contain p-3 rounded-2xl border-0 border-none shadow-[0_12px_40px_rgba(0,0,0,0.14)] bg-white text-[#202938]'
+                    : 'w-72 sm:w-80 max-h-[260px] overflow-y-auto overscroll-contain p-4.5 rounded-2xl border-0 border-none shadow-[0_12px_40px_rgba(0,0,0,0.14)] bg-white text-[#202938]'
+                }
               >
+                {compactPopup ? (
+                  <div className="space-y-2 text-xs">
+                    {/* Header ringkas: avatar, nama, peran + nomor HP */}
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 overflow-hidden shadow-xs bg-gradient-to-tr from-[#007985] to-[#35C6D4]">
+                        {loc.user?.avatar ? (
+                          <img src={loc.user.avatar} alt={loc.user.fullName} className="w-full h-full rounded-full object-cover" />
+                        ) : (
+                          <span>{initials}</span>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h4 className="font-bold text-sm truncate leading-snug" title={loc.user?.fullName}>{loc.user?.fullName || 'Petugas Humas'}</h4>
+                        <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
+                          <span className="text-[9px] font-semibold text-[#007985] bg-[#E0F7F9] px-1.5 py-px rounded-md shrink-0">
+                            {loc.user?.roleLabel || 'Anggota Humas'}
+                          </span>
+                          {loc.user?.phone && <span className="text-[10px] text-slate-500 truncate">{loc.user.phone}</span>}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Status + alamat dalam satu baris */}
+                    <div className="bg-slate-50/90 rounded-lg px-2.5 py-1.5 flex items-center gap-2 min-w-0">
+                      <span className={`inline-flex items-center gap-1 text-[10px] font-semibold shrink-0 ${loc.isOnline ? 'text-emerald-700' : 'text-slate-500'}`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${loc.isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`} />
+                        {loc.isOnline ? 'Online' : 'Offline'}
+                      </span>
+                      <span className="w-px h-3 bg-slate-200 shrink-0" />
+                      <MapPin className="w-3.5 h-3.5 text-[#35C6D4] shrink-0" />
+                      <span className="flex-1 min-w-0 line-clamp-2 break-words font-medium text-slate-700" title={addressText}>{addressText}</span>
+                    </div>
+
+                    {/* Tugas aktif dalam satu baris bila ada */}
+                    {(loc as any).currentActivity && (
+                      <div className="bg-[#E0F7F9] rounded-lg px-2.5 py-1.5 flex items-center gap-2 min-w-0">
+                        <Briefcase className="w-3.5 h-3.5 text-[#007985] shrink-0" />
+                        <span className="truncate font-medium text-[#102F37]" title={(loc as any).currentActivity.title}>
+                          {(loc as any).currentActivity.title}
+                        </span>
+                        <span className="text-[9px] font-bold px-1.5 py-px rounded bg-white text-[#007985] shrink-0">
+                          {(loc as any).currentActivity.userRoleInActivity}
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Aksi: Pilih Personel + WhatsApp/Telp ikon */}
+                    <div className="flex items-center gap-2">
+                      {onSelectMember && (
+                        <button
+                          type="button"
+                          onClick={() => onSelectMember(loc)}
+                          className="flex-1 py-1.5 px-3 bg-[#003D58] hover:bg-[#002F44] text-white rounded-lg text-xs font-bold text-center transition-all cursor-pointer shadow-xs shadow-[#003D58]/25 border-0"
+                        >
+                          Pilih Personel
+                        </button>
+                      )}
+                      {waUrl ? (
+                        <a
+                          href={waUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-9 shrink-0 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg flex items-center justify-center transition-colors cursor-pointer shadow-xs shadow-emerald-600/25 border-0"
+                          title={`Hubungi WhatsApp ${loc.user?.fullName || ''}`}
+                        >
+                          <MessageCircle className="w-4 h-4 fill-current" />
+                        </a>
+                      ) : loc.user?.phone ? (
+                        <a
+                          href={`tel:${loc.user.phone}`}
+                          className="w-9 shrink-0 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg flex items-center justify-center transition-colors cursor-pointer border-0"
+                          title={loc.user.phone}
+                        >
+                          <Phone className="w-4 h-4" />
+                        </a>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : (
                 <div className="space-y-3 text-xs">
                   {/* Header: Avatar, Nama, Peran (borderless) */}
                   <div className="flex items-center gap-3 pb-2.5">
@@ -390,6 +497,7 @@ export default function CampusMapInner({
                     ) : null}
                   </div>
                 </div>
+                )}
               </MarkerPopup>
             </MapMarker>
           );

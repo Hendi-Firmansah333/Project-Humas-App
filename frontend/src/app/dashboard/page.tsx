@@ -82,6 +82,7 @@ export default function DashboardPage() {
   // Map controls state
   const [mapCenter, setMapCenter] = useState<[number, number]>(POLINELA_CAMPUS_CENTER);
   const [mapZoom, setMapZoom] = useState<number>(16);
+  const [selectedLocationId, setSelectedLocationId] = useState<number | undefined>(undefined);
   const [recenterTrigger, setRecenterTrigger] = useState<number>(0);
   const [zoomInTrigger, setZoomInTrigger] = useState<number>(0);
   const [zoomOutTrigger, setZoomOutTrigger] = useState<number>(0);
@@ -92,6 +93,7 @@ export default function DashboardPage() {
     setRefreshingLocations(true);
     setMapCenter([...POLINELA_CAMPUS_CENTER]);
     setMapZoom(16);
+    setSelectedLocationId(undefined);
     setRecenterTrigger((c) => c + 1);
     try {
       const locs = await locationService.getAll();
@@ -192,7 +194,16 @@ export default function DashboardPage() {
   const handleRecenter = () => {
     setMapCenter([...POLINELA_CAMPUS_CENTER]);
     setMapZoom(16);
+    setSelectedLocationId(undefined);
     setRecenterTrigger((prev) => prev + 1);
+  };
+
+  // Sama seperti di fitur Pantau Lokasi Tim: klik marker anggota langsung
+  // membuat peta terbang ke personel tersebut dan markernya terpilih.
+  const handleSelectMember = (loc: LocationData) => {
+    setSelectedLocationId(loc.id);
+    setMapCenter([loc.longitude, loc.latitude]);
+    setMapZoom(17);
   };
 
   const getActivityBadge = (status: string) => {
@@ -459,12 +470,15 @@ export default function DashboardPage() {
                 locations={locations}
                 center={mapCenter}
                 zoom={mapZoom}
+                selectedId={selectedLocationId}
+                onSelectMember={handleSelectMember}
                 recenterTrigger={recenterTrigger}
                 zoomInTrigger={zoomInTrigger}
                 zoomOutTrigger={zoomOutTrigger}
                 onRefresh={handleRefreshLocations}
                 refreshing={refreshingLocations}
-                height="h-[230px] sm:h-[250px]"
+                compactPopup
+                height="h-[292px]"
               />
             </div>
 

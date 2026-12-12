@@ -30,9 +30,11 @@ function loadMapLibre() {
   maplibrePromise ??= import("maplibre-gl")
     .then((lib) => {
       if (!lib.getWorkerUrl()) {
-        lib.setWorkerUrl(
-          `https://unpkg.com/maplibre-gl@${lib.getVersion()}/dist/maplibre-gl-worker.mjs`,
-        );
+        // Same-origin worker (public/maplibre-gl-worker.mjs, salinan dari
+        // maplibre-gl@6.15.0 di node_modules — sinkronkan file ini setiap
+        // upgrade maplibre-gl). Worker dari unpkg (cross-origin) diblokir
+        // CSP worker-src 'self' blob: sehingga peta tidak ter-render.
+        lib.setWorkerUrl("/maplibre-gl-worker.mjs");
       }
       return lib;
     })
