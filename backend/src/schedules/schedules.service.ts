@@ -191,6 +191,8 @@ export class SchedulesService {
         title: 'Jadwal Piket Baru',
         message: `Jadwal piket ditetapkan untuk ${schedule.user.fullName} pada tanggal ${dto.date.split('T')[0]}.`,
         type: 'INFO',
+        userId: dto.userId,
+        link: '/schedules',
       },
     });
     await this.pushService.sendForNotifications([

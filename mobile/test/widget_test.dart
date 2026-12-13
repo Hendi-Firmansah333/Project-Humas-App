@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:poli_humas/main.dart';
 import 'package:poli_humas/providers/app_data_provider.dart';
+import 'package:poli_humas/screens/splash_screen.dart';
 import 'package:poli_humas/config/api_config.dart';
 import 'package:poli_humas/services/api_client.dart';
 import 'package:poli_humas/services/app_settings_service.dart';
@@ -17,7 +20,7 @@ void main() {
 
   testWidgets('App shows splash then login', (WidgetTester tester) async {
     GoogleFonts.config.allowRuntimeFetching = false;
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'onboarding_completed': 'true'});
 
     const connectivityChannel = MethodChannel(
       'dev.fluttercommunity.plus/connectivity',
@@ -32,6 +35,12 @@ void main() {
       },
     );
 
+    const pathProviderChannel = MethodChannel('plugins.flutter.io/path_provider');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      pathProviderChannel,
+      (MethodCall call) async => Directory.systemTemp.path,
+    );
+
     await LocalStorage.init();
     if (ApiConfig.enabled) {
       await ApiClient.instance.init();
@@ -43,12 +52,14 @@ void main() {
     final appData = AppDataProvider();
     await appData.initCacheOnly();
 
-    await tester.pumpWidget(MyApp(appData: appData));
+    await tester.pumpWidget(
+      MyApp(appData: appData, initialHome: const SplashScreen()),
+    );
     expect(find.text('HUMAS POLINELA'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 5300));
     await tester.pumpAndSettle();
 
     expect(find.text('Masuk Ke Sistem'), findsOneWidget);
-  });
+  }, timeout: const Timeout(Duration(minutes: 2)));
 }

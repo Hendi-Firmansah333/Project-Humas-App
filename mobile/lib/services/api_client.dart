@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:poli_humas/config/api_config.dart';
 import 'package:poli_humas/services/local_storage.dart';
+import 'package:poli_humas/services/session_diagnostics.dart';
 
 enum ApiErrorType {
   unauthorized,
@@ -11,6 +15,8 @@ enum ApiErrorType {
   networkError,
   unknown,
 }
+
+enum _RefreshOutcome { success, invalid, transient }
 
 class ApiException implements Exception {
   const ApiException({
@@ -38,11 +44,26 @@ class ApiClient {
   String? _token;
   Future<void> Function()? onUnauthorized;
   bool _isHandlingUnauthorized = false;
-  Future<bool>? _refreshInFlight;
+  Future<_RefreshOutcome>? _refreshInFlight;
 
   Future<void> init() async {
     await LocalStorage.init();
     _token = await LocalStorage.getString(_tokenKey);
+    if (_token == null || _token!.isEmpty) {
+      // SharedPreferences pernah gagal persist di sebagian perangkat Android;
+      // salinan file menjadi sumber pemulihan sesi.
+      try {
+        final file = await _tokenFile();
+        if (file.existsSync()) {
+          final saved = file.readAsStringSync().trim();
+          if (saved.isNotEmpty) {
+            _token = saved;
+            await LocalStorage.setString(_tokenKey, saved);
+            await SessionDiagnostics.log('token restored from file');
+          }
+        }
+      } catch (_) {}
+    }
     _dio = Dio(
       BaseOptions(
         baseUrl: ApiConfig.baseUrl,
@@ -88,9 +109,13 @@ class ApiClient {
 
             if (!isAuthEndpoint) {
               // Coba perpanjang token terlebih dahulu sebelum menganggap sesi hangus
+              var keepSession = false;
               if (!isRefreshEndpoint && !alreadyRetried && hasToken) {
-                final refreshed = await _tryRefreshToken();
-                if (refreshed && _token != null && _token!.isNotEmpty) {
+                final outcome = await _tryRefreshToken();
+                await SessionDiagnostics.log('401 $path refresh=${outcome.name}');
+                if (outcome == _RefreshOutcome.success &&
+                    _token != null &&
+                    _token!.isNotEmpty) {
                   try {
                     final retryOptions = e.requestOptions;
                     retryOptions.extra['_retried401'] = true;
@@ -102,17 +127,24 @@ class ApiClient {
                       return handler.reject(retryErr);
                     }
                   } catch (_) {}
+                } else if (outcome == _RefreshOutcome.transient) {
+                  // Server sedang tidak terjangkau (mis. cold start hosting):
+                  // sesi disimpan agar pengguna tidak dipaksa login ulang.
+                  keepSession = true;
                 }
               }
 
-              final hadToken = hasToken;
-              await clearToken();
-              if (hadToken && !_isHandlingUnauthorized && onUnauthorized != null) {
-                _isHandlingUnauthorized = true;
-                try {
-                  await onUnauthorized!.call();
-                } finally {
-                  _isHandlingUnauthorized = false;
+              if (!keepSession) {
+                final hadToken = hasToken;
+                await clearToken();
+                await SessionDiagnostics.log('session cleared after 401 $path');
+                if (hadToken && !_isHandlingUnauthorized && onUnauthorized != null) {
+                  _isHandlingUnauthorized = true;
+                  try {
+                    await onUnauthorized!.call();
+                  } finally {
+                    _isHandlingUnauthorized = false;
+                  }
                 }
               }
             }
@@ -163,7 +195,7 @@ class ApiClient {
     );
   }
 
-  Future<bool> _tryRefreshToken() {
+  Future<_RefreshOutcome> _tryRefreshToken() {
     if (_refreshInFlight != null) return _refreshInFlight!;
     final future = _doRefreshToken().whenComplete(() {
       _refreshInFlight = null;
@@ -172,8 +204,8 @@ class ApiClient {
     return future;
   }
 
-  Future<bool> _doRefreshToken() async {
-    if (_dio == null || !hasToken) return false;
+  Future<_RefreshOutcome> _doRefreshToken() async {
+    if (_dio == null || !hasToken) return _RefreshOutcome.invalid;
     try {
       final refreshDio = Dio(
         BaseOptions(
@@ -192,11 +224,15 @@ class ApiClient {
       final newToken = (unwrapped['token'] ?? unwrapped['accessToken']) as String?;
       if (newToken != null && newToken.isNotEmpty) {
         await setToken(newToken);
-        return true;
+        return _RefreshOutcome.success;
       }
-      return false;
+      return _RefreshOutcome.invalid;
+    } on DioException catch (e) {
+      final code = e.response?.statusCode;
+      if (code == 401 || code == 403) return _RefreshOutcome.invalid;
+      return _RefreshOutcome.transient;
     } catch (_) {
-      return false;
+      return _RefreshOutcome.transient;
     }
   }
 
@@ -209,11 +245,27 @@ class ApiClient {
 
   Future<void> setToken(String? token) async {
     _token = token;
+    await SessionDiagnostics.log(
+      token == null ? 'token cleared' : 'token set len=${token.length}',
+    );
     if (token == null) {
       await LocalStorage.setString(_tokenKey, '');
     } else {
       await LocalStorage.setString(_tokenKey, token);
     }
+    try {
+      final file = await _tokenFile();
+      if (token == null) {
+        if (file.existsSync()) file.deleteSync();
+      } else {
+        file.writeAsStringSync(token, flush: true);
+      }
+    } catch (_) {}
+  }
+
+  Future<File> _tokenFile() async {
+    final dir = await getApplicationSupportDirectory();
+    return File('${dir.path}/session_token.txt');
   }
 
   Future<void> clearToken() => setToken(null);

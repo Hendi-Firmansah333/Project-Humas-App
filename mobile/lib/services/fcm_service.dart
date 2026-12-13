@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:poli_humas/config/api_config.dart';
-import 'package:poli_humas/models/notification_item.dart';
 import 'package:poli_humas/providers/app_data_provider.dart';
 import 'package:poli_humas/services/api_client.dart';
 import 'package:poli_humas/services/api_service.dart';
@@ -33,11 +32,19 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     if (prefs.getString('settings_notifications') == 'false') {
       return;
     }
+    // Notifikasi hanya untuk pengguna yang masih login
+    final token = prefs.getString('auth_token');
+    if (token == null || token.isEmpty) {
+      return;
+    }
   } catch (_) {}
 
   // Jika pesan FCM hanya membawa data (tanpa blok notification), tampilkan notifikasi lokal secara manual.
   // Jika blok notification ada, Android OS otomatis menampilkannya di channel prima_notifications.
-  if (message.notification == null && message.data.isNotEmpty) {
+  final hasNotificationBlock = message.notification != null &&
+      (message.notification!.title?.isNotEmpty == true ||
+          message.notification!.body?.isNotEmpty == true);
+  if (!hasNotificationBlock && message.data.isNotEmpty) {
     try {
       final plugin = FlutterLocalNotificationsPlugin();
       const androidInit = AndroidInitializationSettings('@mipmap/launcher_icon');
@@ -59,7 +66,8 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
             channelDescription: kPrimaNotificationChannelDesc,
             importance: Importance.max,
             priority: Priority.high,
-            icon: '@mipmap/launcher_icon',
+            icon: '@drawable/ic_stat_prima',
+            color: Color(0xFF003D58),
             playSound: true,
             enableVibration: true,
           ),
@@ -297,7 +305,8 @@ class FcmService {
             channelDescription: kPrimaNotificationChannelDesc,
             importance: Importance.max,
             priority: Priority.high,
-            icon: '@mipmap/launcher_icon',
+            icon: '@drawable/ic_stat_prima',
+            color: Color(0xFF003D58),
             playSound: true,
             enableVibration: true,
           ),
@@ -344,23 +353,6 @@ class FcmService {
       if (decoded is Map) return Map<String, dynamic>.from(decoded);
     } catch (_) {}
     return null;
-  }
-
-  AppNotification? notificationFromRemoteMessage(Map<String, dynamic> payload) {
-    return AppNotification(
-      id: payload['id'] as String? ??
-          DateTime.now().millisecondsSinceEpoch.toString(),
-      title: payload['title'] as String? ?? 'Notifikasi',
-      body: payload['body'] as String? ?? '',
-      time: 'Baru saja',
-      icon: Icons.notifications,
-      color: const Color(0xFF3B82F6),
-      type: NotificationType.umum,
-      fcmPayload: payload,
-      relatedEntityId: payload['entity_id'] as String?,
-      relatedEntityType: payload['entity_type'] as String?,
-      createdAt: DateTime.now(),
-    );
   }
 
   void dispose() {

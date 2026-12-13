@@ -16,6 +16,7 @@ import 'package:poli_humas/services/legal_consent_service.dart';
 import 'package:poli_humas/services/local_storage.dart';
 import 'package:poli_humas/services/live_location_sync_service.dart';
 import 'package:poli_humas/services/realtime_sync_service.dart';
+import 'package:poli_humas/services/session_diagnostics.dart';
 import 'package:poli_humas/services/user_profile_service.dart';
 import 'package:poli_humas/theme/app_colors.dart';
 import 'package:poli_humas/theme/rigid_scroll_behavior.dart';
@@ -54,6 +55,9 @@ Future<void> main() async {
   await UserProfileService.instance.load();
   await AppSettingsService.instance.load();
   await AuthService.instance.load();
+  await SessionDiagnostics.log(
+    'start token=${ApiClient.instance.hasToken} logged=${AuthService.instance.isLoggedIn}',
+  );
   final appData = AppDataProvider();
   await appData.initCacheOnly();
   RealtimeSyncService.instance.bindProvider(appData);
@@ -75,6 +79,7 @@ Future<void> main() async {
   }
 
   runApp(MyApp(appData: appData, initialHome: initialHome));
+  await SessionDiagnostics.log('home=${initialHome.runtimeType}');
 }
 
 ThemeData _buildTheme(Brightness brightness) {

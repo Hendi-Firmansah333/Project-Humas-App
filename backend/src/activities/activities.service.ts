@@ -185,6 +185,7 @@ export class ActivitiesService {
               title: 'Status Kegiatan Berubah',
               message: `Status kegiatan "${u.title}" kini berubah menjadi ${u.status}.`,
               type: 'INFO',
+              link: `/activities/${u.id}`,
             },
           });
           await this.pushService.sendForNotifications([
@@ -408,6 +409,7 @@ export class ActivitiesService {
           title: 'Penugasan Kegiatan Baru',
           message: `Kegiatan "${activity.title}" (Kegiatan Manual / Tanpa Surat) telah dijadwalkan untuk tanggal ${date.split('T')[0]}.`,
           type: 'INFO',
+          link: `/activities/${activity.id}`,
         },
       }),
       this.pushService.sendForNotifications([
@@ -701,13 +703,12 @@ export class ActivitiesService {
           title: 'Kegiatan Selesai',
           message: `Kegiatan "${updated.title}" telah ditandai selesai oleh Admin. Terima kasih atas partisipasi Anda!`,
           type: 'SUCCESS' as const,
+          link: `/activities/${id}`,
         }));
         await this.prisma.notification.createMany({
           data: doneNotifs,
         });
-        await this.pushService.sendForNotifications(
-          doneNotifs.map((n) => ({ ...n, link: `/activities/${id}` })),
-        );
+        await this.pushService.sendForNotifications(doneNotifs);
       }
     }
 
@@ -1356,13 +1357,12 @@ export class ActivitiesService {
         title: 'Kegiatan Selesai & Terverifikasi',
         message: `Kegiatan "${updated.title}" telah disetujui selesai oleh Kepala Humas.`,
         type: 'SUCCESS' as const,
+        link: `/activities/${id}`,
       }));
       await this.prisma.notification.createMany({
         data: approvedNotifs,
       });
-      await this.pushService.sendForNotifications(
-        approvedNotifs.map((n) => ({ ...n, link: `/activities/${id}` })),
-      );
+      await this.pushService.sendForNotifications(approvedNotifs);
     }
 
     const refreshed = await this.prisma.activity.findUnique({
@@ -1405,6 +1405,7 @@ export class ActivitiesService {
         title: 'Kegiatan Dikembalikan untuk Perbaikan',
         message: `Kegiatan "${updated.title}" dikembalikan oleh Kepala Humas: ${notes}`,
         type: 'WARNING',
+        link: `/activities/${id}`,
       },
     });
     await this.pushService.sendForNotifications([

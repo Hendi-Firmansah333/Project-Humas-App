@@ -5,6 +5,7 @@ import 'package:poli_humas/screens/legal_consent_screen.dart';
 import 'package:poli_humas/screens/main_shell.dart';
 import 'package:poli_humas/services/auth_service.dart';
 import 'package:poli_humas/services/legal_consent_service.dart';
+import 'package:poli_humas/services/session_diagnostics.dart';
 import 'package:poli_humas/theme/app_colors.dart';
 import 'package:poli_humas/utils/translation_helper.dart';
 import 'package:poli_humas/widgets/logo_painter.dart';
@@ -152,6 +153,35 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
     }
   }
 
+  Future<void> _showDiagnostics() async {
+    final dump = await SessionDiagnostics.dump();
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.7,
+        maxChildSize: 0.95,
+        builder: (_, controller) => ListView(
+          controller: controller,
+          padding: const EdgeInsets.all(16),
+          children: [
+            const Text(
+              'Diagnostik Sesi',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 12),
+            SelectableText(
+              dump,
+              style: const TextStyle(fontSize: 11, fontFamily: 'monospace', height: 1.5),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     const bgColor = Colors.white;
@@ -180,6 +210,16 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
             bottom: -200,
             right: -200,
             child: _buildGlowCircle(),
+          ),
+
+          Positioned(
+            top: 4,
+            right: 4,
+            child: IconButton(
+              tooltip: 'Diagnostik sesi',
+              icon: const Icon(Icons.bug_report_outlined, size: 20, color: AppColors.slate400),
+              onPressed: _showDiagnostics,
+            ),
           ),
 
           // 2. Main Scrollable Content

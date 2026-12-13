@@ -6,6 +6,7 @@ import 'package:poli_humas/services/fcm_service.dart';
 import 'package:poli_humas/services/live_location_sync_service.dart';
 import 'package:poli_humas/services/local_storage.dart';
 import 'package:poli_humas/services/realtime_sync_service.dart';
+import 'package:poli_humas/services/session_diagnostics.dart';
 import 'package:poli_humas/services/user_profile_service.dart';
 
 class PasswordValidationResult {
@@ -40,6 +41,7 @@ class AuthService {
     // Cek masa tidak aktif 30 hari: jika melebihi 30 hari tidak dibuka, paksa login ulang
     if (isLoggedIn) {
       final expired = await isSessionExpiredByInactivity();
+      await SessionDiagnostics.log('load inactivityExpired=$expired');
       if (expired) {
         await clearSessionLocal();
       } else {

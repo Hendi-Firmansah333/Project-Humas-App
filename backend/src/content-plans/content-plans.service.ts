@@ -117,6 +117,7 @@ export class ContentPlansService {
             title: 'Tugas Content Plan Baru',
             message: `Kamu telah ditugaskan untuk Content Plan "${dto.title}" pada platform ${dto.platform}.`,
             type: 'INFO',
+            link: `/content-plans/${plan.id}`,
           },
         }),
         this.pushService.sendForNotifications([
@@ -443,6 +444,7 @@ export class ContentPlansService {
         title: 'Persetujuan Content Plan Diperlukan',
         message: `Konten "${plan.title}" telah diverifikasi lengkap oleh Admin dan menunggu persetujuan Kepala Humas.`,
         type: 'INFO',
+        link: `/content-plans/${id}`,
       },
     });
 
@@ -478,6 +480,7 @@ export class ContentPlansService {
           title: 'Perbaikan Hasil Konten (Admin)',
           message: `Admin meminta perbaikan pada konten "${plan.title}": "${notes}".`,
           type: 'WARNING',
+          link: `/content-plans/${id}`,
         },
       });
       await this.pushService.sendForNotifications([
@@ -518,6 +521,7 @@ export class ContentPlansService {
           title: 'Konten Telah Disetujui',
           message: `Konten "${plan.title}" telah disetujui oleh Kepala Humas dan siap dijadwalkan / tayang.`,
           type: 'SUCCESS',
+          link: `/content-plans/${id}`,
         },
       });
       await this.pushService.sendForNotifications([
@@ -562,6 +566,7 @@ export class ContentPlansService {
           title: 'Permintaan Revisi Konten (Kepala Humas)',
           message: `Kepala Humas meminta revisi untuk konten "${plan.title}": "${notes}".`,
           type: 'WARNING',
+          link: `/content-plans/${id}`,
         },
       });
       await this.pushService.sendForNotifications([
@@ -600,6 +605,7 @@ export class ContentPlansService {
         title: 'Konten Telah Tayang',
         message: `Konten "${plan.title}" telah berhasil dipublikasikan pada platform ${plan.platform}.`,
         type: 'SUCCESS',
+        link: `/content-plans/${id}`,
       },
     });
     await this.pushService.sendForNotifications([

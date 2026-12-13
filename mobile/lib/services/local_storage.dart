@@ -10,6 +10,9 @@ class LocalStorage {
   static final Map<String, String> _memory = {};
   static bool _useWebStorage = false;
   static bool _initialized = false;
+  static String? lastInitError;
+
+  static bool get usingMemoryFallback => _prefs == null && !_useWebStorage;
 
   static Future<void> init() async {
     if (_initialized && (_prefs != null || _useWebStorage)) return;
@@ -17,7 +20,8 @@ class LocalStorage {
     try {
       _prefs = await SharedPreferences.getInstance();
       _initialized = true;
-    } catch (_) {
+    } catch (e) {
+      lastInitError = e.toString();
       if (kIsWeb) {
         _useWebStorage = true;
         _initialized = true;

@@ -39,6 +39,7 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   late int _currentIndex;
   AppDataProvider? _appData;
+  Timer? _sessionTouchTimer;
 
   @override
   void initState() {
@@ -103,6 +104,12 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _initLocationConsent();
       FcmService.instance.consumePendingNavigation();
+    });
+    // Perpanjang masa aktif sesi secara berkala selama aplikasi benar-benar dipakai
+    _sessionTouchTimer = Timer.periodic(const Duration(hours: 6), (_) {
+      if (AuthService.instance.isLoggedIn) {
+        unawaited(AuthService.instance.refreshSessionIfNeeded());
+      }
     });
   }
 
@@ -222,6 +229,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _sessionTouchTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     AppNavigationService.instance.goHome = null;
     AppNavigationService.instance.goNotifications = null;

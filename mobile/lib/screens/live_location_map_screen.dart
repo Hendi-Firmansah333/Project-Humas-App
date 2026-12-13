@@ -46,6 +46,15 @@ class _LiveLocationMapScreenState extends State<LiveLocationMapScreen> {
     _selectedMember = widget.focusMember;
   }
 
+  String _formatLastUpdated(TeamMember member) {
+    final updated = member.lastUpdated;
+    if (updated == null) return 'Baru saja';
+    final diff = DateTime.now().difference(updated);
+    if (diff.inMinutes < 1) return 'Baru saja';
+    if (diff.inMinutes < 60) return '${diff.inMinutes} mnt lalu';
+    return '${diff.inHours} jam lalu';
+  }
+
   Future<void> _openWhatsApp(TeamMember member) async {
     HapticFeedback.lightImpact();
     final phone = member.phone?.replaceAll(RegExp(r'[^0-9]'), '') ?? '';
@@ -170,6 +179,9 @@ class _LiveLocationMapScreenState extends State<LiveLocationMapScreen> {
                 markers: markers,
                 interactive: true,
                 showControls: true,
+                showLabels: true,
+                controlsTop: 108,
+                borderRadius: 0,
                 onMarkerTap: (marker) {
                   final selected = widget.members.firstWhere((m) => m.id == marker.id);
                   setState(() => _selectedMember = selected);
@@ -211,6 +223,100 @@ class _LiveLocationMapScreenState extends State<LiveLocationMapScreen> {
                   ),
                 ),
               ),
+
+              // Strip pilihan cepat anggota tim
+              if (widget.members.isNotEmpty)
+                Positioned(
+                  top: 52,
+                  left: 0,
+                  right: 0,
+                  child: SizedBox(
+                    height: 44,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      physics: const BouncingScrollPhysics(),
+                      itemCount: widget.members.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      itemBuilder: (context, index) {
+                        final m = widget.members[index];
+                        final selected = activeMember?.id == m.id;
+                        return GestureDetector(
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setState(() => _selectedMember = m);
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            decoration: BoxDecoration(
+                              color: selected
+                                  ? const Color(0xFF003D58)
+                                  : Colors.white.withValues(alpha: 0.95),
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(
+                                color: selected
+                                    ? const Color(0xFF38BDF8)
+                                    : const Color(0xFFE2E8F0),
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.12),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 26,
+                                  height: 26,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: selected
+                                        ? const Color(0xFF0284C7)
+                                        : const Color(0xFFE0F2FE),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    m.initials,
+                                    style: _pj(
+                                      9,
+                                      FontWeight.w900,
+                                      selected ? Colors.white : const Color(0xFF003D58),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  m.name.split(' ').first,
+                                  style: _pj(
+                                    11,
+                                    FontWeight.w700,
+                                    selected ? Colors.white : const Color(0xFF334155),
+                                  ),
+                                ),
+                                const SizedBox(width: 5),
+                                Container(
+                                  width: 7,
+                                  height: 7,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: m.isOnDuty
+                                        ? const Color(0xFF10B981)
+                                        : const Color(0xFFF59E0B),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
 
               // Bottom Detail Card if member selected
               if (activeMember != null)
@@ -307,6 +413,21 @@ class _LiveLocationMapScreenState extends State<LiveLocationMapScreen> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
+                                  const SizedBox(height: 2),
+                                  Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.schedule_rounded,
+                                        size: 11,
+                                        color: Color(0xFF94A3B8),
+                                      ),
+                                      const SizedBox(width: 3),
+                                      Text(
+                                        'Diperbarui ${_formatLastUpdated(activeMember)}',
+                                        style: _pj(10, FontWeight.w600, AppColors.slate400),
+                                      ),
+                                    ],
+                                  ),
                                 ],
                               ),
                             ),
@@ -337,7 +458,7 @@ class _LiveLocationMapScreenState extends State<LiveLocationMapScreen> {
                                   showLiveLocationDetailSheet(
                                     context,
                                     member: activeMember,
-                                    lastUpdatedLabel: 'Update terkini',
+                                    lastUpdatedLabel: _formatLastUpdated(activeMember),
                                   );
                                 },
                                 icon: const Icon(Icons.person_rounded, size: 16),

@@ -38,6 +38,7 @@ class _LiveLocationScreenState extends State<LiveLocationScreen> {
   static const _divisionFilters = ['Semua', 'Liputan', 'Konten Digital', 'Media Sosial'];
 
   final TextEditingController _searchController = TextEditingController();
+  final DraggableScrollableController _sheetController = DraggableScrollableController();
   Timer? _refreshTimer;
   String _searchQuery = '';
   String _quickFilter = 'Semua'; // 'Semua', 'Siaga', 'Standby', 'GSG', 'Rektorat'
@@ -60,6 +61,7 @@ class _LiveLocationScreenState extends State<LiveLocationScreen> {
   void dispose() {
     _refreshTimer?.cancel();
     _searchController.dispose();
+    _sheetController.dispose();
     super.dispose();
   }
 
@@ -147,6 +149,18 @@ class _LiveLocationScreenState extends State<LiveLocationScreen> {
     final lat = source.map((m) => m.latitude).reduce((a, b) => a + b) / source.length;
     final lng = source.map((m) => m.longitude).reduce((a, b) => a + b) / source.length;
     return LatLng(lat, lng);
+  }
+
+  void _selectMember(TeamMember member) {
+    HapticFeedback.selectionClick();
+    setState(() => _selectedMember = member);
+    if (_sheetController.isAttached && _sheetController.size < 0.42) {
+      _sheetController.animateTo(
+        0.42,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
+      );
+    }
   }
 
   void _showMemberDetail(TeamMember member) {
@@ -372,7 +386,7 @@ class _LiveLocationScreenState extends State<LiveLocationScreen> {
                 label: m.name.split(' ').first,
                 initials: m.initials,
                 isActive: m.isOnDuty,
-                isSelected: targetFocusMember?.id == m.id,
+                isSelected: _selectedMember?.id == m.id,
               ),
             )
             .toList();
@@ -468,524 +482,363 @@ class _LiveLocationScreenState extends State<LiveLocationScreen> {
               ),
             ),
           ),
-          body: Column(
-            children: [
-              // ── Search & Filter Row ──
-              Container(
-                color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-                child: Column(
-                  children: [
-                    // Search Bar
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Container(
-                            height: 42,
-                            decoration: BoxDecoration(
-                              color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: isDark ? Colors.white10 : const Color(0xFFE2E8F0),
-                              ),
-                            ),
-                            child: TextField(
-                              controller: _searchController,
-                              onChanged: (val) => setState(() => _searchQuery = val.trim()),
-                              style: _pj(13, FontWeight.w600, isDark ? Colors.white : AppColors.slate900),
-                              decoration: InputDecoration(
-                                hintText: 'Cari personil atau lokasi (GSG, Rektorat)...',
-                                hintStyle: _pj(12, FontWeight.w500, AppColors.slate400),
-                                prefixIcon: const Icon(
-                                  Icons.search_rounded,
-                                  size: 20,
-                                  color: Color(0xFF64748B),
-                                ),
-                                suffixIcon: _searchQuery.isNotEmpty
-                                    ? GestureDetector(
-                                        onTap: () {
-                                          _searchController.clear();
-                                          setState(() => _searchQuery = '');
-                                        },
-                                        child: const Icon(Icons.close_rounded, size: 18, color: Color(0xFF64748B)),
-                                      )
-                                    : null,
-                                border: InputBorder.none,
-                                contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        GestureDetector(
-                          onTap: _showFilterDialog,
-                          child: Container(
-                            height: 42,
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            decoration: BoxDecoration(
-                              color: (_divisionFilter != 'Semua' || _onDutyOnly)
-                                  ? const Color(0xFF003D58)
-                                  : (isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9)),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: (_divisionFilter != 'Semua' || _onDutyOnly)
-                                    ? const Color(0xFF003D58)
-                                    : (isDark ? Colors.white10 : const Color(0xFFE2E8F0)),
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.tune_rounded,
-                                  size: 18,
-                                  color: (_divisionFilter != 'Semua' || _onDutyOnly)
-                                      ? Colors.white
-                                      : (isDark ? Colors.white70 : const Color(0xFF003D58)),
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'Filter',
-                                  style: _pj(
-                                    12,
-                                    FontWeight.w700,
-                                    (_divisionFilter != 'Semua' || _onDutyOnly)
-                                        ? Colors.white
-                                        : (isDark ? Colors.white70 : const Color(0xFF003D58)),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+          body: LayoutBuilder(
+            builder: (context, constraints) {
+              return Stack(
+                children: [
+                  // ── Peta penuh sebagai latar utama ──
+                  AppMapView(
+                    center: mapCenter,
+                    zoom: 16.5,
+                    height: constraints.maxHeight,
+                    markers: markers,
+                    interactive: true,
+                    showControls: true,
+                    showLabels: true,
+                    controlsTop: 150,
+                    borderRadius: 0,
+                    onMarkerTap: (marker) {
+                      final member = filtered.firstWhere((m) => m.id == marker.id);
+                      _selectMember(member);
+                    },
+                  ),
 
-                    const SizedBox(height: 10),
-
-                    // Quick Chips
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      physics: const BouncingScrollPhysics(),
-                      child: Row(
-                        children: [
-                          _buildQuickChip(
-                            label: 'Semua',
-                            count: totalCount,
-                            isSelected: _quickFilter == 'Semua',
-                            onTap: () => setState(() => _quickFilter = 'Semua'),
-                          ),
-                          _buildQuickChip(
-                            label: 'Siaga Bertugas',
-                            count: activeCount,
-                            dotColor: AppColors.emerald,
-                            isSelected: _quickFilter == 'Siaga',
-                            onTap: () => setState(() => _quickFilter = 'Siaga'),
-                          ),
-                          _buildQuickChip(
-                            label: 'Standby',
-                            count: standbyCount,
-                            dotColor: AppColors.amber,
-                            isSelected: _quickFilter == 'Standby',
-                            onTap: () => setState(() => _quickFilter = 'Standby'),
-                          ),
-                          _buildQuickChip(
-                            label: 'GSG Polinela',
-                            isSelected: _quickFilter == 'GSG',
-                            onTap: () => setState(() => _quickFilter = 'GSG'),
-                          ),
-                          _buildQuickChip(
-                            label: 'Rektorat',
-                            isSelected: _quickFilter == 'Rektorat',
-                            onTap: () => setState(() => _quickFilter = 'Rektorat'),
+                  // ── Search & Filter mengambang di atas peta ──
+                  Positioned(
+                    top: 12,
+                    left: 16,
+                    right: 16,
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+                      decoration: BoxDecoration(
+                        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF003D58).withValues(alpha: 0.14),
+                            blurRadius: 18,
+                            offset: const Offset(0, 6),
                           ),
                         ],
                       ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // ── Map Container Preview (Figma Node #4383:5462) ──
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
-                child: Container(
-                  height: 250,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(22),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF003D58).withValues(alpha: 0.12),
-                        blurRadius: 18,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                    border: Border.all(
-                      color: const Color(0xFF00B4D8).withValues(alpha: 0.25),
-                      width: 1.5,
-                    ),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(22),
-                    child: Stack(
-                      children: [
-                        AppMapView(
-                          center: mapCenter,
-                          zoom: 16.5,
-                          height: 250,
-                          markers: markers,
-                          interactive: true,
-                          onMarkerTap: (marker) {
-                            final member = filtered.firstWhere((m) => m.id == marker.id);
-                            setState(() => _selectedMember = member);
-                          },
-                        ),
-
-                        // Top-Left Badge: Area Kampus
-                        Positioned(
-                          top: 12,
-                          left: 12,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF003D58).withValues(alpha: 0.92),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.4)),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.25),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.near_me_rounded,
-                                  size: 12,
-                                  color: Color(0xFF38BDF8),
-                                ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  'AREA KAMPUS POLINELA',
-                                  style: _pj(9.5, FontWeight.w800, Colors.white, ls: 0.5),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-
-                        // Top-Right Control Buttons
-                        Positioned(
-                          top: 12,
-                          right: 12,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
                             children: [
-                              // Recenter button
-                              GestureDetector(
-                                onTap: () {
-                                  HapticFeedback.lightImpact();
-                                  setState(() => _selectedMember = null);
-                                },
+                              Expanded(
                                 child: Container(
-                                  width: 36,
-                                  height: 36,
+                                  height: 42,
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.95),
-                                    shape: BoxShape.circle,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withValues(alpha: 0.2),
-                                        blurRadius: 8,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ],
+                                    color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: isDark ? Colors.white10 : const Color(0xFFE2E8F0),
+                                    ),
                                   ),
-                                  child: const Icon(
-                                    Icons.my_location_rounded,
-                                    size: 18,
-                                    color: Color(0xFF003D58),
+                                  child: TextField(
+                                    controller: _searchController,
+                                    onChanged: (val) => setState(() => _searchQuery = val.trim()),
+                                    style: _pj(13, FontWeight.w600, isDark ? Colors.white : AppColors.slate900),
+                                    decoration: InputDecoration(
+                                      hintText: 'Cari personil atau lokasi (GSG, Rektorat)...',
+                                      hintStyle: _pj(12, FontWeight.w500, AppColors.slate400),
+                                      prefixIcon: const Icon(
+                                        Icons.search_rounded,
+                                        size: 20,
+                                        color: Color(0xFF64748B),
+                                      ),
+                                      suffixIcon: _searchQuery.isNotEmpty
+                                          ? GestureDetector(
+                                              onTap: () {
+                                                _searchController.clear();
+                                                setState(() => _searchQuery = '');
+                                              },
+                                              child: const Icon(Icons.close_rounded, size: 18, color: Color(0xFF64748B)),
+                                            )
+                                          : null,
+                                      border: InputBorder.none,
+                                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                                    ),
                                   ),
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              // Fullscreen button
                               GestureDetector(
-                                onTap: () => _openFullscreenMap(allMembers, focusMember: targetFocusMember),
+                                onTap: _showFilterDialog,
                                 child: Container(
-                                  width: 36,
-                                  height: 36,
+                                  height: 42,
+                                  padding: const EdgeInsets.symmetric(horizontal: 12),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF003D58),
-                                    shape: BoxShape.circle,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withValues(alpha: 0.2),
-                                        blurRadius: 8,
-                                        offset: const Offset(0, 2),
+                                    color: (_divisionFilter != 'Semua' || _onDutyOnly)
+                                        ? const Color(0xFF003D58)
+                                        : (isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9)),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: (_divisionFilter != 'Semua' || _onDutyOnly)
+                                          ? const Color(0xFF003D58)
+                                          : (isDark ? Colors.white10 : const Color(0xFFE2E8F0)),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.tune_rounded,
+                                        size: 18,
+                                        color: (_divisionFilter != 'Semua' || _onDutyOnly)
+                                            ? Colors.white
+                                            : (isDark ? Colors.white70 : const Color(0xFF003D58)),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        'Filter',
+                                        style: _pj(
+                                          12,
+                                          FontWeight.w700,
+                                          (_divisionFilter != 'Semua' || _onDutyOnly)
+                                              ? Colors.white
+                                              : (isDark ? Colors.white70 : const Color(0xFF003D58)),
+                                        ),
                                       ),
                                     ],
-                                  ),
-                                  child: const Icon(
-                                    Icons.open_in_full_rounded,
-                                    size: 16,
-                                    color: Colors.white,
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                        ),
-
-                        // Floating Card for selected or primary active member
-                        if (targetFocusMember != null)
-                          Positioned(
-                            bottom: 10,
-                            left: 10,
-                            right: 10,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: isDark
-                                    ? const Color(0xFF1E293B).withValues(alpha: 0.96)
-                                    : Colors.white.withValues(alpha: 0.96),
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: const Color(0xFF00B4D8).withValues(alpha: 0.3),
-                                  width: 1.2,
+                          const SizedBox(height: 10),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            physics: const BouncingScrollPhysics(),
+                            child: Row(
+                              children: [
+                                _buildQuickChip(
+                                  label: 'Semua',
+                                  count: totalCount,
+                                  isSelected: _quickFilter == 'Semua',
+                                  onTap: () => setState(() => _quickFilter = 'Semua'),
                                 ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.2),
-                                    blurRadius: 14,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
+                                _buildQuickChip(
+                                  label: 'Siaga Bertugas',
+                                  count: activeCount,
+                                  dotColor: AppColors.emerald,
+                                  isSelected: _quickFilter == 'Siaga',
+                                  onTap: () => setState(() => _quickFilter = 'Siaga'),
+                                ),
+                                _buildQuickChip(
+                                  label: 'Standby',
+                                  count: standbyCount,
+                                  dotColor: AppColors.amber,
+                                  isSelected: _quickFilter == 'Standby',
+                                  onTap: () => setState(() => _quickFilter = 'Standby'),
+                                ),
+                                _buildQuickChip(
+                                  label: 'GSG Polinela',
+                                  isSelected: _quickFilter == 'GSG',
+                                  onTap: () => setState(() => _quickFilter = 'GSG'),
+                                ),
+                                _buildQuickChip(
+                                  label: 'Rektorat',
+                                  isSelected: _quickFilter == 'Rektorat',
+                                  onTap: () => setState(() => _quickFilter = 'Rektorat'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // ── Badge area kampus ──
+                  Positioned(
+                    top: 132,
+                    left: 16,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF003D58).withValues(alpha: 0.92),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.4)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.25),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.near_me_rounded,
+                            size: 12,
+                            color: Color(0xFF38BDF8),
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            'AREA KAMPUS POLINELA',
+                            style: _pj(9.5, FontWeight.w800, Colors.white, ls: 0.5),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // ── Panel daftar personil yang bisa digeser (gaya Google Maps) ──
+                  DraggableScrollableSheet(
+                    controller: _sheetController,
+                    initialChildSize: 0.30,
+                    minChildSize: 0.16,
+                    maxChildSize: 0.80,
+                    snap: true,
+                    snapSizes: const [0.30, 0.55],
+                    builder: (context, scrollController) {
+                      return Container(
+                        decoration: BoxDecoration(
+                          color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF003D58).withValues(alpha: 0.18),
+                              blurRadius: 24,
+                              offset: const Offset(0, -6),
+                            ),
+                          ],
+                        ),
+                        child: CustomScrollView(
+                          controller: scrollController,
+                          physics: const BouncingScrollPhysics(),
+                          slivers: [
+                            SliverToBoxAdapter(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  // Avatar
-                                  Container(
-                                    width: 40,
-                                    height: 40,
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFE0F2FE),
-                                      shape: BoxShape.circle,
-                                      border: Border.all(color: const Color(0xFF003D58), width: 1.5),
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: Text(
-                                      targetFocusMember.initials,
-                                      style: _pj(13, FontWeight.w900, const Color(0xFF003D58)),
+                                  const SizedBox(height: 10),
+                                  Center(
+                                    child: Container(
+                                      width: 44,
+                                      height: 5,
+                                      decoration: BoxDecoration(
+                                        color: isDark ? Colors.white24 : AppColors.slate300,
+                                        borderRadius: BorderRadius.circular(2.5),
+                                      ),
                                     ),
                                   ),
-                                  const SizedBox(width: 10),
-                                  // Member Info
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      mainAxisSize: MainAxisSize.min,
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         Row(
                                           children: [
-                                            Flexible(
-                                              child: Text(
-                                                targetFocusMember.name,
-                                                style: _pj(
-                                                  13,
-                                                  FontWeight.w800,
-                                                  isDark ? Colors.white : AppColors.slate900,
-                                                ),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
+                                            Text(
+                                              'Personil di Lapangan',
+                                              style: _pj(
+                                                14.5,
+                                                FontWeight.w800,
+                                                isDark ? Colors.white : const Color(0xFF003D58),
                                               ),
                                             ),
-                                            const SizedBox(width: 6),
+                                            const SizedBox(width: 8),
                                             Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
                                               decoration: BoxDecoration(
-                                                color: targetFocusMember.isOnDuty
-                                                    ? const Color(0xFFECFDF5)
-                                                    : const Color(0xFFFFFBEB),
-                                                borderRadius: BorderRadius.circular(6),
+                                                color: const Color(0xFFE0F2FE),
+                                                borderRadius: BorderRadius.circular(12),
+                                                border: Border.all(color: const Color(0xFFBAE6FD)),
                                               ),
                                               child: Text(
-                                                targetFocusMember.isOnDuty ? 'Siaga' : 'Standby',
-                                                style: _pj(
-                                                  9,
-                                                  FontWeight.w800,
-                                                  targetFocusMember.isOnDuty
-                                                      ? const Color(0xFF059669)
-                                                      : const Color(0xFFD97706),
-                                                ),
+                                                '$activeCount/$totalCount Siaga',
+                                                style: _pj(10, FontWeight.w800, const Color(0xFF0369A1)),
                                               ),
                                             ),
                                           ],
                                         ),
-                                        const SizedBox(height: 2),
                                         Text(
-                                          '${targetFocusMember.distance} • ${targetFocusMember.location}',
-                                          style: _pj(
-                                            10.5,
-                                            FontWeight.w600,
-                                            isDark ? Colors.white70 : AppColors.slate600,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
+                                          'Geser ke atas',
+                                          style: _pj(10.5, FontWeight.w500, AppColors.slate400),
                                         ),
                                       ],
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
-                                  // WhatsApp Shortcut Button
-                                  GestureDetector(
-                                    onTap: () => _openWhatsApp(targetFocusMember),
-                                    child: Container(
-                                      width: 34,
-                                      height: 34,
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFF25D366).withValues(alpha: 0.15),
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: const Color(0xFF25D366).withValues(alpha: 0.5),
-                                        ),
-                                      ),
-                                      child: const Icon(
-                                        Icons.chat_bubble_rounded,
-                                        size: 16,
-                                        color: Color(0xFF16A34A),
-                                      ),
+                                  if (_selectedMember != null)
+                                    _SelectedMemberBanner(
+                                      member: _selectedMember!,
+                                      lastUpdatedLabel: _formatLastUpdated(_selectedMember!),
+                                      onClose: () => setState(() => _selectedMember = null),
+                                      onDetailTap: () => _showMemberDetail(_selectedMember!),
+                                      onWhatsAppTap: () => _openWhatsApp(_selectedMember!),
                                     ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  // Detail Button
-                                  ElevatedButton(
-                                    onPressed: () => _showMemberDetail(targetFocusMember),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: const Color(0xFF003D58),
-                                      foregroundColor: Colors.white,
-                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                      minimumSize: Size.zero,
-                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                      elevation: 0,
-                                    ),
-                                    child: Text('Detail', style: _pj(10.5, FontWeight.w800, Colors.white)),
-                                  ),
                                 ],
                               ),
                             ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              // ── Personnel List Section Header ──
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          'Personil di Lapangan',
-                          style: _pj(
-                            14.5,
-                            FontWeight.w800,
-                            isDark ? Colors.white : const Color(0xFF003D58),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE0F2FE),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFBAE6FD)),
-                          ),
-                          child: Text(
-                            '$activeCount/$totalCount Siaga',
-                            style: _pj(
-                              10,
-                              FontWeight.w800,
-                              const Color(0xFF0369A1),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      'Pilih untuk fokus peta',
-                      style: _pj(10.5, FontWeight.w500, AppColors.slate400),
-                    ),
-                  ],
-                ),
-              ),
-
-              // ── Personnel List ──
-              Expanded(
-                child: filtered.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.location_off_rounded,
-                              size: 40,
-                              color: AppColors.slate300,
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              'Tidak ada personil yang cocok dengan filter.',
-                              style: _pj(12, FontWeight.w600, AppColors.slate500),
-                            ),
-                            const SizedBox(height: 6),
-                            TextButton(
-                              onPressed: () {
-                                setState(() {
-                                  _searchController.clear();
-                                  _searchQuery = '';
-                                  _quickFilter = 'Semua';
-                                  _divisionFilter = 'Semua';
-                                  _onDutyOnly = false;
-                                });
-                              },
-                              child: Text(
-                                'Reset Semua Filter',
-                                style: _pj(12, FontWeight.w700, const Color(0xFF003D58)),
+                            if (filtered.isEmpty)
+                              SliverFillRemaining(
+                                hasScrollBody: false,
+                                child: Center(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.location_off_rounded,
+                                        size: 40,
+                                        color: AppColors.slate300,
+                                      ),
+                                      const SizedBox(height: 10),
+                                      Text(
+                                        'Tidak ada personil yang cocok dengan filter.',
+                                        style: _pj(12, FontWeight.w600, AppColors.slate500),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      TextButton(
+                                        onPressed: () {
+                                          setState(() {
+                                            _searchController.clear();
+                                            _searchQuery = '';
+                                            _quickFilter = 'Semua';
+                                            _divisionFilter = 'Semua';
+                                            _onDutyOnly = false;
+                                          });
+                                        },
+                                        child: Text(
+                                          'Reset Semua Filter',
+                                          style: _pj(12, FontWeight.w700, const Color(0xFF003D58)),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                            else
+                              SliverPadding(
+                                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                                sliver: SliverList.builder(
+                                  itemCount: filtered.length,
+                                  itemBuilder: (context, index) {
+                                    final member = filtered[index];
+                                    final isSelected = _selectedMember?.id == member.id;
+                                    return _TeamMemberCard(
+                                      member: member,
+                                      isSelected: isSelected,
+                                      lastUpdatedLabel: _formatLastUpdated(member),
+                                      onTap: () => _selectMember(member),
+                                      onDetailTap: () => _showMemberDetail(member),
+                                      onWhatsAppTap: () => _openWhatsApp(member),
+                                      onViewMap: () => _openFullscreenMap(allMembers, focusMember: member),
+                                    );
+                                  },
+                                ),
                               ),
-                            ),
                           ],
                         ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                        physics: const BouncingScrollPhysics(),
-                        itemCount: filtered.length,
-                        itemBuilder: (context, index) {
-                          final member = filtered[index];
-                          final isSelected = targetFocusMember?.id == member.id;
-                          return _TeamMemberCard(
-                            member: member,
-                            isSelected: isSelected,
-                            lastUpdatedLabel: _formatLastUpdated(member),
-                            onTap: () {
-                              HapticFeedback.lightImpact();
-                              setState(() => _selectedMember = member);
-                            },
-                            onDetailTap: () => _showMemberDetail(member),
-                            onWhatsAppTap: () => _openWhatsApp(member),
-                            onViewMap: () => _openFullscreenMap(allMembers, focusMember: member),
-                          );
-                        },
-                      ),
-              ),
-            ],
+                      );
+                    },
+                  ),
+                ],
+              );
+            },
           ),
         );
       },
@@ -1063,6 +916,143 @@ class _LiveLocationScreenState extends State<LiveLocationScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Kartu ringkas anggota yang sedang difokuskan di peta (dalam panel geser).
+class _SelectedMemberBanner extends StatelessWidget {
+  const _SelectedMemberBanner({
+    required this.member,
+    required this.lastUpdatedLabel,
+    required this.onClose,
+    required this.onDetailTap,
+    required this.onWhatsAppTap,
+  });
+
+  final TeamMember member;
+  final String lastUpdatedLabel;
+  final VoidCallback onClose;
+  final VoidCallback onDetailTap;
+  final VoidCallback onWhatsAppTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = AppColors.isDark;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF0F9FF),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xFF00B4D8).withValues(alpha: 0.35),
+          width: 1.2,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: const Color(0xFFE0F2FE),
+              shape: BoxShape.circle,
+              border: Border.all(color: const Color(0xFF003D58), width: 1.5),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              member.initials,
+              style: _pj(13, FontWeight.w900, const Color(0xFF003D58)),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        member.name,
+                        style: _pj(
+                          13,
+                          FontWeight.w800,
+                          isDark ? Colors.white : AppColors.slate900,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                      decoration: BoxDecoration(
+                        color: member.isOnDuty ? const Color(0xFFECFDF5) : const Color(0xFFFFFBEB),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        member.isOnDuty ? 'Siaga' : 'Standby',
+                        style: _pj(
+                          9,
+                          FontWeight.w800,
+                          member.isOnDuty ? const Color(0xFF059669) : const Color(0xFFD97706),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${member.location} • $lastUpdatedLabel',
+                  style: _pj(
+                    10.5,
+                    FontWeight.w600,
+                    isDark ? Colors.white70 : AppColors.slate600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: onWhatsAppTap,
+            child: Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: const Color(0xFF25D366).withValues(alpha: 0.15),
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFF25D366).withValues(alpha: 0.5)),
+              ),
+              child: const Icon(Icons.chat_bubble_rounded, size: 16, color: Color(0xFF16A34A)),
+            ),
+          ),
+          const SizedBox(width: 6),
+          ElevatedButton(
+            onPressed: onDetailTap,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF003D58),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              elevation: 0,
+            ),
+            child: Text('Detail', style: _pj(10.5, FontWeight.w800, Colors.white)),
+          ),
+          const SizedBox(width: 4),
+          GestureDetector(
+            onTap: onClose,
+            child: const Icon(Icons.close_rounded, size: 18, color: Color(0xFF64748B)),
+          ),
+        ],
       ),
     );
   }
@@ -1233,7 +1223,7 @@ class _TeamMemberCard extends StatelessWidget {
                           const SizedBox(width: 3),
                           Expanded(
                             child: Text(
-                              '${member.distance} • ${member.location}',
+                              '${member.distance} • ${member.location} • $lastUpdatedLabel',
                               style: _pj(
                                 10.5,
                                 FontWeight.w500,

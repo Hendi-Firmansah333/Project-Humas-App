@@ -13,6 +13,7 @@ dependencies:
 
   cupertino_icons: ^1.0.8
   shared_preferences: ^2.5.3
+  path_provider: ^2.1.4
   image_picker: ^1.1.2
   package_info_plus: ^8.3.0
   url_launcher: ^6.3.1
@@ -53,4 +54,5 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/google_fonts/
 

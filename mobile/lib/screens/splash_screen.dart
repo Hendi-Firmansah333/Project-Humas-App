@@ -8,11 +8,13 @@ import 'package:poli_humas/providers/app_data_provider.dart';
 import 'package:poli_humas/screens/legal_consent_screen.dart';
 import 'package:poli_humas/screens/login_screen.dart';
 import 'package:poli_humas/screens/main_shell.dart';
+import 'package:poli_humas/screens/onboarding_screen.dart';
 import 'package:poli_humas/services/api_client.dart';
 import 'package:poli_humas/services/api_service.dart';
 import 'package:poli_humas/services/auth_service.dart';
 import 'package:poli_humas/services/legal_consent_service.dart';
 import 'package:poli_humas/services/live_location_sync_service.dart';
+import 'package:poli_humas/services/local_storage.dart';
 import 'package:poli_humas/services/realtime_sync_service.dart';
 import 'package:poli_humas/services/user_profile_service.dart';
 
@@ -277,7 +279,10 @@ class _SplashScreenState extends State<SplashScreen>
 
     Widget nextScreen;
     if (!AuthService.instance.isLoggedIn) {
-      nextScreen = const LoginScreen();
+      final onboardingSeen =
+          await LocalStorage.getString(OnboardingScreen.seenKey) == 'true';
+      nextScreen =
+          onboardingSeen ? const LoginScreen() : const OnboardingScreen();
     } else {
       final hasPolicyConsent =
           await LegalConsentService.instance.hasAcceptedCurrentPolicy();
