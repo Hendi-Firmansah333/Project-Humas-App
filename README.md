@@ -386,7 +386,6 @@ NEXT_PUBLIC_API_URL=http://localhost:3001
 - Modul Auth JWT + Role-based access
 - Modul Dashboard & Kegiatan dasar
 - Setup Prisma ORM + PostgreSQL + Docker
-
 ---
 
 ## 📄 Lisensi

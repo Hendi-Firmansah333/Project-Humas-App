@@ -99,6 +99,11 @@ const GOOGLE_MAP_STYLES = {
           'https://mt3.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&key=AIzaSyAspkC4V1-LjBsDLsWj06GrdkrPhXX2v8g',
         ],
         tileSize: 256,
+        // Tile Google vt hanya berisi data jalan s/d z19 di area kampus.
+        // Batasi source di z19: MapLibre akan meng-overzoom (memperbesar)
+        // tile terakhir ini saat di-zoom lebih dekat, bukan meminta tile
+        // kosong z20+ yang membuat jalan hilang.
+        maxzoom: 19,
       },
     },
     layers: [
@@ -107,7 +112,8 @@ const GOOGLE_MAP_STYLES = {
         type: 'raster',
         source: 'google-maps',
         minzoom: 0,
-        maxzoom: 21,
+        // Jangan sembunyikan layer di zoom dalam; batasnya mengikuti maxZoom peta.
+        maxzoom: 22,
       },
     ],
   } as any,
@@ -434,6 +440,7 @@ export default function LocationMapInner({
       <Map
         center={[longitude, latitude]}
         zoom={16}
+        maxZoom={20}
         theme="light"
         styles={GOOGLE_MAP_STYLES}
         className="w-full h-full cursor-crosshair"
