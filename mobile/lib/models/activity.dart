@@ -106,7 +106,7 @@ class ActivityItem {
     this.docStatus = '',
     this.latitude = -5.3582,
     this.longitude = 105.2321,
-    this.geofenceRadiusMeters = 500,
+    this.geofenceRadiusMeters = 100,
     this.timeline = const [],
     this.documentationUrl,
     this.checkInState = CheckInState.none,
@@ -251,7 +251,7 @@ class ActivityItem {
         docStatus: json['docStatus'] as String? ?? '',
         latitude: (json['latitude'] as num?)?.toDouble() ?? -5.3582,
         longitude: (json['longitude'] as num?)?.toDouble() ?? 105.2321,
-        geofenceRadiusMeters: (json['geofenceRadiusMeters'] as num?)?.toDouble() ?? 500,
+        geofenceRadiusMeters: (json['geofenceRadiusMeters'] as num?)?.toDouble() ?? 100,
         timeline: (json['timeline'] as List<dynamic>?)
                 ?.map((e) => TimelineItem.fromJson(e as Map<String, dynamic>))
                 .toList() ??
